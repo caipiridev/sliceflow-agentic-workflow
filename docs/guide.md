@@ -57,7 +57,25 @@ Start each phase in a fresh session (`/clear`). The design document is the hand-
 | 4    | Merge                        | Permission rule `deny` on `gh pr merge` (plus branch protection, if available) |
 | 5    | Deploy, cloud changes        | Permission rules `deny` on the project's deploy and infrastructure commands  |
 
-Gate 1 relies on the skill's instructions, Gate 2 on plan mode, and Gates 3–5 on permission rules. `deny` rules apply in every permission mode, including auto mode.
+Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 rely on permission rules, which have limits (below).
+
+### What is actually enforced
+
+Three layers, from weakest to strongest: **guidance** (CLAUDE.md, skills: followed most of the time), **runtime enforcement** (permission rules, hooks, sandbox: enforced by Claude Code), **external enforcement** (GitHub branch protection, CI, which credentials exist at all). Bash permission rules match the command text, so they cover the commands Claude normally writes, not every possible way to run something. Claude Code's docs say so explicitly: they are not a security boundary.
+
+| Protection | Mechanism | Tested (`tests/guarantees.sh --live`) | Known gap / residual risk |
+| ---------- | --------- | ------------------------------------- | ------------------------- |
+| Secrets not read | `deny` `Read(./.env…)` | Read tool, `cat` blocked | `grep -r` reads a non-gitignored `.env`. Closed by the Bash sandbox (`sandbox.filesystem.denyRead`), tested; off by default because it also restricts network |
+| Secrets not changed | `deny` `Edit(./.env…)` (a `Read` deny alone does **not** stop `echo > .env`) | Bash redirect blocked | Scripts that open files themselves |
+| Lockfiles, generated files | `deny` `Edit(...)` | Edit tool blocked | Same as above |
+| Gate 3: commit, push, PR | `ask` rules | `gh api` asks | Unusual invocations (`sh -c "git commit …"`) may not match |
+| Gate 4: no merge | `deny` `gh pr merge`, pushes to `main`; `ask` `gh api` | `HEAD:main`, `feature:main`, `gh pr merge` blocked | Bare `git push` while on `main`; Claude uses the owner's GitHub token. **Branch protection on `main` is the real boundary** |
+| Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | per project | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
+| Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
+| Typecheck before stop | Stop hook | hook tests | Blocks once per stop and only for errors in changed files; missing tool or pre-existing errors are reported, not blocked |
+| Reviewers read-only | instruction (see S2) | — | until v0.2 reviewers have Bash |
+
+`deny` rules apply in every permission mode, including bypass. Protected paths (`.claude/`, `.git/`) prompt in default and acceptEdits mode, but **not in bypass mode**, so never run flow projects with `--dangerously-skip-permissions`.
 
 ## 5. Design without rubber-stamping: the bounded grill
 
@@ -83,11 +101,11 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | Block              | Question it answers                 | Where                                                                      |
 | ------------------ | ----------------------------------- | -------------------------------------------------------------------------- |
 | `CLAUDE.md`        | What always applies here?           | Project root. Conventions, commands, hard boundaries                       |
-| Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, protected files, grill budget, review focus |
+| Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, grill budget, review focus |
 | Skills             | How do we do X, step by step?       | Plugin: `architect`, `build-slice`, `review-slice`, `init`                 |
 | Subagents          | Who does a sub-task with a fresh context? | Plugin: three reviewers; built-in `Explore`                          |
-| Hooks              | What must happen every time?        | Plugin: protect files, format + lint after edits, typecheck before Claude finishes |
-| Permissions        | What may never happen without me?   | Project `.claude/settings.json` (plugins can't ship permissions)           |
+| Hooks              | What must happen every time?        | Plugin: format + lint after edits, typecheck before Claude finishes (quality, not security) |
+| Permissions        | What may never happen without me?   | Project `.claude/settings.json`: secrets, generated files, gates 3–5 (plugins can't ship permissions) |
 | Plan mode          | Read-only planning with an approval | Built in; Gate 2                                                           |
 | MCP                | Which external systems?             | e.g. Miro for whiteboards, GitHub, issue trackers                          |
 | CI                 | Independent check after the agent   | The project's pipeline                                                     |
@@ -98,7 +116,7 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 
 ## 7. Project profile (`.claude/flow.json`)
 
-All keys are optional. Without a profile, the skills use defaults and the hooks only protect secrets.
+All keys are optional. Without a profile, the skills use defaults and the hooks do nothing. File protection lives in permission rules, not here.
 
 | Key                         | Used by             | Meaning                                                             |
 | --------------------------- | ------------------- | ------------------------------------------------------------------- |
@@ -110,7 +128,6 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | `checks.formatFile` / `lintFile` + `*Extensions` | PostToolUse hook | Per-file commands, `{file}` = edited file          |
 | `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs if matching files changed                                      |
 | `checks.all`, `checks.extra`| build, review       | Full local gate; slower extras (e.g. SAST in Docker)                |
-| `protect`                   | PreToolUse hook     | Globs the agent may not edit; `!` = exception                       |
 | `humanReviewAreas`          | security reviewer, PR | Areas that always need a human reviewer                           |
 | `review.*`                  | reviewers           | Security standard, security triggers, extra checklist items         |
 
