@@ -4,6 +4,12 @@ Every evaluated item, newest first. Verdict: propose · watch · reject.
 
 | Date | Item | Link | Verdict | Why |
 | ---- | ---- | ---- | ------- | --- |
+| 2026-12-03 | /code-review follows REVIEW.md (2.1.334) | https://code.claude.com/docs/en/changelog | watch | Possible native home for review rules; flow reviewers are own subagents |
+| 2026-12-03 | Cloud sessions load plugins; hooks using ../ fail (2.1.335) | https://code.claude.com/docs/en/changelog | reject | Flow hooks use CLAUDE_PLUGIN_ROOT only; init skill's ../ path worth a cloud test |
+| 2026-12-03 | PreSkillShellCommand hook (2.1.332) | https://code.claude.com/docs/en/changelog | reject | Only one harmless inline git command in skills |
+| 2026-12-03 | Interrupt hook event (2.1.335) | https://code.claude.com/docs/en/changelog | reject | No use in flow |
+| 2026-12-03 | Auto-compact default ~400K (2.1.334) | https://code.claude.com/docs/en/changelog | reject | Setting, not a workflow change |
+| 2026-12-03 | Messages API to Rust (Anthropic engineering) | https://www.anthropic.com/engineering | reject | Unrelated to flow |
 | 2026-12-03 | grill-with-docs (Matt Pocock) | https://github.com/mattpocock/skills | adopted (adapted) | Ideas built into /flow:architect with budget and provenance |
 | 2026-12-03 | wayfinder (Matt Pocock) | https://github.com/mattpocock/skills | watch | Multi-session epics as issues; overkill for single features |
 | 2026-12-03 | Dynamic workflows (.claude/workflows) | https://code.claude.com/docs/en/workflows | watch | Useful for large fan-outs; reviews fit in a skill for now |
