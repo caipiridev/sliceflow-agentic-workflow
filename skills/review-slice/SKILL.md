@@ -25,7 +25,7 @@ git diff <base>...HEAD > .flow-review/diff.patch      # plus uncommitted changes
 git diff --name-only <base>...HEAD > .flow-review/files.txt
 ```
 
-and `.flow-review/checks.txt`: each command of `checks.all` with its result (passed / failed / not run, and why), plus the acceptance-criteria evidence if the slice has it. Write only what actually ran on the current state; never "passed" for something that did not run.
+and `.flow-review/checks.txt`: each command of `checks.all` with its result (passed / failed / not run, and why), and the evidence table of the slice's acceptance criteria (from `/flow:build-slice`, refreshed if anything changed since). Write only what actually ran on the current state; never "passed" for something that did not run.
 
 If `.flow-review/` is not in `.gitignore`, add it.
 
@@ -37,7 +37,7 @@ In **one message, in parallel**, launch:
 - `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity
 - `flow:security-reviewer` — **only if** the diff touches any of `humanReviewAreas` or `review.securityTriggers`
 
-Give each: the base branch, the feature design path, and "the review package is in `.flow-review/`". Don't pass your own assessment or the build history: they should judge the result, not your reasoning.
+Give each: the base branch, the feature design path, the slice and its criterion IDs, and "the review package is in `.flow-review/`". Don't pass your own assessment or the build history: they should judge the result, not your reasoning. In the design, set the slice to `in review`.
 
 ## 4. Triage
 
@@ -45,15 +45,15 @@ One table: finding · reviewer · severity · decision (**fix** / **reject** wit
 
 ## 5. Gate again
 
-After fixes, run `checks.all` again, then `checks.extra` (slower checks such as SAST in Docker; ask before the first run in a session if they are not pre-approved). Results must match the final state of the branch.
+After fixes, run `checks.all` again, then `checks.extra` (slower checks such as SAST in Docker; ask before the first run in a session if they are not pre-approved), and refresh the evidence table. Results must match the final state of the branch.
 
 ## 6. Gate 3 — prepare for the owner
 
 Show, in `language.docs`:
 
 1. summary of the change and the triage table,
-2. check results of the final state,
+2. check results and the **evidence table** of the final state. If a criterion is not `passed`, say so first: the slice is not done, and the owner decides whether it ships anyway (record that decision in the design),
 3. the proposed commit message (project conventions, no AI attribution unless the project wants it),
-4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list.
+4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list and the evidence table as its own section (add the section if the template has none).
 
-Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. Delete `.flow-review/` afterwards.
+Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. After the PR is opened, update the design's "Current state" (PR link, next action: owner merges) and delete `.flow-review/`. The slice becomes `merged` when a later session or the owner sees the PR merged.

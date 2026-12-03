@@ -5,14 +5,17 @@
 - **Decision maker:** <owner>
 - **References:** brief/spec §…, discovery notes, ADR-…, rules …
 
+> Changing acceptance criteria, solution or slices after approval sets the status back to _In review_: Gate 1 again. Status, current state and evidence may change freely.
+
 ## Problem and goal
 
 <Who has which problem? What is different once this ships? 3–5 sentences.>
 
 ## Acceptance criteria
 
-1. <testable: Given … when … then …>
-2. …
+| ID    | Criterion (given … when … then …) | Planned evidence                                   |
+| ----- | --------------------------------- | -------------------------------------------------- |
+| AC-01 | …                                 | unit / integration / e2e test, or manual: <steps> |
 
 ## Out of scope
 
@@ -33,19 +36,29 @@
 
 ## Decision log
 
-| #   | Decision | Chosen | Alternatives considered | Decided by                    | Reason / counter-argument |
-| --- | -------- | ------ | ----------------------- | ----------------------------- | ------------------------- |
-| D1  | …        | …      | …                       | owner / accepted recommendation | …                         |
+| #   | Decision | Chosen | Alternatives | Decided by                                | Reason · assumptions · cost if wrong · reversible? |
+| --- | -------- | ------ | ------------ | ----------------------------------------- | -------------------------------------------------- |
+| D1  | …        | …      | …            | owner / accepted recommendation / delegated | …                                                  |
 
 ## Slices
 
-| Slice | Goal | Done when | Tests | Risk | Human review |
-| ----- | ---- | --------- | ----- | ---- | ------------ |
-| A     | …    | …         | …     | low  | no           |
+| Slice | Goal | Criteria     | Risk | Human review | Status  |
+| ----- | ---- | ------------ | ---- | ------------ | ------- |
+| A     | …    | AC-01, AC-02 | low  | no           | pending |
+
+Status: pending · in progress · in review · blocked · merged
+
+## Current state
+
+- **Active slice:** – · **Branch:** – · **PR:** –
+- **Next action:** –
+- **Blocked by:** –
 
 ## Open questions
 
-- [open] … (to: owner | customer | …; blocks slice …)
+| #   | Question | Type                                     | To                       | Blocks    |
+| --- | -------- | ---------------------------------------- | ------------------------ | --------- |
+| Q1  | …        | blocking / deferred (until …) / delegated | owner / customer / Claude | slice … |
 
 ## Review
 

@@ -39,15 +39,24 @@ Each round: ask at most `maxQuestionsPerRound` frontier questions, numbered Q1�
 - **What / why** (problem, users, scope, business rules, priorities): ask **without a recommendation**. Offer options only if they are naturally discrete, and do not mark a favourite. These are the owner's calls.
 - **How** (technical): give a recommendation, and with it
   - the **strongest argument against** it (steelman the best alternative),
-  - your **confidence** (high / medium / low),
+  - the **assumptions** it rests on and what you checked (evidence),
+  - the **cost of being wrong** and whether it is **reversible**,
   - **what would change your mind**.
+
+  No self-rated confidence: it isn't calibrated. Spend the words on the decisions that are expensive and hard to reverse; a cheap, reversible detail gets one line.
 
 Recording answers:
 
 - Every statement in the design carries a marker: fact (confirmed by the owner or customer), assumption, proposal, open. Use the project's own marker labels if CLAUDE.md or the docs define them.
-- In the decision log, record who decided: **owner** (the owner gave a choice or a reason) or **accepted recommendation** (a bare "yes/ok" to your recommendation). Do not argue with a bare "yes"; just record it truthfully.
+- In the decision log, record who decided: **owner** (the owner gave a choice or a reason), **accepted recommendation** (a bare "yes/ok" to your recommendation) or **delegated** (the owner left it to you within the approved scope). Do not argue with a bare "yes"; just record it truthfully.
 - **Exception:** for a decision that is hard to reverse (an ADR candidate, see step 3), ask once for the owner's own one-line reason before recording it as decided. If they don't want to give one, record it as accepted recommendation.
 - Questions only a third party (customer, other team) can answer go to "Open questions" with the addressee. Never guess them.
+
+Open questions always get a type:
+
+- **blocking** — the design can't be approved while it is open (it changes scope, data model, security or an acceptance criterion);
+- **deferred** — consciously moved to a later slice; name the slice it blocks;
+- **delegated** — reversible detail you may decide during the build within the approved scope; log it as "delegated", no ADR.
 
 Domain language, while grilling:
 
@@ -57,7 +66,7 @@ Domain language, while grilling:
 Stop when **any** of these holds:
 
 - the frontier is empty and the acceptance criteria are testable,
-- the round budget is used up — then remaining items become **open** with an owner, and you say which ones are blocking which slice,
+- the round budget is used up — then remaining items become open questions with a type. A **blocking** one is not dropped because of the budget: ask the owner directly and only about it, instead of starting another broad round,
 - the owner says "enough".
 
 Never start another round just because more could be asked. A good design with three explicit open questions beats a perfect one after six rounds.
@@ -74,7 +83,12 @@ Otherwise the decision lives only in the feature design's decision log. A deviat
 
 ## 4. Write the feature design
 
-Create `<paths.features>/<slug>.md` from the feature template, in `language.docs`. Short enough to understand in five minutes. Every decision of step 2–3 goes into the decision log with "decided by".
+Create `<paths.features>/<slug>.md` from the feature template, in `language.docs`. Short enough to understand in five minutes.
+
+- Acceptance criteria get IDs (`AC-01` …) and a planned kind of evidence. Use evidence that fits the project: automated tests where possible, a described manual check where not (e.g. editor or gameplay scenarios).
+- Every slice lists the criteria it delivers; every criterion belongs to exactly one slice.
+- Every decision of step 2–3 goes into the decision log with "decided by".
+- All slices start as `pending`; "Current state" stays empty until the build starts.
 
 ## 5. Independent critique
 
@@ -86,8 +100,11 @@ Launch the `flow:architecture-reviewer` subagent on the design (and any ADR draf
 
 ## 6. Gate 1 — owner approval
 
-Show: the design path, a five-line summary, the reviewer's verdict, the challenged recommendation, the count of decisions by owner vs accepted recommendations, open questions. Ask: **approve, refine or drop?**
+Show: the design path, a five-line summary, the reviewer's verdict, the challenged recommendation, the count of decisions by owner vs accepted recommendations, open questions by type. Ask: **approve, refine or drop?**
 
-- **Approve:** set status approved with today's date, add the slices to `paths.plan` if the project has one, and name the next step: `/flow:build-slice <design>#<slice>` in a fresh session (`/clear`).
+**No approval while a blocking question is open.** Offer the three ways out: answer it now, reclassify it with the owner (deferred to a named slice, or delegated), or cut the affected scope.
+
+- **Approve:** set status `Approved (<date>)`, add the slices to `paths.plan` if the project has one, and name the next step: `/flow:build-slice <design>#<slice>` in a fresh session (`/clear`).
 - **Refine:** go back to the step that needs it; the round budget for refinement is one round.
+- **Later changes:** if acceptance criteria, solution or slices of an approved design change (here or during a build), set the status back to `In review` and come back to Gate 1 with just the change.
 - Do not commit unless the owner asks; follow the project's commit rules.

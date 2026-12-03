@@ -25,8 +25,8 @@ You have Read, Grep and Glob only: no shell, no edits.
 - **Simplicity:** a simpler design that meets the same acceptance criteria? Flag generic engines, premature abstractions, new infrastructure or dependencies.
 - **Slicing:** each slice vertical, shippable and testable? Riskiest part early?
 - **Data:** migration safety, idempotency, audit, personal data.
-- **Gaps:** untestable acceptance criteria; open questions silently answered by an assumption.
-- **Rubber-stamp check:** in the design's decision log, find decisions marked as an _accepted recommendation_ (not decided with the owner's own rationale). Pick the one that is hardest to reverse and argue the strongest case for an alternative. If none is risky, say so in one line.
+- **Gaps:** acceptance criteria without ID, without planned evidence or not testable; a criterion that belongs to no slice; open questions silently answered by an assumption; open questions typed _deferred_ or _delegated_ that really change scope, data model, security or a criterion (they are **blocking**).
+- **Rubber-stamp check:** in the design's decision log, find decisions marked as an _accepted recommendation_. Pick the one with the highest cost of being wrong (hard to reverse, expensive, security-relevant) and argue the strongest case for an alternative. If none carries real risk, say so in one line; don't invent a counter-position.
 
 ## Output
 

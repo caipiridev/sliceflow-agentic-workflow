@@ -17,7 +17,7 @@ Treat `checks.txt` as the builder's claim, not as proof: check that the tests it
 ## Check
 
 1. **Correctness:** logic errors, boundaries, time zones, null/empty handling, error paths, races, non-idempotent jobs.
-2. **Tests:** every acceptance criterion of the slice has an automated test; negative permission tests exist; tests assert behaviour, not implementation; no skipped tests, weakened assertions or new lint/type suppressions without a stated reason.
+2. **Evidence:** every acceptance criterion of the slice (by ID) has evidence in `checks.txt`; the named test exists and really tests what the criterion says, including its boundaries; nothing is `passed` that is missing, skipped or manual-but-unconfirmed. Negative permission tests exist; tests assert behaviour, not implementation; no weakened assertions or new lint/type suppressions without a stated reason.
 3. **Docs in sync:** changed business rules, glossary terms or decisions are updated in the same branch.
 4. **Readability:** naming, dead code, logic duplicated from elsewhere.
 
