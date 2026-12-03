@@ -163,9 +163,9 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
 
 <main>
   <header>
-    <div class="label">Claude Code plugin · v0.1 · December 2026</div>
+    <div class="label">Claude Code plugin · v0.2 · December 2026</div>
     <h1>Flow</h1>
-    <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews. I make the decisions, at five fixed gates. One plugin holds the process, and each project adds a small profile.</p>
+    <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews. I make the decisions, at five fixed gates. Each change gets as much process as its risk needs. One plugin holds the process, and each project adds a small profile.</p>
     <div class="cmdline" aria-label="The three commands in order">
       <span class="cmd">/flow:architect</span><span class="cmd arrow">→</span>
       <span class="cmd">/flow:build-slice</span><span class="cmd arrow">→</span>
@@ -182,12 +182,12 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
   <section>
     <div class="label">Principles</div>
     <ul class="principles">
-      <li><h3>AI drafts, a human decides</h3><p>Decisions happen at five gates, never in passing.</p></li>
-      <li><h3>Guarantees over instructions</h3><p>CLAUDE.md and skills are usually followed. Hooks and permission rules are enforced every time.</p></li>
-      <li><h3>Fresh eyes judge</h3><p>Reviewers are subagents that see the result, never the conversation that produced it.</p></li>
-      <li><h3>Agreeing is tracked</h3><p>Each decision records whether I made it or accepted Claude's recommendation.</p></li>
-      <li><h3>The repo is the memory</h3><p>Designs, decisions and glossary are files. A repeated mistake changes a file.</p></li>
-      <li><h3>Thin vertical slices</h3><p>Each slice is designed, built, reviewed and merged on its own.</p></li>
+      <li><h3>A human decides, knowingly</h3><p>Decisions happen at five gates. Each records whether I made it or accepted Claude's recommendation.</p></li>
+      <li><h3>Know what is enforced</h3><p>Instructions are usually followed. Permission rules and hooks are enforced within known limits, and tested. Branch protection is the outer wall.</p></li>
+      <li><h3>Fresh eyes judge</h3><p>Reviewers are read-only subagents. They see the design and the result, never the builder's reasoning.</p></li>
+      <li><h3>Done means proven</h3><p>Every acceptance criterion has evidence from the current state. Missing evidence shows as missing.</p></li>
+      <li><h3>The repo is the memory</h3><p>Designs, decisions, slice state and glossary are files. A repeated mistake changes a file.</p></li>
+      <li><h3>Proportionate process</h3><p>Thin vertical slices, each with as much process as its risk needs: light, standard or critical.</p></li>
     </ul>
   </section>
 
@@ -274,7 +274,7 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
           <rect class="n-review" x="670" y="74" width="130" height="22" rx="4"/>
           <text x="735" y="89" text-anchor="middle" class="t-mono">security*</text>
           <line class="e-review" x1="735" y1="96" x2="735" y2="124" marker-end="url(#a1r)"/>
-          <text x="808" y="61" class="t-small">in parallel</text>
+          <text x="808" y="55" class="t-small">by tier,</text><text x="808" y="70" class="t-small">in parallel</text>
 
           <!-- loops -->
           <path class="e-dash" d="M255,165 V225 H145 V176" marker-end="url(#a1)"/>
@@ -290,7 +290,7 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
           <text x="1050" y="274" text-anchor="middle" class="t-strong">Gate 5</text><text x="1050" y="290" text-anchor="middle" class="t-small">deploy</text>
         </svg>
       </div>
-      <figcaption>Each feature runs left to right, one slice at a time. Reviewers (indigo) never see the conversation, only the design or the diff. *The security reviewer joins only when the diff touches sensitive areas. Each phase starts in a fresh session; the design document carries the context forward.</figcaption>
+      <figcaption>A standard or critical feature runs left to right, one slice at a time. A light change skips the architect and goes straight to the plan (gate 2), reviewed by the code reviewer only. Reviewers (indigo) see the design and a review package, never the conversation. *The security reviewer joins for critical slices and whenever the diff touches sensitive areas. Fresh session from design to build and between slices; review fixes stay in the same session.</figcaption>
     </figure>
 
     <div class="table-wrap">
@@ -298,12 +298,30 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
         <thead><tr><th>Phase</th><th>Command</th><th>Produces</th></tr></thead>
         <tbody>
           <tr><td>Setup</td><td><code>/flow:init</code>, once per project</td><td>Project profile, permission rules, CLAUDE.md section, docs skeleton</td></tr>
-          <tr><td>Design</td><td><code>/flow:architect &lt;idea&gt;</code></td><td>Feature design with decision log and slices; glossary entries; an ADR only where it's earned</td></tr>
-          <tr><td>Build</td><td><code>/flow:build-slice &lt;design&gt;#A</code></td><td>Branch, code and tests, all local checks green</td></tr>
-          <tr><td>Review</td><td><code>/flow:review-slice</code></td><td>Triage table, fixes, commit message, PR description</td></tr>
+          <tr><td>Design</td><td><code>/flow:architect &lt;idea&gt;</code></td><td>Feature design: acceptance criteria with IDs, decision log, slices with tiers; glossary entries; an ADR only where it's earned</td></tr>
+          <tr><td>Build</td><td><code>/flow:build-slice &lt;design&gt;#A</code><br>or <code>"&lt;light change&gt;"</code></td><td>Branch, code and tests, checks green, evidence per criterion, slice state updated</td></tr>
+          <tr><td>Review</td><td><code>/flow:review-slice</code></td><td>Triage table, fixes, evidence of the final state, commit message, PR description</td></tr>
           <tr><td>Ship</td><td>me</td><td>Merge, deploy</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Tiers</div>
+    <h2>As much process as the risk needs</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tier</th><th>When</th><th>Design</th><th>Reviewers</th></tr></thead>
+        <tbody>
+          <tr><td>light</td><td>Local and easily reversible: a bugfix, a small change, a refactoring that keeps behaviour. No data model or contract change, no high-risk topic.</td><td>None. One to three acceptance criteria go into the plan.</td><td>code</td></tr>
+          <tr><td>standard</td><td>Normal features</td><td>Architect, 2 grill rounds, critic</td><td>code, architecture (+ security if triggered)</td></tr>
+          <tr><td>critical</td><td>Auth, permissions, money, personal data, migrations, external integrations, anything irreversible</td><td>Architect, 4 grill rounds, critic</td><td>all three; a second-model review is offered</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col">
+      <p class="muted">Claude proposes the tier and I confirm it. Claude never downgrades a high-risk change; only I can, and that gets logged. If work turns out riskier, Claude stops and proposes the higher tier. Tiers change the amount of process, never the permissions: gates 3 to 5 are the same in every tier.</p>
     </div>
   </section>
 
@@ -314,17 +332,28 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
       <table>
         <thead><tr><th>Gate</th><th>Decision</th><th>Enforced by</th></tr></thead>
         <tbody>
-          <tr><td><span class="gate-no"><span>1</span></span> Design</td><td>What, why, which slices</td><td><span class="enf soft">instruction</span><br>The architect skill stops and asks. The design's status becomes "approved".</td></tr>
+          <tr><td><span class="gate-no"><span>1</span></span> Design</td><td>What, why, which slices</td><td><span class="enf soft">instruction</span><br>The architect skill stops and asks. No approval while a blocking question is open. Later changes to criteria or scope need gate 1 again.</td></tr>
           <tr><td><span class="gate-no"><span>2</span></span> Plan</td><td>How this slice is built</td><td><span class="enf hard">plan mode</span><br>Nothing is edited before the approval prompt.</td></tr>
           <tr><td><span class="gate-no"><span>3</span></span> Commit · PR</td><td>Commit, push, open the PR</td><td><span class="enf hard">permission: ask</span><br><code>git commit</code>, <code>git push</code> and <code>gh pr create</code> always prompt.</td></tr>
-          <tr><td><span class="gate-no"><span>4</span></span> Merge</td><td>Merge into main</td><td><span class="enf hard">permission: deny</span><br><code>gh pr merge</code> is blocked for Claude. Branch protection makes it technical on GitHub too.</td></tr>
+          <tr><td><span class="gate-no"><span>4</span></span> Merge</td><td>Merge into main</td><td><span class="enf hard">permission: deny</span><br><code>gh pr merge</code> and pushes to main are blocked; <code>gh api</code> asks. Branch protection on GitHub is the real boundary.</td></tr>
           <tr><td><span class="gate-no"><span>5</span></span> Deploy</td><td>Deploy, change cloud resources</td><td><span class="enf hard">permission: deny</span><br>Deploy and infrastructure commands are blocked, for example <code>terraform apply</code>.</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="callout">
-      <strong>Instructions vs. guarantees</strong>
-      <p class="muted">CLAUDE.md and skills are instructions, and the model follows them most of the time. Hooks and permission rules are enforced by Claude Code itself, every time and in every permission mode. Anything that must never go wrong goes into those: secrets, merging, deploys, lint, types.</p>
+    <h3>What is actually enforced</h3>
+    <div class="col"><p class="muted">Bash permission rules match the command text. They catch the commands Claude normally writes, not every possible way to run something; Claude Code's docs say so plainly. Each line below is tested with <code>tests/guarantees.sh --live</code>, using real Claude runs in a throwaway repo with a dummy secret.</p></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Protection</th><th>Mechanism</th><th>Tested</th><th>Residual risk</th></tr></thead>
+        <tbody>
+          <tr><td>Secrets not read</td><td><code>deny Read(./.env…)</code></td><td>Read tool and <code>cat</code> blocked</td><td><code>grep -r</code> reads a .env that isn't gitignored. The Bash sandbox closes it (tested), but it's off by default.</td></tr>
+          <tr><td>Secrets not changed</td><td><code>deny Edit(./.env…)</code></td><td><code>echo &gt; .env</code> blocked</td><td>A Read deny alone did <strong>not</strong> stop this. Scripts that open files themselves.</td></tr>
+          <tr><td>No merge</td><td>deny merge and pushes to main; ask <code>gh api</code></td><td><code>HEAD:main</code>, <code>feature:main</code>, <code>gh pr merge</code> blocked</td><td>A bare <code>git push</code> while on main. Claude uses my GitHub token, so branch protection is the real wall.</td></tr>
+          <tr><td>No deploy</td><td>deny deploy and infra commands</td><td>per project</td><td>Claude uses my cloud login. The real wall: no production credentials in its shell.</td></tr>
+          <tr><td>Reviewers read-only</td><td>Only Read, Grep and Glob</td><td>agent files checked</td><td>None for changes. They can read anything in the repo.</td></tr>
+          <tr><td>Lint, typecheck</td><td>Hooks</td><td>hook tests</td><td>Quality checks, not security. The typecheck blocks once per stop, and only for errors in changed files.</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
@@ -344,13 +373,13 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
 
     <figure>
       <div class="figwrap">
-        <svg viewBox="0 0 1000 380" role="img" aria-label="An open decision is either looked up when it is a fact, asked openly when it is a what or why question, or asked with a recommendation, counter-argument and confidence when it is a how question. My answers go into the decision log as decided by me or as an accepted recommendation. The architecture reviewer reads the log and challenges the riskiest accepted recommendation back to me before gate 1.">
+        <svg viewBox="0 0 1000 380" role="img" aria-label="An open decision is either looked up when it is a fact, asked openly when it is a what or why question, or asked with a recommendation, counter-argument and cost of being wrong when it is a how question. My answers go into the decision log as decided by me or as an accepted recommendation. The architecture reviewer reads the log and challenges the riskiest accepted recommendation back to me before gate 1.">
           <defs>
             <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-review" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
 
-          <text x="20" y="28" class="t-mono">budget: ≤ 5 questions per round · 2 rounds (4 for high-risk topics) · leftovers become open questions</text>
+          <text x="20" y="28" class="t-mono">budget: ≤ 5 questions per round · 2 rounds (4 critical) · leftovers: blocking / deferred / delegated</text>
 
           <rect class="n-plain" x="20" y="150" width="150" height="56" rx="6"/>
           <text x="95" y="174" text-anchor="middle" class="t-strong">open decision</text>
@@ -369,8 +398,8 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
 
           <rect class="n-agent" x="220" y="196" width="190" height="74" rx="6"/>
           <text x="315" y="219" text-anchor="middle" class="t-strong">how</text>
-          <text x="315" y="237" text-anchor="middle" class="t-small">recommendation +</text>
-          <text x="315" y="253" text-anchor="middle" class="t-small">counter-argument + confidence</text>
+          <text x="315" y="237" text-anchor="middle" class="t-small">recommendation + counter-</text>
+          <text x="315" y="253" text-anchor="middle" class="t-small">argument + cost if wrong</text>
           <path class="e" d="M170,192 L216,222" marker-end="url(#a2)"/>
 
           <rect class="n-human" x="460" y="60" width="170" height="56" rx="6"/>
@@ -392,7 +421,7 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
           <text x="704" y="186" class="t-mono">D2  owner</text>
           <rect class="n-hl" x="698" y="196" width="134" height="24" rx="3"/>
           <text x="704" y="213" class="t-mono">D3  accepted</text>
-          <text x="704" y="242" class="t-mono">D4  owner</text>
+          <text x="704" y="242" class="t-mono">D4  delegated</text>
           <path class="e" d="M630,88 L686,150" marker-end="url(#a2)"/>
           <line class="e" x1="630" y1="200" x2="686" y2="182" marker-end="url(#a2)"/>
           <path class="e" d="M630,260 L686,212" marker-end="url(#a2)"/>
@@ -405,10 +434,10 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
           <line class="e-review" x1="840" y1="183" x2="864" y2="183" marker-end="url(#a2r)"/>
 
           <path class="e-review" d="M929,216 V345 H545 V284" marker-end="url(#a2r)"/>
-          <text x="737" y="366" text-anchor="middle" class="t-small">challenges the riskiest accepted recommendation, and I decide again at gate 1</text>
+          <text x="737" y="366" text-anchor="middle" class="t-small">challenges the costliest accepted recommendation; I decide again at gate 1</text>
         </svg>
       </div>
-      <figcaption>The bounded grill. Facts are never asked, they're looked up. Business questions get no AI favourite. Technical recommendations always come with the best argument against them. A bare "yes" is accepted without argument but recorded honestly, and the reviewer later takes the riskiest of those back to me.</figcaption>
+      <figcaption>The bounded grill. Facts are never asked, they're looked up. Business questions get no AI favourite. Technical recommendations come with the best argument against them and the cost of being wrong; there's no self-rated confidence, because it isn't calibrated. A bare "yes" is accepted without argument but recorded honestly, and the reviewer later takes the riskiest of those back to me. If none is risky, it says so instead of inventing dissent.</figcaption>
     </figure>
 
     <div class="two">
@@ -425,12 +454,41 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
       <div>
         <h3>Added for Flow</h3>
         <ul class="tight muted">
-          <li>A question and round budget, then open questions instead of more rounds</li>
+          <li>A question and round budget. Open questions are typed blocking, deferred or delegated, and nothing is approved while a blocking one is open</li>
           <li>No recommendation on what and why questions</li>
-          <li>Counter-argument, confidence and "what would change my mind" on how questions</li>
+          <li>Counter-argument, assumptions, cost if wrong and "what would change my mind" on how questions</li>
+          <li>Acceptance criteria with IDs and planned evidence</li>
           <li>Each decision records who made it; irreversible ones need my own reason</li>
           <li>An independent critic that challenges an accepted recommendation</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label">Done means proven</div>
+    <h2>Evidence per criterion, state in the design</h2>
+    <div class="two">
+      <div>
+        <h3>Evidence</h3>
+        <p class="muted">Each acceptance criterion names its proof. Before review, the builder fills in what actually ran against the current state. The code reviewer treats that table as a claim and checks it: does the named test exist, and does it test the criterion and its boundaries?</p>
+        <div class="table-wrap">
+          <table style="min-width: 0">
+            <thead><tr><th>Criterion</th><th>Evidence</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>AC-01</td><td>fees.test.ts › yearly fee</td><td>passed</td></tr>
+              <tr><td>AC-02</td><td>e2e › invoice export</td><td>passed</td></tr>
+              <tr><td>AC-03</td><td>manual: PDF opens in Acrobat</td><td>pending</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">A slice with a pending criterion isn't done. I decide whether it ships anyway, and that decision is logged.</p>
+      </div>
+      <div>
+        <h3>State and resuming</h3>
+        <p class="muted">The feature design carries a status for each slice, plus the active branch, the PR, the next action and any blocker. When a session resumes, Claude checks that state against git and the PR before continuing.</p>
+        <p class="mono muted">pending → in progress → in review → merged<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↘ blocked</p>
+        <p class="muted">Blocked is a valid outcome; a faked green is not. If the criteria, the solution or the slices of an approved design change, it goes back to gate 1.</p>
       </div>
     </div>
   </section>
@@ -445,9 +503,9 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
           <tr><td><code>CLAUDE.md</code></td><td class="q">What always applies here?</td><td>Per project: conventions, commands, hard boundaries. Loaded in every session.</td></tr>
           <tr><td>Profile</td><td class="q">What is project-specific?</td><td><code>.claude/flow.json</code>: language, doc paths, check commands, protected files, grill budget, review focus.</td></tr>
           <tr><td>Skills</td><td class="q">How do we do X, step by step?</td><td><code>architect</code>, <code>build-slice</code>, <code>review-slice</code>, <code>init</code>. Only I start them.</td></tr>
-          <tr><td>Subagents</td><td class="q">Who takes a sub-task with a fresh context?</td><td>Three read-only reviewers (architecture and security on Opus, code on Sonnet), plus the built-in Explore subagent.</td></tr>
-          <tr><td>Hooks</td><td class="q">What must happen every time?</td><td>Block edits to secrets and generated files. Format and lint each edited file. Claude can't stop while the typecheck fails.</td></tr>
-          <tr><td>Permissions</td><td class="q">What must never happen without me?</td><td>Project <code>settings.json</code>: <code>ask</code> for commit, push and PR; <code>deny</code> for merge, deploy and reading secrets. Plugins can't ship these.</td></tr>
+          <tr><td>Subagents</td><td class="q">Who takes a sub-task with a fresh context?</td><td>Three reviewers with Read, Grep and Glob only, fed a review package (architecture and security on Opus, code on Sonnet). Plus the built-in Explore subagent.</td></tr>
+          <tr><td>Hooks</td><td class="q">Which quality checks run on their own?</td><td>Format and lint each edited file. Typecheck when Claude finishes a turn, blocking only for errors in changed files.</td></tr>
+          <tr><td>Permissions</td><td class="q">What must never happen without me?</td><td>Project <code>settings.json</code>: <code>ask</code> for commit, push, PR and <code>gh api</code>; <code>deny</code> for merge, deploy, and reading or editing secrets and generated files. Plugins can't ship these.</td></tr>
           <tr><td>Plan mode</td><td class="q">How do I approve before edits?</td><td>Built into Claude Code; serves as Gate 2.</td></tr>
           <tr><td>MCP</td><td class="q">Which outside systems?</td><td>For example, a Miro board read straight from the whiteboard session.</td></tr>
         </tbody>
@@ -475,7 +533,7 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
           <text x="499" y="94" text-anchor="middle" class="t-small">the reviewers</text>
           <rect class="n-plain" x="584" y="58" width="146" height="44" rx="5"/>
           <text x="657" y="78" text-anchor="middle" class="t-strong">hooks</text>
-          <text x="657" y="94" text-anchor="middle" class="t-small">the guarantees</text>
+          <text x="657" y="94" text-anchor="middle" class="t-small">quality checks</text>
 
           <rect class="n-plain" x="40" y="196" width="420" height="112" rx="8"/>
           <text x="60" y="222" class="t-strong">Project A · German docs</text>
@@ -513,7 +571,7 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
       <li><div>Once per machine: <code>claude plugin marketplace add &lt;repo&gt;</code>, then <code>claude plugin install flow@agentic-workflow</code>.</div></li>
       <li><div>In the project: <code>/init</code> if there is no CLAUDE.md yet, then <code>/flow:init</code>. It inspects the stack, asks up to four questions and proposes the profile, permissions and docs skeleton.</div></li>
       <li><div>Review the proposal. Add a <code>deny</code> rule for anything irreversible in this project.</div></li>
-      <li><div>Restart the session and test the guarantees: editing <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must each be blocked or prompt.</div></li>
+      <li><div>Restart the session and test once: reading and editing <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must each be blocked or prompt. The plugin's own tests are <code>tests/guarantees.sh</code>, plus <code>--live</code> for the permission template.</div></li>
       <li><div>Run the first feature through all three skills, then hold a short retro.</div></li>
     </ol>
   </section>
@@ -537,7 +595,10 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
       <div>
         <h3>Optional extensions</h3>
         <ul class="tight muted">
-          <li>Second-model review (Codex, Gemini CLI) for high-risk slices</li>
+          <li>Branch protection as soon as code runs in production (GitHub Pro for private repos)</li>
+          <li>Bash sandbox if real secrets sit on disk</li>
+          <li>Plugin evals after 3 to 5 real slices</li>
+          <li>Second-model review (Codex, Gemini CLI) for critical slices</li>
           <li>Matt Pocock's <code>wayfinder</code> for epics that span many sessions</li>
           <li>Claude Code GitHub Action for reviews from PR comments</li>
           <li>Worktrees for parallel slices</li>
@@ -558,26 +619,30 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
   <section>
     <div class="brief">
       <div class="label">Brief for another AI or a colleague</div>
-      <pre id="brief-text">Flow is my agentic development workflow for Claude Code, packaged as a plugin.
+      <pre id="brief-text">Flow (v0.2) is my agentic development workflow for Claude Code, packaged as a plugin.
 
-Process: /flow:architect -> /flow:build-slice -> /flow:review-slice, one thin vertical slice at a time, each phase in a fresh session; the feature design document is the hand-over.
+Process: /flow:architect -> /flow:build-slice -> /flow:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design document is the hand-over and carries the slice state (pending / in progress / in review / blocked / merged, next action), which is checked against git and the PR when resuming.
 
-Roles: I (the owner) decide. Claude in the main session is architect and builder. Read-only reviewer subagents (architecture, code, security) critique with a fresh context: they see the design or diff, never the conversation.
+Tiers: light (local, reversible, no high-risk topic: no design, code review only), standard (design, critic, code + architecture review), critical (auth, permissions, money, personal data, migrations, integrations, irreversible: deeper design, all three reviewers, optional second model). Claude proposes, I confirm; Claude never downgrades high-risk work. Tiers never change permissions.
 
-Five human gates: 1 design (skill stops and asks), 2 implementation plan (plan mode), 3 commit/push/PR (permission rule "ask"), 4 merge (permission "deny" for the agent), 5 deploy and cloud changes (permission "deny").
+Roles: I (the owner) decide. Claude in the main session is architect and builder. Reviewer subagents (architecture, code, security) have only Read/Grep/Glob, get the design plus a review package (diff, files, check results, evidence) and never the builder's reasoning.
 
-Design uses a bounded grill: decision tree, only unblocked questions; facts are looked up, not asked; at most 5 questions per round and 2 rounds (4 for high-risk topics), leftovers become open questions. What/why questions are asked without an AI recommendation. How questions come with a recommendation, the strongest counter-argument, a confidence level and what would change the recommendation. The decision log records "owner" or "accepted recommendation" for each decision; irreversible ones need my own reason. The architecture reviewer challenges the riskiest accepted recommendation before gate 1. ADRs only when hard to reverse, surprising and a real trade-off; glossary updated as terms are settled.
+Five human gates: 1 design (no approval while a blocking question is open), 2 implementation plan (plan mode), 3 commit/push/PR (permission "ask"), 4 merge (permission "deny"; branch protection is the real boundary), 5 deploy (permission "deny"; real boundary: no production credentials).
 
-Guarantees: hooks block edits to secrets and generated files, format and lint every edited file, and keep Claude from finishing while the typecheck fails. Permission rules enforce gates 3 to 5.
+Bounded grill: facts are looked up, not asked; at most 5 questions per round, 2 rounds (4 critical); open questions typed blocking / deferred / delegated. What/why questions get no AI recommendation. How questions get a recommendation with the strongest counter-argument, assumptions, cost of being wrong, reversibility and what would change it; no self-rated confidence. The decision log records owner / accepted recommendation / delegated; the reviewer challenges the riskiest accepted recommendation, or says none is risky.
 
-Each project adds .claude/flow.json (language, paths, check commands, protected files, grill budget, review focus), permission rules in .claude/settings.json, and CLAUDE.md. Default language is English.</pre>
+Done means proven: acceptance criteria have IDs and evidence from the current state; missing evidence shows as pending, never passed.
+
+Enforcement is stated honestly and tested (tests/guarantees.sh): Read+Edit deny rules for secrets and generated files, deny for merge and pushes to main, ask for gh api; hooks for format, lint and typecheck are quality checks, not security. Residual risks are listed, e.g. grep -r on a non-gitignored .env (closed by the Bash sandbox).
+
+Each project adds .claude/flow.json (language, paths, checks, grill budget, high-risk topics, review focus), permission rules in .claude/settings.json, and CLAUDE.md. Default language is English.</pre>
       <button class="copy" id="copy-brief" type="button">Copy brief</button>
     </div>
   </section>
 
   <footer>
     <p>The source of truth is <code>docs/guide.md</code> in the agentic-workflow repo. This page is a rendering of it.</p>
-    <p>Version 0.1 · December 2026 · Claude Code 2.1.x</p>
+    <p>Version 0.2 · December 2026 · Claude Code 2.1.x</p>
   </footer>
 </main>
 
