@@ -1,0 +1,46 @@
+# Sends a short Telegram message when the weekly radar routine opens its PR.
+# Secrets (repo settings): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+# No third-party actions; PR text is passed via env, never interpolated into the script.
+name: Radar notification
+
+on:
+  pull_request:
+    types: [opened]
+    branches: [main]
+  workflow_dispatch: # manual test message
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'radar/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send Telegram message
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EVENT: ${{ github.event_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            echo "::error::Secrets TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are not set"; exit 1
+          fi
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            MSG="Flow radar: test message. Notifications work."
+          else
+            ITEMS=$(printf '%s\n' "$PR_BODY" | grep -E '^## [0-9]+\. ' | sed -E 's/^## //' | head -5 || true)
+            SCANNED=$(printf '%s\n' "$PR_BODY" | grep -m1 -E '^Scanned:' || true)
+            [ -z "$ITEMS" ] && ITEMS="Nothing qualified this week."
+            MSG=$(printf '%s\n\n%s\n\n%s\n%s' "$PR_TITLE" "$ITEMS" "$SCANNED" "$PR_URL")
+          fi
+          curl -sS --fail-with-body -o /dev/null -X POST \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${MSG:0:3900}" \
+            --data-urlencode "disable_web_page_preview=true"
+          echo "sent"
