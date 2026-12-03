@@ -1,5 +1,5 @@
 # Shared helpers for flow hooks. The project profile is .claude/flow.json.
-# Without a profile, hooks only apply the default file protection.
+# Without a profile the hooks do nothing.
 PROFILE="${CLAUDE_PROJECT_DIR:-.}/.claude/flow.json"
 
 profile() { # profile '<jq filter>' -> raw value or empty

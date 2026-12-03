@@ -2,18 +2,19 @@
 
 How I build software with Claude Code: who does what, where humans decide, and which files make it work. The workflow ships as the Claude Code plugin **flow** (this repo). Each project adds a small profile, `.claude/flow.json`, for its stack, paths and language.
 
-_Version 0.1 · December 2026 · Claude Code 2.1.x_
+_Version 0.2 · December 2026 · Claude Code 2.1.x_
 
 ---
 
 ## 1. Principles
 
 1. **AI drafts and does the legwork; a human decides.** Decisions happen at five fixed gates, never implicitly.
-2. **Instructions vs. guarantees.** `CLAUDE.md` and skills are instructions: followed most of the time. Hooks and permission rules are enforced by the harness every time. Anything that must never go wrong belongs in hooks or permissions.
+2. **Know what is enforced.** `CLAUDE.md` and skills are instructions: followed most of the time. Permission rules and hooks are enforced by Claude Code, within known limits. Branch protection and missing credentials are enforced outside it. Every protection says which kind it is and is tested (section 4).
 3. **Fresh context for judgement.** The agent that wrote something is a poor judge of it. Reviews run in subagents that see only the result, not the conversation behind it.
 4. **Guard against agreeing too easily.** AI recommendations are cheap to accept. The workflow separates the owner's decisions from accepted recommendations and has the most consequential accepted one challenged.
 5. **The repo is the memory.** Designs, decisions, glossary and rules live in versioned files. A repeated mistake leads to a changed file.
-6. **Small vertical slices.** Each slice is designed, built, reviewed and merged on its own.
+6. **Small vertical slices, proportionate process.** Each slice is designed, built, reviewed and merged on its own, with as much process as its risk needs (tiers).
+7. **Done means proven.** Every acceptance criterion has evidence from the current state. Missing evidence is shown as missing, never as passed.
 
 ## 2. Roles
 
@@ -33,19 +34,35 @@ Designing is a dialogue, and subagents can't ask questions: Claude Code removes 
 ```
 idea ─► /flow:architect ─► architecture-reviewer ─► GATE 1 design
      ─► /flow:build-slice (plan mode) ─► GATE 2 plan ─► build test-first (hooks)
-     ─► /flow:review-slice (3 reviewers in parallel) ─► GATE 3 commit/push/PR
+     ─► /flow:review-slice (reviewers by tier, in parallel) ─► GATE 3 commit/push/PR
      ─► CI ─► GATE 4 merge ─► GATE 5 deploy
+
+light change: /flow:build-slice "<description>" ─► GATE 2 ─► build ─► code-reviewer ─► GATE 3 …
 ```
 
 | Phase  | Command                          | Output                                                        |
 | ------ | -------------------------------- | ------------------------------------------------------------- |
 | Setup  | `/flow:init` (once per project)  | `.claude/flow.json`, permissions, CLAUDE.md section, docs skeleton |
-| Design | `/flow:architect <idea>`         | Feature design with decision log and slices; glossary; ADRs where earned |
-| Build  | `/flow:build-slice <design>#<slice>` | Branch, code + tests, all checks green                    |
-| Review | `/flow:review-slice`             | Triage table, fixes, commit message, PR description           |
+| Design | `/flow:architect <idea>`         | Feature design: acceptance criteria with IDs, decision log, slices with tiers; glossary; ADRs where earned |
+| Build  | `/flow:build-slice <design>#<slice>` or `"<light change>"` | Branch, code + tests, checks green, evidence per criterion, slice state in the design |
+| Review | `/flow:review-slice`             | Triage table, fixes, evidence of the final state, commit message, PR description |
 | Ship   | owner                            | Merge, deploy                                                 |
 
-Start each phase in a fresh session (`/clear`). The design document is the hand-over, not the chat history.
+### Tiers
+
+| Tier | When | Design | Reviewers |
+| ---- | ---- | ------ | --------- |
+| **light** | Local, easily reversible: bugfix, small change, behaviour-preserving refactoring; no data model or contract change; no high-risk topic | none; acceptance criteria go into the plan | code |
+| **standard** | Normal features | `/flow:architect`, 2 rounds, critic | code + architecture (+ security if triggered) |
+| **critical** | Touches a high-risk topic (`grill.highRiskTopics`: auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | `/flow:architect`, 4 rounds, critic | all three; second-model review offered |
+
+Claude proposes the tier, you confirm it. Claude never downgrades a high-risk change; only you can, and that is logged. When work turns out riskier, Claude stops and proposes the higher tier. Tiers change the amount of process, never the permissions: gates 3–5 are the same in every tier.
+
+### Slice state and resuming
+
+The feature design carries the state: a status per slice (`pending · in progress · in review · blocked · merged`) and a "Current state" block (active slice, branch, PR, next action, blocker). `/flow:build-slice` on a slice that isn't `pending` treats that state as a claim and checks it against git and the PR before continuing. `blocked` is a valid outcome; a faked green is not. Changing acceptance criteria, solution or slices of an approved design sets it back to "In review": Gate 1 again.
+
+**Sessions.** Fresh session (`/clear`) from design to build and from one slice to the next: the design document is the hand-over. Stay in the same session for review fixes and small iterations, where the working context is worth keeping. Fresh judgement comes from the reviewers, not from throwing your own context away.
 
 ## 4. Human gates
 
@@ -57,7 +74,25 @@ Start each phase in a fresh session (`/clear`). The design document is the hand-
 | 4    | Merge                        | Permission rule `deny` on `gh pr merge` (plus branch protection, if available) |
 | 5    | Deploy, cloud changes        | Permission rules `deny` on the project's deploy and infrastructure commands  |
 
-Gate 1 relies on the skill's instructions, Gate 2 on plan mode, and Gates 3–5 on permission rules. `deny` rules apply in every permission mode, including auto mode.
+Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 rely on permission rules, which have limits (below).
+
+### What is actually enforced
+
+Three layers, from weakest to strongest: **guidance** (CLAUDE.md, skills: followed most of the time), **runtime enforcement** (permission rules, hooks, sandbox: enforced by Claude Code), **external enforcement** (GitHub branch protection, CI, which credentials exist at all). Bash permission rules match the command text, so they cover the commands Claude normally writes, not every possible way to run something. Claude Code's docs say so explicitly: they are not a security boundary.
+
+| Protection | Mechanism | Tested (`tests/guarantees.sh --live`) | Known gap / residual risk |
+| ---------- | --------- | ------------------------------------- | ------------------------- |
+| Secrets not read | `deny` `Read(./.env…)` | Read tool, `cat` blocked | `grep -r` reads a non-gitignored `.env`. Closed by the Bash sandbox (`sandbox.filesystem.denyRead`), tested; off by default because it also restricts network |
+| Secrets not changed | `deny` `Edit(./.env…)` (a `Read` deny alone does **not** stop `echo > .env`) | Bash redirect blocked | Scripts that open files themselves |
+| Lockfiles, generated files | `deny` `Edit(...)` | Edit tool blocked | Same as above |
+| Gate 3: commit, push, PR | `ask` rules | `gh api` asks | Unusual invocations (`sh -c "git commit …"`) may not match |
+| Gate 4: no merge | `deny` `gh pr merge`, pushes to `main`; `ask` `gh api` | `HEAD:main`, `feature:main`, `gh pr merge` blocked | Bare `git push` while on `main`; Claude uses the owner's GitHub token. **Branch protection on `main` is the real boundary** |
+| Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | per project | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
+| Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
+| Typecheck before stop | Stop hook | hook tests | Blocks once per stop and only for errors in changed files; missing tool or pre-existing errors are reported, not blocked |
+| Reviewers read-only | agent `tools`: Read, Grep, Glob (no shell, no edits); they read a review package in `.flow-review/` | `tests/guarantees.sh` checks the agent files | They read whatever the repo contains, but cannot run or change anything |
+
+`deny` rules apply in every permission mode, including bypass. Protected paths (`.claude/`, `.git/`) prompt in default and acceptEdits mode, but **not in bypass mode**, so never run flow projects with `--dangerously-skip-permissions`.
 
 ## 5. Design without rubber-stamping: the bounded grill
 
@@ -67,14 +102,15 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **Decision tree and frontier**  | Claude maps the decisions and asks only those whose prerequisites are settled (from grill-with-docs).               |
 | **Facts are looked up**         | Anything the code or docs can answer is answered by Claude or `Explore`. You only get real decisions.               |
-| **Budget**                      | At most 5 questions per round, 2 rounds; 4 rounds for high-risk topics (auth, money, personal data, migrations…). Then the rest becomes an open question with an owner. |
+| **Budget**                      | At most 5 questions per round, 2 rounds; 4 for critical features. The rest becomes an open question, typed **blocking** (no approval while open), **deferred** (to a named slice) or **delegated** (Claude decides within scope). The budget never drops a blocking question: Claude asks it directly instead of opening another round. |
 | **What/why without a recommendation** | Problem, scope and business rules are your calls, so Claude asks them openly, without a favourite.            |
-| **How with a counter-argument** | Every technical recommendation comes with the strongest argument against it, a confidence level and what would change Claude's mind. |
-| **Provenance**                  | The decision log records "owner" or "accepted recommendation" for each decision. A bare "yes" is recorded honestly, not argued with. |
+| **How with a counter-argument** | Every technical recommendation comes with the strongest argument against it, its assumptions, the cost of being wrong, whether it's reversible, and what would change Claude's mind. No self-rated confidence: it isn't calibrated. |
+| **Provenance**                  | The decision log records "owner", "accepted recommendation" or "delegated" for each decision. A bare "yes" is recorded honestly, not argued with. |
 | **Own reason for irreversible choices** | For ADR-worthy decisions, Claude asks once for your one-line reason.                                    |
 | **Domain language**             | Vague terms get a canonical name, synonyms to avoid, and an immediate glossary entry. 2–3 edge-case scenarios test the model (from grill-with-docs). |
 | **ADRs only when earned**       | Only if hard to reverse, surprising without context and a real trade-off (from grill-with-docs). Everything else stays in the decision log. |
-| **Challenged recommendation**   | The architecture reviewer picks the riskiest accepted recommendation and argues for the alternative. You decide again, knowingly. |
+| **Challenged recommendation**   | The architecture reviewer picks the accepted recommendation with the highest cost of being wrong and argues for the alternative. If none carries real risk, it says so instead of inventing dissent. |
+| **Testable criteria**           | Acceptance criteria get IDs (`AC-01`) and a planned kind of evidence (test, or a described manual check where tests don't fit, e.g. game editor scenarios). Each belongs to exactly one slice. |
 
 **Wayfinder** (also by Matt Pocock) is not plan mode. It maps work that spans many sessions as issues in the issue tracker. Worth considering for multi-week epics with several people; overkill for a single feature.
 
@@ -83,22 +119,22 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | Block              | Question it answers                 | Where                                                                      |
 | ------------------ | ----------------------------------- | -------------------------------------------------------------------------- |
 | `CLAUDE.md`        | What always applies here?           | Project root. Conventions, commands, hard boundaries                       |
-| Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, protected files, grill budget, review focus |
+| Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, grill budget, review focus |
 | Skills             | How do we do X, step by step?       | Plugin: `architect`, `build-slice`, `review-slice`, `init`                 |
 | Subagents          | Who does a sub-task with a fresh context? | Plugin: three reviewers; built-in `Explore`                          |
-| Hooks              | What must happen every time?        | Plugin: protect files, format + lint after edits, typecheck before Claude finishes |
-| Permissions        | What may never happen without me?   | Project `.claude/settings.json` (plugins can't ship permissions)           |
+| Hooks              | What must happen every time?        | Plugin: format + lint after edits, typecheck before Claude finishes (quality, not security) |
+| Permissions        | What may never happen without me?   | Project `.claude/settings.json`: secrets, generated files, gates 3–5 (plugins can't ship permissions) |
 | Plan mode          | Read-only planning with an approval | Built in; Gate 2                                                           |
 | MCP                | Which external systems?             | e.g. Miro for whiteboards, GitHub, issue trackers                          |
 | CI                 | Independent check after the agent   | The project's pipeline                                                     |
 
 **The skills are user-invoked only** (`disable-model-invocation: true`): each starts a multi-step process with gates, so you start it on purpose.
-**The reviewers are read-only:** a reviewer that also fixes mixes two jobs and hides what it found. The main session decides what to fix.
+**The reviewers are read-only** (Read, Grep, Glob; no shell): a reviewer that also fixes mixes two jobs and hides what it found. `/flow:review-slice` runs the checks first and hands them a review package (`.flow-review/`: diff, file list, check results and evidence). They get the design and the result, never the builder's reasoning, and treat the builder's evidence as a claim to verify.
 **Models:** the architecture and security reviewers run on Opus with high effort (judgement), the code reviewer on Sonnet (volume).
 
 ## 7. Project profile (`.claude/flow.json`)
 
-All keys are optional. Without a profile, the skills use defaults and the hooks only protect secrets.
+All keys are optional. Without a profile, the skills use defaults and the hooks do nothing. File protection lives in permission rules, not here.
 
 | Key                         | Used by             | Meaning                                                             |
 | --------------------------- | ------------------- | ------------------------------------------------------------------- |
@@ -106,11 +142,10 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | `language.docs` / `.code`   | all                 | Language of docs, questions, commit and PR texts / of code          |
 | `baseBranch`, `branchPattern` | build, review     | Branching                                                           |
 | `paths.*`                   | all                 | `context`, `features`, `featureTemplate`, `decisions`, `glossary`, `rules`, `plan`, `prTemplate` |
-| `grill.*`                   | architect           | Questions per round, rounds, rounds for high-risk topics, which topics count as high risk |
+| `grill.*`                   | architect, build    | Questions per round, rounds, rounds for critical, `highRiskTopics` (= what makes a change critical) |
 | `checks.formatFile` / `lintFile` + `*Extensions` | PostToolUse hook | Per-file commands, `{file}` = edited file          |
 | `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs if matching files changed                                      |
 | `checks.all`, `checks.extra`| build, review       | Full local gate; slower extras (e.g. SAST in Docker)                |
-| `protect`                   | PreToolUse hook     | Globs the agent may not edit; `!` = exception                       |
 | `humanReviewAreas`          | security reviewer, PR | Areas that always need a human reviewer                           |
 | `review.*`                  | reviewers           | Security standard, security triggers, extra checklist items         |
 
@@ -118,9 +153,9 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 
 ## 8. A feature end to end
 
-1. **Design.** `/flow:architect Monthly membership fees with invoice export` → 5-line context summary → grill rounds → options and decision log → feature design → critique → **Gate 1**. Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
-2. **Build.** `/clear`, then `/flow:build-slice docs/features/membership-fees.md#A` → plan in plan mode → **Gate 2** → branch → failing test, implementation, green, per acceptance criterion. Hooks format and lint every edit; Claude cannot finish while the typecheck fails.
-3. **Review.** `/flow:review-slice` → three reviewers in parallel → triage (fix / reject with reason / ask) → full gate → commit message and PR text → **Gate 3**.
+1. **Design.** `/flow:architect Monthly membership fees with invoice export` → 5-line context summary and proposed tier → grill rounds → options and decision log → feature design with criteria, slices and tiers → critique → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
+2. **Build.** `/clear`, then `/flow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn. Ends with an evidence table.
+3. **Review.** `/flow:review-slice` → checks → review package → reviewers by tier, in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → **Gate 3**.
 4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
 5. **Retro** every few slices: repeated mistake → line in `CLAUDE.md` or the profile; reviewer noise or blind spot → `review.*` or the agent file; rule that must never break → hook or permission; harmless prompts → allow rules (`/fewer-permission-prompts`).
 
@@ -129,7 +164,7 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 1. Install once per machine: `/plugin marketplace add <this repo>` and `/plugin install flow@agentic-workflow`.
 2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/flow:init`.
 3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
-4. Restart the session and test once: edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt.
+4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls).
 5. First feature through all three skills, then a short retro.
 
 ## 10. Optional extensions
@@ -141,8 +176,12 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | Claude Code GitHub Action          | Reviews or fixes triggered from PR comments                                      |
 | Dynamic workflows (`.claude/workflows/*.js`) | Large fan-outs, e.g. auditing every module in parallel                 |
 | Worktrees (`isolation: worktree`, `claude -w`) | Parallel slices or agents without file conflicts                     |
-| Branch protection / required checks | As soon as code runs in production; makes Gate 4 technical                      |
+| Branch protection / required checks | As soon as code runs in production; makes Gate 4 technical. Needs GitHub Pro for private repos |
+| Bash sandbox (`/sandbox`, `sandbox.filesystem.denyRead`) | Real secrets on disk: closes the `grep -r` gap (tested). Restricts network by default, so allow the hosts the project needs |
+| Plugin evals (`claude plugin eval`) | After 3–5 real slices: a few cases for tier routing, blocking questions, missing evidence, resume. Each case runs 3× with and 3× without the plugin, so keep it small |
+| Metrics | Start with one retro line per slice (human time, rework, escaped defects). Build nothing bigger until the data asks for it |
 
 ## 11. Changelog
 
+- **0.2 (2026-12-03):** after an external review (`docs/reviews/2026-12-03-chatgpt-review.md`). Tiers light / standard / critical. Acceptance criteria with IDs and evidence; "done means proven". Slice state and resume in the design. Open questions typed blocking / deferred / delegated; self-rated confidence replaced by assumptions, cost of being wrong and reversibility. Reviewers without shell, fed a review package. File protection via permission rules instead of a hook; push and merge bypasses closed; protection matrix with tests (`tests/guarantees.sh`). Typecheck hook blocks only for errors in changed files. Evals and metrics deferred until real usage.
 - **0.1 (2026-12-03):** first version, extracted from the mro-uv setup. Bounded grill with provenance and challenged recommendation; profile-driven hooks.

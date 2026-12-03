@@ -1,11 +1,16 @@
 {
   "$comment": "Project profile for the flow plugin. All keys optional; see docs/guide.md#project-profile.",
   "owner": "owner",
-  "language": { "docs": "en", "code": "en" },
+  "language": {
+    "docs": "en",
+    "code": "en"
+  },
   "baseBranch": "main",
   "branchPattern": "slice/{feature}-{slice}",
   "paths": {
-    "context": ["README.md"],
+    "context": [
+      "README.md"
+    ],
     "features": "docs/features",
     "decisions": "docs/decisions",
     "glossary": "docs/glossary.md",
@@ -16,23 +21,59 @@
     "maxQuestionsPerRound": 5,
     "rounds": 2,
     "roundsHighRisk": 4,
-    "highRiskTopics": ["auth", "permissions", "money", "personal data", "data migration", "external integrations", "irreversible changes"]
+    "highRiskTopics": [
+      "auth",
+      "permissions",
+      "money",
+      "personal data",
+      "data migration",
+      "external integrations",
+      "irreversible changes"
+    ]
   },
   "checks": {
     "formatFile": "npx prettier --write {file}",
-    "formatExtensions": ["ts", "tsx", "js", "json", "md", "yml", "yaml", "css"],
+    "formatExtensions": [
+      "ts",
+      "tsx",
+      "js",
+      "json",
+      "md",
+      "yml",
+      "yaml",
+      "css"
+    ],
     "lintFile": "npx eslint --no-warn-ignored {file}",
-    "lintExtensions": ["ts", "tsx"],
+    "lintExtensions": [
+      "ts",
+      "tsx"
+    ],
     "typecheck": "npx tsc --noEmit",
-    "typecheckExtensions": ["ts", "tsx"],
-    "all": ["npm run lint", "npm run typecheck", "npm test"],
+    "typecheckExtensions": [
+      "ts",
+      "tsx"
+    ],
+    "all": [
+      "npm run lint",
+      "npm run typecheck",
+      "npm test"
+    ],
     "extra": []
   },
-  "protect": [".env", ".env.*", "!.env.example", "*.pem", "*.key", "package-lock.json", "pnpm-lock.yaml"],
-  "humanReviewAreas": ["auth/MFA", "privacy/security", "API permissions", "outbound mail", "data migration", "cloud deployment"],
+  "humanReviewAreas": [
+    "auth/MFA",
+    "privacy/security",
+    "API permissions",
+    "outbound mail",
+    "data migration",
+    "cloud deployment"
+  ],
   "review": {
     "securityStandard": "OWASP ASVS 5.0 Level 2",
-    "securityTriggers": ["infra/", ".github/"],
+    "securityTriggers": [
+      "infra/",
+      ".github/"
+    ],
     "security": [],
     "code": []
   }
