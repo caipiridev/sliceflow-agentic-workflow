@@ -1,0 +1,148 @@
+# Agentic Development Workflow — Guide
+
+How I build software with Claude Code: who does what, where humans decide, and which files make it work. The workflow ships as the Claude Code plugin **flow** (this repo). Each project adds a small profile, `.claude/flow.json`, for its stack, paths and language.
+
+_Version 0.1 · December 2026 · Claude Code 2.1.x_
+
+---
+
+## 1. Principles
+
+1. **AI drafts and does the legwork; a human decides.** Decisions happen at five fixed gates, never implicitly.
+2. **Instructions vs. guarantees.** `CLAUDE.md` and skills are instructions: followed most of the time. Hooks and permission rules are enforced by the harness every time. Anything that must never go wrong belongs in hooks or permissions.
+3. **Fresh context for judgement.** The agent that wrote something is a poor judge of it. Reviews run in subagents that see only the result, not the conversation behind it.
+4. **Guard against agreeing too easily.** AI recommendations are cheap to accept. The workflow separates the owner's decisions from accepted recommendations and has the most consequential accepted one challenged.
+5. **The repo is the memory.** Designs, decisions, glossary and rules live in versioned files. A repeated mistake leads to a changed file.
+6. **Small vertical slices.** Each slice is designed, built, reviewed and merged on its own.
+
+## 2. Roles
+
+| Role                   | Who                                 | Does                                                                   |
+| ---------------------- | ----------------------------------- | ---------------------------------------------------------------------- |
+| **Owner**              | me (in mro-uv: "PV")                | Decides what and why; approves design, plan, commits, merge, deploy    |
+| **Architect / builder**| Claude, main session, via skills    | Grills, designs, writes code, tests and docs, runs checks              |
+| **Explorer**           | built-in `Explore` subagent         | Sweeps the codebase, returns a summary, keeps the main context clean   |
+| **Reviewers**          | `architecture-`, `code-`, `security-reviewer` subagents | Critique with fresh context, read-only            |
+
+### Why the architect is the main session, not a subagent
+
+Designing is a dialogue, and subagents can't ask questions: Claude Code removes `AskUserQuestion` from them, so they work alone and hand back one report. The architect therefore runs in the main session (`/flow:architect`), and the **critic** is a subagent. The critic only sees the finished design, so it judges it without being swayed by the conversation that led to it.
+
+## 3. The flow
+
+```
+idea ─► /flow:architect ─► architecture-reviewer ─► GATE 1 design
+     ─► /flow:build-slice (plan mode) ─► GATE 2 plan ─► build test-first (hooks)
+     ─► /flow:review-slice (3 reviewers in parallel) ─► GATE 3 commit/push/PR
+     ─► CI ─► GATE 4 merge ─► GATE 5 deploy
+```
+
+| Phase  | Command                          | Output                                                        |
+| ------ | -------------------------------- | ------------------------------------------------------------- |
+| Setup  | `/flow:init` (once per project)  | `.claude/flow.json`, permissions, CLAUDE.md section, docs skeleton |
+| Design | `/flow:architect <idea>`         | Feature design with decision log and slices; glossary; ADRs where earned |
+| Build  | `/flow:build-slice <design>#<slice>` | Branch, code + tests, all checks green                    |
+| Review | `/flow:review-slice`             | Triage table, fixes, commit message, PR description           |
+| Ship   | owner                            | Merge, deploy                                                 |
+
+Start each phase in a fresh session (`/clear`). The design document is the hand-over, not the chat history.
+
+## 4. Human gates
+
+| Gate | Decision                     | Enforced by                                                                 |
+| ---- | ---------------------------- | --------------------------------------------------------------------------- |
+| 1    | Design: what, why, slices    | `/flow:architect` stops and asks; status "approved" in the design            |
+| 2    | Plan for one slice           | Plan mode: nothing is edited before the approval prompt                     |
+| 3    | Commit, push, PR             | Permission rules `ask` on `git commit`, `git push`, `gh pr create`          |
+| 4    | Merge                        | Permission rule `deny` on `gh pr merge` (plus branch protection, if available) |
+| 5    | Deploy, cloud changes        | Permission rules `deny` on the project's deploy and infrastructure commands  |
+
+Gate 1 relies on the skill's instructions, Gate 2 on plan mode, and Gates 3–5 on permission rules. `deny` rules apply in every permission mode, including auto mode.
+
+## 5. Design without rubber-stamping: the bounded grill
+
+Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock's `grill-with-docs` goes deep, but it can run long, and its "yes accepts my recommendation" style makes agreeing even easier. `/flow:architect` takes the good parts and adds limits and checks.
+
+| Element                         | How it works                                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Decision tree and frontier**  | Claude maps the decisions and asks only those whose prerequisites are settled (from grill-with-docs).               |
+| **Facts are looked up**         | Anything the code or docs can answer is answered by Claude or `Explore`. You only get real decisions.               |
+| **Budget**                      | At most 5 questions per round, 2 rounds; 4 rounds for high-risk topics (auth, money, personal data, migrations…). Then the rest becomes an open question with an owner. |
+| **What/why without a recommendation** | Problem, scope and business rules are your calls, so Claude asks them openly, without a favourite.            |
+| **How with a counter-argument** | Every technical recommendation comes with the strongest argument against it, a confidence level and what would change Claude's mind. |
+| **Provenance**                  | The decision log records "owner" or "accepted recommendation" for each decision. A bare "yes" is recorded honestly, not argued with. |
+| **Own reason for irreversible choices** | For ADR-worthy decisions, Claude asks once for your one-line reason.                                    |
+| **Domain language**             | Vague terms get a canonical name, synonyms to avoid, and an immediate glossary entry. 2–3 edge-case scenarios test the model (from grill-with-docs). |
+| **ADRs only when earned**       | Only if hard to reverse, surprising without context and a real trade-off (from grill-with-docs). Everything else stays in the decision log. |
+| **Challenged recommendation**   | The architecture reviewer picks the riskiest accepted recommendation and argues for the alternative. You decide again, knowingly. |
+
+**Wayfinder** (also by Matt Pocock) is not plan mode. It maps work that spans many sessions as issues in the issue tracker. Worth considering for multi-week epics with several people; overkill for a single feature.
+
+## 6. Building blocks
+
+| Block              | Question it answers                 | Where                                                                      |
+| ------------------ | ----------------------------------- | -------------------------------------------------------------------------- |
+| `CLAUDE.md`        | What always applies here?           | Project root. Conventions, commands, hard boundaries                       |
+| Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, protected files, grill budget, review focus |
+| Skills             | How do we do X, step by step?       | Plugin: `architect`, `build-slice`, `review-slice`, `init`                 |
+| Subagents          | Who does a sub-task with a fresh context? | Plugin: three reviewers; built-in `Explore`                          |
+| Hooks              | What must happen every time?        | Plugin: protect files, format + lint after edits, typecheck before Claude finishes |
+| Permissions        | What may never happen without me?   | Project `.claude/settings.json` (plugins can't ship permissions)           |
+| Plan mode          | Read-only planning with an approval | Built in; Gate 2                                                           |
+| MCP                | Which external systems?             | e.g. Miro for whiteboards, GitHub, issue trackers                          |
+| CI                 | Independent check after the agent   | The project's pipeline                                                     |
+
+**The skills are user-invoked only** (`disable-model-invocation: true`): each starts a multi-step process with gates, so you start it on purpose.
+**The reviewers are read-only:** a reviewer that also fixes mixes two jobs and hides what it found. The main session decides what to fix.
+**Models:** the architecture and security reviewers run on Opus with high effort (judgement), the code reviewer on Sonnet (volume).
+
+## 7. Project profile (`.claude/flow.json`)
+
+All keys are optional. Without a profile, the skills use defaults and the hooks only protect secrets.
+
+| Key                         | Used by             | Meaning                                                             |
+| --------------------------- | ------------------- | ------------------------------------------------------------------- |
+| `owner`                     | skills, reviewers   | How to address the decision maker                                   |
+| `language.docs` / `.code`   | all                 | Language of docs, questions, commit and PR texts / of code          |
+| `baseBranch`, `branchPattern` | build, review     | Branching                                                           |
+| `paths.*`                   | all                 | `context`, `features`, `featureTemplate`, `decisions`, `glossary`, `rules`, `plan`, `prTemplate` |
+| `grill.*`                   | architect           | Questions per round, rounds, rounds for high-risk topics, which topics count as high risk |
+| `checks.formatFile` / `lintFile` + `*Extensions` | PostToolUse hook | Per-file commands, `{file}` = edited file          |
+| `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs if matching files changed                                      |
+| `checks.all`, `checks.extra`| build, review       | Full local gate; slower extras (e.g. SAST in Docker)                |
+| `protect`                   | PreToolUse hook     | Globs the agent may not edit; `!` = exception                       |
+| `humanReviewAreas`          | security reviewer, PR | Areas that always need a human reviewer                           |
+| `review.*`                  | reviewers           | Security standard, security triggers, extra checklist items         |
+
+**Generic vs. project-specific:** the plugin holds the process; the profile and `CLAUDE.md` hold the project's facts. If you find yourself wanting a different skill text for one project, first try a profile key or a line in `CLAUDE.md`.
+
+## 8. A feature end to end
+
+1. **Design.** `/flow:architect Monthly membership fees with invoice export` → 5-line context summary → grill rounds → options and decision log → feature design → critique → **Gate 1**. Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
+2. **Build.** `/clear`, then `/flow:build-slice docs/features/membership-fees.md#A` → plan in plan mode → **Gate 2** → branch → failing test, implementation, green, per acceptance criterion. Hooks format and lint every edit; Claude cannot finish while the typecheck fails.
+3. **Review.** `/flow:review-slice` → three reviewers in parallel → triage (fix / reject with reason / ask) → full gate → commit message and PR text → **Gate 3**.
+4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
+5. **Retro** every few slices: repeated mistake → line in `CLAUDE.md` or the profile; reviewer noise or blind spot → `review.*` or the agent file; rule that must never break → hook or permission; harmless prompts → allow rules (`/fewer-permission-prompts`).
+
+## 9. New project in five steps
+
+1. Install once per machine: `/plugin marketplace add <this repo>` and `/plugin install flow@agentic-workflow`.
+2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/flow:init`.
+3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
+4. Restart the session and test once: edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt.
+5. First feature through all three skills, then a short retro.
+
+## 10. Optional extensions
+
+| Extension                          | When it pays off                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| Second model review (Codex, Gemini CLI) | High-risk slices; a different model has different blind spots              |
+| Matt Pocock's skills (`grill-me`, `wayfinder`) | Non-code grilling; multi-session epics tracked as issues            |
+| Claude Code GitHub Action          | Reviews or fixes triggered from PR comments                                      |
+| Dynamic workflows (`.claude/workflows/*.js`) | Large fan-outs, e.g. auditing every module in parallel                 |
+| Worktrees (`isolation: worktree`, `claude -w`) | Parallel slices or agents without file conflicts                     |
+| Branch protection / required checks | As soon as code runs in production; makes Gate 4 technical                      |
+
+## 11. Changelog
+
+- **0.1 (2026-12-03):** first version, extracted from the mro-uv setup. Bounded grill with provenance and challenged recommendation; profile-driven hooks.

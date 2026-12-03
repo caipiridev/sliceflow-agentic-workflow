@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "agentic-workflow",
+  "description": "Personal agentic development workflow for Claude Code",
+  "owner": { "name": "tom42332" },
+  "plugins": [
+    {
+      "name": "flow",
+      "source": "./",
+      "description": "Design → build → review with human gates, project profile in .claude/flow.json"
+    }
+  ]
+}

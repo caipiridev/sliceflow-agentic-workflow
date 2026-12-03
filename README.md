@@ -1,0 +1,32 @@
+# agentic-workflow
+
+My agentic development workflow for Claude Code, packaged as the plugin **flow**: design with a bounded grilling architect, build slices test-first, review with fresh-context subagents, and a human approves at five fixed gates.
+
+**Read the guide:** [docs/guide.md](docs/guide.md) (source of truth) · web version: `docs/site/index.html`, published as a private Claude artifact
+
+## Install
+
+```sh
+# once per machine
+claude plugin marketplace add <path-or-github-repo-of-this-repo>
+claude plugin install flow@agentic-workflow
+
+# once per project, inside Claude Code
+/flow:init
+```
+
+Requires `jq` and `git`.
+
+## Contents
+
+| Path                 | What                                                                 |
+| -------------------- | -------------------------------------------------------------------- |
+| `skills/architect`   | `/flow:architect` — bounded grill, feature design, critique, Gate 1  |
+| `skills/build-slice` | `/flow:build-slice` — plan mode (Gate 2), test-first build           |
+| `skills/review-slice`| `/flow:review-slice` — parallel reviewers, triage, Gate 3            |
+| `skills/init`        | `/flow:init` — project profile, permissions, docs skeleton           |
+| `agents/`            | `architecture-reviewer`, `code-reviewer`, `security-reviewer` (read-only) |
+| `hooks/`             | protect files, format + lint after edits, typecheck before stop      |
+| `templates/`         | `flow.json`, `settings.json`, CLAUDE.md section, ADR and PR templates |
+
+Project-specific facts (stack, paths, language, checks, protected files) live in each project's `.claude/flow.json`, not here.
