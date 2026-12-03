@@ -341,15 +341,16 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
       </table>
     </div>
     <h3>What is actually enforced</h3>
-    <div class="col"><p class="muted">Bash permission rules match the command text. They catch the commands Claude normally writes, not every possible way to run something; Claude Code's docs say so plainly. Each line below is tested with <code>tests/guarantees.sh --live</code>, using real Claude runs in a throwaway repo with a dummy secret.</p></div>
+    <div class="col"><p class="muted">Bash permission rules match the command text. They catch the commands Claude normally writes, not every possible way to run something; Claude Code's docs say so plainly. Each line below is tested with <code>tests/guarantees.sh --live</code>, using real Claude runs in a throwaway repo with a dummy secret. By default it tests the template; with <code>FLOW_SETTINGS=&lt;project&gt;/.claude/settings.json</code> it tests a project's own rules, and checks for lockfiles and <code>.tfvars</code> run only where the project has those rules.</p></div>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Protection</th><th>Mechanism</th><th>Tested</th><th>Residual risk</th></tr></thead>
         <tbody>
           <tr><td>Secrets not read</td><td><code>deny Read(./.env…)</code></td><td>Read tool and <code>cat</code> blocked</td><td><code>grep -r</code> reads a .env that isn't gitignored. The Bash sandbox closes it (tested), but it's off by default.</td></tr>
           <tr><td>Secrets not changed</td><td><code>deny Edit(./.env…)</code></td><td><code>echo &gt; .env</code> blocked</td><td>A Read deny alone did <strong>not</strong> stop this. Scripts that open files themselves.</td></tr>
+          <tr><td>Generated files not changed</td><td><code>deny Edit(./package-lock.json)</code>, <code>pnpm-lock.yaml</code>, <code>**/*.tfvars</code> per project</td><td>Edit and Write on each lockfile and on <code>infra/dev.tfvars</code> blocked</td><td>Package managers still rewrite lockfiles when Claude runs an install; that's intended.</td></tr>
           <tr><td>No merge</td><td>deny merge and pushes to main; ask <code>gh api</code></td><td><code>HEAD:main</code>, <code>feature:main</code>, <code>gh pr merge</code> blocked</td><td>A bare <code>git push</code> while on main. Claude uses my GitHub token, so branch protection is the real wall.</td></tr>
-          <tr><td>No deploy</td><td>deny deploy and infra commands</td><td>per project</td><td>Claude uses my cloud login. The real wall: no production credentials in its shell.</td></tr>
+          <tr><td>No deploy</td><td>deny deploy and infra commands</td><td><code>gh workflow run deploy-…</code>, <code>terraform apply</code>, <code>az group delete</code> denied, not just failed</td><td>Claude uses my cloud login. The real wall: no production credentials in its shell.</td></tr>
           <tr><td>Reviewers read-only</td><td>Only Read, Grep and Glob</td><td>agent files checked</td><td>None for changes. They can read anything in the repo.</td></tr>
           <tr><td>Lint, typecheck</td><td>Hooks</td><td>hook tests</td><td>Quality checks, not security. The typecheck blocks once per stop, and only for errors in changed files.</td></tr>
         </tbody>
@@ -571,7 +572,7 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
       <li><div>Once per machine: <code>claude plugin marketplace add &lt;repo&gt;</code>, then <code>claude plugin install flow@agentic-workflow</code>.</div></li>
       <li><div>In the project: <code>/init</code> if there is no CLAUDE.md yet, then <code>/flow:init</code>. It inspects the stack, asks up to four questions and proposes the profile, permissions and docs skeleton.</div></li>
       <li><div>Review the proposal. Add a <code>deny</code> rule for anything irreversible in this project.</div></li>
-      <li><div>Restart the session and test once: reading and editing <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must each be blocked or prompt. The plugin's own tests are <code>tests/guarantees.sh</code>, plus <code>--live</code> for the permission template.</div></li>
+      <li><div>Restart the session and test once: reading and editing <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must each be blocked or prompt. To prove it with real runs: <code>FLOW_SETTINGS=.claude/settings.json tests/guarantees.sh --live</code> from the plugin repo tests this project's rules in a throwaway copy.</div></li>
       <li><div>Run the first feature through all three skills, then hold a short retro.</div></li>
     </ol>
   </section>
@@ -591,6 +592,44 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
         </tbody>
       </table>
     </div>
+    <h3>Radar: the process learns from outside, too</h3>
+    <figure>
+      <div class="figwrap">
+        <svg viewBox="0 0 1000 170" role="img" aria-label="Once a week a cloud routine reads the guide, the sources list and the log, scans for new developments, filters hard and writes a report of at most five items. It opens a pull request from a radar branch, which triggers a Telegram message. I read the report and decide what to adopt; adopted changes go through the normal flow.">
+          <defs>
+            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <rect class="n-auto" x="10" y="50" width="140" height="56" rx="6"/>
+          <text x="80" y="74" text-anchor="middle" class="t-strong">weekly routine</text>
+          <text x="80" y="92" text-anchor="middle" class="t-small">cloud, no context</text>
+          <line class="e" x1="150" y1="78" x2="176" y2="78" marker-end="url(#a4)"/>
+
+          <rect class="n-agent" x="180" y="50" width="200" height="56" rx="6"/>
+          <text x="280" y="74" text-anchor="middle" class="t-strong">scan + filter hard</text>
+          <text x="280" y="92" text-anchor="middle" class="t-small">guide · sources · log</text>
+          <line class="e" x1="380" y1="78" x2="406" y2="78" marker-end="url(#a4)"/>
+
+          <rect class="n-agent" x="410" y="50" width="170" height="56" rx="6"/>
+          <text x="495" y="74" text-anchor="middle" class="t-strong">report · ≤ 5 items</text>
+          <text x="495" y="92" text-anchor="middle" class="t-small">propose / watch / reject</text>
+          <line class="e" x1="580" y1="78" x2="606" y2="78" marker-end="url(#a4)"/>
+
+          <rect class="n-auto" x="610" y="50" width="150" height="56" rx="6"/>
+          <text x="685" y="74" text-anchor="middle" class="t-strong">PR radar/…</text>
+          <text x="685" y="92" text-anchor="middle" class="t-small">+ Telegram message</text>
+          <line class="e" x1="760" y1="78" x2="786" y2="78" marker-end="url(#a4)"/>
+
+          <rect class="n-human" x="790" y="50" width="200" height="56" rx="6"/>
+          <text x="890" y="74" text-anchor="middle" class="t-strong">I decide</text>
+          <text x="890" y="92" text-anchor="middle" class="t-small">adopt via the normal flow</text>
+
+          <text x="280" y="138" text-anchor="middle" class="t-small">official docs first, blogs only as signals</text>
+          <text x="685" y="138" text-anchor="middle" class="t-small">writes only inside radar/</text>
+        </svg>
+      </div>
+      <figcaption>A weekly cloud routine looks for new Claude Code features and agentic-development practices that would plausibly change Flow, judged against its principles and preferring removal over addition. It never touches the plugin: it writes a report, logs every item it evaluated, and opens a PR. A GitHub workflow sends me a short Telegram message with the item titles and the link. "Nothing qualified" is a good outcome.</figcaption>
+    </figure>
+
     <div class="two">
       <div>
         <h3>Optional extensions</h3>
@@ -633,16 +672,18 @@ Bounded grill: facts are looked up, not asked; at most 5 questions per round, 2 
 
 Done means proven: acceptance criteria have IDs and evidence from the current state; missing evidence shows as pending, never passed.
 
-Enforcement is stated honestly and tested (tests/guarantees.sh): Read+Edit deny rules for secrets and generated files, deny for merge and pushes to main, ask for gh api; hooks for format, lint and typecheck are quality checks, not security. Residual risks are listed, e.g. grep -r on a non-gitignored .env (closed by the Bash sandbox).
+Enforcement is stated honestly and tested (tests/guarantees.sh --live, against the template or a project's own rules via FLOW_SETTINGS): Read+Edit deny rules for secrets and generated files (lockfiles, *.tfvars), deny for merge, pushes to main and deploy/infra commands (gh workflow run, terraform apply, az ...), ask for gh api; hooks for format, lint and typecheck are quality checks, not security. Residual risks are listed, e.g. grep -r on a non-gitignored .env (closed by the Bash sandbox).
 
-Each project adds .claude/flow.json (language, paths, checks, grill budget, high-risk topics, review focus), permission rules in .claude/settings.json, and CLAUDE.md. Default language is English.</pre>
+Each project adds .claude/flow.json (language, paths, checks, grill budget, high-risk topics, review focus), permission rules in .claude/settings.json, and CLAUDE.md. Default language is English.
+
+Radar: a weekly cloud routine scans official sources first (blogs only as signals) for developments that would change Flow, writes a report of at most 5 items, logs every evaluated item, and opens a PR from a radar/ branch; it never edits the plugin. A GitHub workflow sends a Telegram message when that PR opens. I decide what to adopt.</pre>
       <button class="copy" id="copy-brief" type="button">Copy brief</button>
     </div>
   </section>
 
   <footer>
     <p>The source of truth is <code>docs/guide.md</code> in the agentic-workflow repo. This page is a rendering of it.</p>
-    <p>Version 0.2 · December 2026 · Claude Code 2.1.x</p>
+    <p>Version 0.2 · updated 3 December 2026 (radar, project permission tests) · Claude Code 2.1.x</p>
   </footer>
 </main>
 

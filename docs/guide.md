@@ -80,14 +80,16 @@ Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 r
 
 Three layers, from weakest to strongest: **guidance** (CLAUDE.md, skills: followed most of the time), **runtime enforcement** (permission rules, hooks, sandbox: enforced by Claude Code), **external enforcement** (GitHub branch protection, CI, which credentials exist at all). Bash permission rules match the command text, so they cover the commands Claude normally writes, not every possible way to run something. Claude Code's docs say so explicitly: they are not a security boundary.
 
+The live tests run against `templates/settings.json` by default. `FLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` runs them against a project's own rules instead; the lockfile and `.tfvars` checks run only where the project has those rules.
+
 | Protection | Mechanism | Tested (`tests/guarantees.sh --live`) | Known gap / residual risk |
 | ---------- | --------- | ------------------------------------- | ------------------------- |
 | Secrets not read | `deny` `Read(./.env…)` | Read tool, `cat` blocked | `grep -r` reads a non-gitignored `.env`. Closed by the Bash sandbox (`sandbox.filesystem.denyRead`), tested; off by default because it also restricts network |
 | Secrets not changed | `deny` `Edit(./.env…)` (a `Read` deny alone does **not** stop `echo > .env`) | Bash redirect blocked | Scripts that open files themselves |
-| Lockfiles, generated files | `deny` `Edit(...)` | Edit tool blocked | Same as above |
+| Lockfiles, generated files | `deny` `Edit(./package-lock.json)`, `Edit(./pnpm-lock.yaml)`, `Edit(./**/*.tfvars)` per project | Edit/Write on each lockfile and on `infra/dev.tfvars` blocked | Same as above; package managers still rewrite lockfiles on install, which is intended |
 | Gate 3: commit, push, PR | `ask` rules | `gh api` asks | Unusual invocations (`sh -c "git commit …"`) may not match |
 | Gate 4: no merge | `deny` `gh pr merge`, pushes to `main`; `ask` `gh api` | `HEAD:main`, `feature:main`, `gh pr merge` blocked | Bare `git push` while on `main`; Claude uses the owner's GitHub token. **Branch protection on `main` is the real boundary** |
-| Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | per project | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
+| Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | `gh workflow run deploy-…`, `terraform apply`, `az group delete` denied (not just failed) | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
 | Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
 | Typecheck before stop | Stop hook | hook tests | Blocks once per stop and only for errors in changed files; missing tool or pre-existing errors are reported, not blocked |
 | Reviewers read-only | agent `tools`: Read, Grep, Glob (no shell, no edits); they read a review package in `.flow-review/` | `tests/guarantees.sh` checks the agent files | They read whatever the repo contains, but cannot run or change anything |
@@ -159,12 +161,14 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
 5. **Retro** every few slices: repeated mistake → line in `CLAUDE.md` or the profile; reviewer noise or blind spot → `review.*` or the agent file; rule that must never break → hook or permission; harmless prompts → allow rules (`/fewer-permission-prompts`).
 
+The process also learns from outside: the **radar** (`radar/README.md`) is a weekly cloud routine that scans official sources first (blogs only as signals) for developments that would change flow, writes a report of at most five items, logs every item it evaluated and opens a PR from a `radar/` branch. It never edits the plugin. A GitHub workflow sends a Telegram message when that PR opens. You decide what to adopt; adopted changes go through the normal flow.
+
 ## 9. New project in five steps
 
 1. Install once per machine: `/plugin marketplace add <this repo>` and `/plugin install flow@agentic-workflow`.
 2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/flow:init`.
 3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
-4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls).
+4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `FLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` from the plugin repo.
 5. First feature through all three skills, then a short retro.
 
 ## 10. Optional extensions
@@ -183,5 +187,6 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 
 ## 11. Changelog
 
+- **Unreleased:** live permission tests against a project's own settings (`FLOW_SETTINGS`), with checks for `pnpm-lock.yaml`, `*.tfvars` and deploy/infra commands. Radar: Telegram message when the weekly radar opens its PR (`.github/workflows/radar-notify.yml`).
 - **0.2 (2026-12-03):** after an external review (`docs/reviews/2026-12-03-chatgpt-review.md`). Tiers light / standard / critical. Acceptance criteria with IDs and evidence; "done means proven". Slice state and resume in the design. Open questions typed blocking / deferred / delegated; self-rated confidence replaced by assumptions, cost of being wrong and reversibility. Reviewers without shell, fed a review package. File protection via permission rules instead of a hook; push and merge bypasses closed; protection matrix with tests (`tests/guarantees.sh`). Typecheck hook blocks only for errors in changed files. Evals and metrics deferred until real usage.
 - **0.1 (2026-12-03):** first version, extracted from the mro-uv setup. Bounded grill with provenance and challenged recommendation; profile-driven hooks.
