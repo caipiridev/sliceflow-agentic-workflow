@@ -73,6 +73,11 @@ rm "$P/.claude/flow.json"
 echo '{}' | bash "$HOOKS/typecheck-on-stop.sh" >/dev/null 2>&1; expect_rc "no profile: hooks do nothing" 0 $?
 unset CLAUDE_PROJECT_DIR
 
+for a in "$ROOT"/agents/*.md; do
+  t=$(sed -n 's/^tools: //p' "$a")
+  grep -qE 'Bash|Edit|Write|NotebookEdit' <<<"$t" && bad "$(basename "$a") has write-capable tools: $t" || ok "$(basename "$a") is read-only ($t)"
+done
+
 jq empty "$ROOT/templates/settings.json" "$ROOT/templates/flow.json" "$ROOT/hooks/hooks.json" \
   && ok "templates and hooks.json are valid JSON" || bad "invalid JSON"
 

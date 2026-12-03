@@ -1,6 +1,6 @@
 ---
 name: review-slice
-description: Review the current slice branch with independent read-only reviewer subagents in parallel, triage and fix findings, run the full local gate, then prepare commit message and PR description for the owner (Gate 3).
+description: Review the current slice branch with independent read-only reviewer subagents in parallel, triage and fix findings, re-run the local gate, then prepare commit message and PR description for the owner (Gate 3).
 argument-hint: "[base branch]"
 disable-model-invocation: true
 ---
@@ -9,33 +9,51 @@ disable-model-invocation: true
 
 Base: `$ARGUMENTS` (empty = `baseBranch` from `.claude/flow.json`, else `main`) · branch: !`git branch --show-current`
 
-Read `CLAUDE.md` and `.claude/flow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`).
+Read `CLAUDE.md` and `.claude/flow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`). This session may be the one that built the slice: fixing review findings here is fine, the reviewers bring the fresh view.
 
-## 1. Parallel review, fresh context
+## 1. Gate first
+
+Run `checks.all`. If something is red, fix it before any reviewer sees the slice: reviewing a broken slice wastes their context.
+
+## 2. Review package
+
+Write the package the reviewers read (they have no shell):
+
+```
+mkdir -p .flow-review
+git diff <base>...HEAD > .flow-review/diff.patch      # plus uncommitted changes if any: git diff HEAD >> …
+git diff --name-only <base>...HEAD > .flow-review/files.txt
+```
+
+and `.flow-review/checks.txt`: each command of `checks.all` with its result (passed / failed / not run, and why), plus the acceptance-criteria evidence if the slice has it. Write only what actually ran on the current state; never "passed" for something that did not run.
+
+If `.flow-review/` is not in `.gitignore`, add it.
+
+## 3. Parallel review, fresh context
 
 In **one message, in parallel**, launch:
 
 - `flow:code-reviewer` — correctness and tests
-- `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity (pass the feature design path)
+- `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity
 - `flow:security-reviewer` — **only if** the diff touches any of `humanReviewAreas` or `review.securityTriggers`
 
-Give each the base branch and the design path. They are read-only and don't see this conversation.
+Give each: the base branch, the feature design path, and "the review package is in `.flow-review/`". Don't pass your own assessment or the build history: they should judge the result, not your reasoning.
 
-## 2. Triage
+## 4. Triage
 
-One table: finding · reviewer · severity · decision (**fix** / **reject** with reason / **ask owner**). Fix the "fix" items and re-run affected tests. Never drop a finding silently: rejected ones go into the PR's known risks or to the owner.
+One table: finding · reviewer · severity · decision (**fix** / **reject** with reason / **ask owner**). Fix the "fix" items. Never drop a finding silently: rejected ones go into the PR's known risks or to the owner.
 
-## 3. Gate
+## 5. Gate again
 
-Run `checks.all`, then `checks.extra` (slower checks such as SAST in Docker; ask before the first run in a session if they are not pre-approved).
+After fixes, run `checks.all` again, then `checks.extra` (slower checks such as SAST in Docker; ask before the first run in a session if they are not pre-approved). Results must match the final state of the branch.
 
-## 4. Gate 3 — prepare for the owner
+## 6. Gate 3 — prepare for the owner
 
 Show, in `language.docs`:
 
 1. summary of the change and the triage table,
-2. check results,
+2. check results of the final state,
 3. the proposed commit message (project conventions, no AI attribution unless the project wants it),
 4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list.
 
-Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge.
+Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. Delete `.flow-review/` afterwards.

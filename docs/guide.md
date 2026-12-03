@@ -45,7 +45,7 @@ idea ─► /flow:architect ─► architecture-reviewer ─► GATE 1 design
 | Review | `/flow:review-slice`             | Triage table, fixes, commit message, PR description           |
 | Ship   | owner                            | Merge, deploy                                                 |
 
-Start each phase in a fresh session (`/clear`). The design document is the hand-over, not the chat history.
+**Sessions.** Fresh session (`/clear`) from design to build and from one slice to the next: the design document is the hand-over. Stay in the same session for review fixes and small iterations, where the working context is worth keeping. Fresh judgement comes from the reviewers, not from throwing your own context away.
 
 ## 4. Human gates
 
@@ -73,7 +73,7 @@ Three layers, from weakest to strongest: **guidance** (CLAUDE.md, skills: follow
 | Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | per project | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
 | Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
 | Typecheck before stop | Stop hook | hook tests | Blocks once per stop and only for errors in changed files; missing tool or pre-existing errors are reported, not blocked |
-| Reviewers read-only | instruction (see S2) | — | until v0.2 reviewers have Bash |
+| Reviewers read-only | agent `tools`: Read, Grep, Glob (no shell, no edits); they read a review package in `.flow-review/` | `tests/guarantees.sh` checks the agent files | They read whatever the repo contains, but cannot run or change anything |
 
 `deny` rules apply in every permission mode, including bypass. Protected paths (`.claude/`, `.git/`) prompt in default and acceptEdits mode, but **not in bypass mode**, so never run flow projects with `--dangerously-skip-permissions`.
 

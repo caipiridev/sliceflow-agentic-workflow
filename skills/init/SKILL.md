@@ -15,7 +15,7 @@ Templates: `${CLAUDE_SKILL_DIR}/../../templates/`
    - `.claude/settings.json`: merge `templates/settings.json` (permissions, `enabledPlugins`), add allow rules for the check commands; `Read` **and** `Edit` deny rules for every secret file (a `Read` deny alone doesn't stop `echo > .env`); `Edit` deny rules for lockfiles and generated files; deny rules for the project's deploy and infrastructure commands. If the project forbids AI attribution, add `"attribution": {"commit": "", "pr": ""}`.
    - `CLAUDE.md`: add the section from `templates/CLAUDE-workflow.md` (translated to the docs language), or run `/init` first if there is no CLAUDE.md.
    - Only what is missing: `docs/features/`, `docs/decisions/` with `templates/adr-template.md`, the glossary file, `.github/pull_request_template.md`.
-   - `.gitignore`: `.claude/settings.local.json`.
+   - `.gitignore`: `.claude/settings.local.json` and `.flow-review/`.
 4. **Verify the guarantees** and report each result:
    - `${CLAUDE_SKILL_DIR}/../../tests/guarantees.sh` (hook tests) passes,
    - in this project, ask the owner to try once in a session: reading and editing `.env` are refused, `gh pr merge` is refused, `git commit` prompts,
