@@ -3,6 +3,7 @@
 - **Status:** Draft | In review | Approved (YYYY-MM-DD) | Dropped
 - **Date:** YYYY-MM-DD
 - **Decision maker:** <owner>
+- **Tier:** standard | critical
 - **References:** brief/spec §…, discovery notes, ADR-…, rules …
 
 > Changing acceptance criteria, solution or slices after approval sets the status back to _In review_: Gate 1 again. Status, current state and evidence may change freely.
@@ -42,9 +43,9 @@
 
 ## Slices
 
-| Slice | Goal | Criteria     | Risk | Human review | Status  |
-| ----- | ---- | ------------ | ---- | ------------ | ------- |
-| A     | …    | AC-01, AC-02 | low  | no           | pending |
+| Slice | Goal | Criteria     | Tier     | Human review | Status  |
+| ----- | ---- | ------------ | -------- | ------------ | ------- |
+| A     | …    | AC-01, AC-02 | standard | no           | pending |
 
 Status: pending · in progress · in review · blocked · merged
 

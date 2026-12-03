@@ -22,11 +22,23 @@ Read `CLAUDE.md` and `.claude/flow.json`. Use from the profile (defaults in brac
 
 If there is no profile, use the defaults and say so in one line.
 
+## Tiers
+
+Every change runs in one of three tiers. The tier decides how much process it gets; it never changes permissions or gates 3–5.
+
+| Tier | When | Design (`/flow:architect`) | Reviewers |
+| ---- | ---- | -------------------------- | --------- |
+| **light** | local, easily reversible: bugfix, small change, refactoring without behaviour change; no data model or contract change; nothing from `grill.highRiskTopics` | none: `/flow:build-slice "<description>"` | code-reviewer |
+| **standard** | normal features | yes, `grill.rounds`, architecture critic | code + architecture (+ security if triggered) |
+| **critical** | touches `grill.highRiskTopics` (auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | yes, `grill.roundsHighRisk`, architecture critic | all three, always; suggest a second-model review |
+
+Claude proposes the tier, the owner confirms it. Anything touching a high-risk topic is **critical**; only the owner can downgrade it, and that goes into the decision log. When unsure, pick the higher tier. If a change turns out bigger or riskier while working on it, stop and propose the higher tier.
+
 ## 1. Load context, then summarise in at most 5 lines
 
 Read the context files, the decision index and the ADRs the feature touches, the glossary, relevant rules, the plan. Use the built-in `Explore` subagent for a broad code sweep so file dumps stay out of this conversation.
 
-Summarise: what exists, which decisions/rules constrain the feature, what is unclear. State whether the feature touches a high-risk topic and therefore the round budget (`rounds` or `roundsHighRisk`).
+Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/flow:build-slice "<description>"` instead of a design. The owner confirms the tier.
 
 ## 2. Grill — bounded
 
@@ -89,6 +101,7 @@ Create `<paths.features>/<slug>.md` from the feature template, in `language.docs
 - Every slice lists the criteria it delivers; every criterion belongs to exactly one slice.
 - Every decision of step 2–3 goes into the decision log with "decided by".
 - All slices start as `pending`; "Current state" stays empty until the build starts.
+- Every slice gets a tier. A slice can be lower than the feature (e.g. a pure UI slice of a critical feature), but never lower than its own risk.
 
 ## 5. Independent critique
 

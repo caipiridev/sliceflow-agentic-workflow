@@ -31,11 +31,13 @@ If `.flow-review/` is not in `.gitignore`, add it.
 
 ## 3. Parallel review, fresh context
 
-In **one message, in parallel**, launch:
+Pick reviewers by the slice's tier (from the design; light changes have none). In **one message, in parallel**, launch:
 
-- `flow:code-reviewer` — correctness and tests
-- `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity
-- `flow:security-reviewer` — **only if** the diff touches any of `humanReviewAreas` or `review.securityTriggers`
+- `flow:code-reviewer` — correctness and tests — **always**
+- `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity — **standard and critical**
+- `flow:security-reviewer` — **critical**, and in any tier when the diff touches `humanReviewAreas` or `review.securityTriggers`
+
+If the diff turns out riskier than its tier (e.g. a light fix that touches auth), use the higher tier's reviewers and tell the owner. For **critical** slices, offer a second-model review (another vendor's CLI on the same review package) before Gate 3; it's the owner's choice.
 
 Give each: the base branch, the feature design path, the slice and its criterion IDs, and "the review package is in `.flow-review/`". Don't pass your own assessment or the build history: they should judge the result, not your reasoning. In the design, set the slice to `in review`.
 

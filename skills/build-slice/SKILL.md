@@ -1,7 +1,7 @@
 ---
 name: build-slice
 description: Implement one slice of an approved feature design test-first on its own branch, or resume an interrupted one. Starts in plan mode; the plan approval is Gate 2. Keeps the slice status and evidence in the design up to date. Ends with all local checks green and a hand-over to /flow:review-slice.
-argument-hint: "<path/to/feature-design.md>#<slice>"
+argument-hint: "<path/to/feature-design.md>#<slice> | \"<light change description>\""
 disable-model-invocation: true
 ---
 
@@ -12,6 +12,10 @@ Slice: **$ARGUMENTS** · current branch: !`git branch --show-current`
 Read `CLAUDE.md` and `.claude/flow.json` (`checks.*`, `branchPattern` [slice/{feature}-{slice}], `baseBranch` [main], `language.*`).
 
 ## 0. Preconditions
+
+**Light change** (the argument is a description, not a design): check it qualifies for **light** — local, easily reversible, no data model or contract change, nothing from `grill.highRiskTopics`. If not, stop and propose `/flow:architect` with tier **critical** (touches a high-risk topic) or **standard** (otherwise). Tiers: light / standard / critical, defined in `/flow:architect`. If it qualifies, there is no design: write the change's 1–3 acceptance criteria into the plan (step 1), skip the design-state updates, and continue at step 1. Escalate (stop, propose standard) as soon as it stops qualifying.
+
+**Slice of a design:**
 
 - The design's status is `Approved`. If it is `In review` or `Draft`, stop and send the owner to `/flow:architect` (Gate 1).
 - No **blocking** open question affects this slice, and every **deferred** question that names this slice is answered. Otherwise stop and list them.
