@@ -16,3 +16,10 @@ Every evaluated item, newest first. Verdict: propose · watch · reject.
 | 2026-12-03 | External review of flow v0.1 (ChatGPT) | docs/reviews/2026-12-03-chatgpt-review.md | adopted (adapted) | R1–R7 implemented in 0.2 with changes; R8 evals deferred |
 | 2026-12-03 | Bash sandbox (denyRead, network allowlist) | https://code.claude.com/docs/en/sandboxing | watch | Closes grep -r secret gap (tested); network restriction too disruptive as default |
 | 2026-12-03 | Plugin evals (claude plugin eval) | https://code.claude.com/docs/en/plugin-evals | watch | Adopt after 3–5 real slices; cost 6 runs per case |
+| 2026-12-07 | Skills run in background; `background: false` (2.1.337) | https://code.claude.com/docs/en/changelog | propose | Protect interactive gate skills from detaching |
+| 2026-12-07 | Honeytokens to contain agents (Claude blog) | https://claude.com/blog | watch | Possible cheap detective control; read post first |
+| 2026-12-07 | /code-review REVIEW.md fixes (2.1.336/337) | https://code.claude.com/docs/en/changelog | reject | Bugfix; native review still only watched |
+| 2026-12-07 | Plugin install by git address, live plugin load (2.1.337) | https://code.claude.com/docs/en/changelog | reject | Convenience, no flow change |
+| 2026-12-07 | plugin validate warns on bin/; plugin eval load fix (2.1.336) | https://code.claude.com/docs/en/changelog | reject | Flow has no bin/; evals already on watch |
+| 2026-12-07 | Auto mode checks more Bash; claude -p exit on unchecked (2.1.336/337) | https://code.claude.com/docs/en/changelog | reject | Flow doesn't use auto mode or -p |
+| 2026-12-07 | IDC study on Claude Code business value | https://claude.com/blog | reject | Marketing, no practice |
