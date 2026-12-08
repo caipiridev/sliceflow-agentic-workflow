@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Design a feature with the owner before any code is written. A bounded grilling interview (what/why without AI recommendations, how with recommendation plus counter-argument), domain language kept in the glossary, ADRs only when they earn it, a feature design with slices and a decision log, then an independent fresh-context critique, ending at the owner's approval (Gate 1).
+description: Design a feature with the owner before any code is written. A bounded grilling interview (what/why without AI recommendations, how with recommendation plus counter-argument), a UX step for features with a user interface (users and context, researched interaction patterns, flows, states, optional low-fi wireframes), domain language kept in the glossary, ADRs only when they earn it, a feature design with slices and a decision log, then independent fresh-context critiques, ending at the owner's approval (Gate 1).
 argument-hint: "[feature idea, or path to notes / whiteboard photo]"
 disable-model-invocation: true
 ---
@@ -19,6 +19,7 @@ Read `CLAUDE.md` and `.claude/flow.json`. Use from the profile (defaults in brac
 - `language.docs` [en] — language of everything you write to disk and of the questions
 - `paths.*` — `context` (spec/brief files), `features` [docs/features], `featureTemplate` [this skill's `feature-template.md`], `decisions` [docs/decisions], `glossary` [docs/glossary.md], `rules` (optional), `plan` (optional)
 - `grill.*` — `maxQuestionsPerRound` [5], `rounds` [2], `roundsHighRisk` [4], `highRiskTopics` [auth, permissions, money, personal data, data migration, external integrations, irreversible changes]
+- `ux.*` — `rounds` [1], `accessibility` [WCAG 2.2 AA], `designSystem` (optional path), `uiPaths` (optional)
 
 If there is no profile, use the defaults and say so in one line.
 
@@ -38,7 +39,7 @@ Claude proposes the tier, the owner confirms it. Anything touching a high-risk t
 
 Read the context files, the decision index and the ADRs the feature touches, the glossary, relevant rules, the plan. Use the built-in `Explore` subagent for a broad code sweep so file dumps stay out of this conversation.
 
-Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/flow:build-slice "<description>"` instead of a design. The owner confirms the tier.
+Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`. Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/flow:build-slice "<description>"` instead of a design. The owner confirms the tier.
 
 ## 2. Grill — bounded
 
@@ -61,7 +62,7 @@ Recording answers:
 
 - Every statement in the design carries a marker: fact (confirmed by the owner or customer), assumption, proposal, open. Use the project's own marker labels if CLAUDE.md or the docs define them.
 - In the decision log, record who decided: **owner** (the owner gave a choice or a reason), **accepted recommendation** (a bare "yes/ok" to your recommendation) or **delegated** (the owner left it to you within the approved scope). Do not argue with a bare "yes"; just record it truthfully.
-- **Exception:** for a decision that is hard to reverse (an ADR candidate, see step 3), ask once for the owner's own one-line reason before recording it as decided. If they don't want to give one, record it as accepted recommendation.
+- **Exception:** for a decision that is hard to reverse (an ADR candidate, see step 4), ask once for the owner's own one-line reason before recording it as decided. If they don't want to give one, record it as accepted recommendation.
 - Questions only a third party (customer, other team) can answer go to "Open questions" with the addressee. Never guess them.
 
 Open questions always get a type:
@@ -83,7 +84,31 @@ Stop when **any** of these holds:
 
 Never start another round just because more could be asked. A good design with three explicit open questions beats a perfect one after six rounds.
 
-## 3. Decisions and ADRs
+**Order when the UX step applies:** settle the what/why first, then run step 3, then ask the how-questions. Technical choices that depend on the interaction (e.g. autosave, optimistic updates, pagination, undo) wait until the UX is settled. The UX step has its own budget (`ux.rounds`); it doesn't consume grill rounds.
+
+## 3. UX (only for features with a user interface)
+
+You now wear the UX hat: the goal is the best experience for the feature's users within the agreed scope, not the prettiest screen. Requirements don't change silently here: a UX idea that changes scope or a business rule goes back to the owner as a what/why question.
+
+1. **Users and context.** From the grill and context files, fill in: who uses it, how often, on which device, in which situation, with how much expertise, and what "done" feels like for them. Ask only the gaps, as **what/why questions without a recommendation**. Unknowns that only the customer or real users can answer go to open questions.
+2. **Existing patterns.** Look up (yourself or via `Explore`) comparable screens, components, wording and `ux.designSystem`. Consistency with the app is the default.
+3. **Research.** Name the 1–5 concrete interaction problems this feature poses (e.g. "entering 40 fees at month end", "correcting a wrong booking", "what the member sees when payment failed"). Launch `flow:ux-expert` in **research** mode with these questions and the design path. Its search queries stay generic; never put customer or project names in the brief.
+4. **Propose and decide**, within `ux.rounds` (questions per round as in the grill):
+   - the **main user flows** (Mermaid flowchart, happy path plus the important unhappy paths),
+   - the **views and their states**: empty, loading, error, partial/large data, success,
+   - the **interaction patterns** for the problems of 3.: these are **how-questions**, so each gets a recommendation with the strongest argument against it, its source, the cost of being wrong and whether it is reversible. They go into the decision log with "decided by", like any other decision,
+   - **microcopy** where wording matters: errors, empty states, destructive actions, confirmations; using the glossary's terms,
+   - **accessibility** needs beyond the bar's defaults (focus handling, announcements, keyboard paths).
+5. **UX acceptance criteria.** What must hold for users becomes `AC-xx` with planned evidence: an e2e test for flows and states, an automated accessibility check plus a keyboard/screen-reader manual check, a described manual check for wording or layout. No UX requirement lives only in prose.
+6. **Low-fi wireframes (optional).** Once flows and states are settled, offer wireframes when a picture would settle something words don't (layout of a dense view, step order, what's visible at once), or make them when the owner asks. Rules:
+   - deliberately low fidelity: grey boxes, system font, real labels and microcopy, no colours, no branding, no images; they show structure, content and states, not visual design,
+   - one self-contained HTML file `<paths.features>/<slug>-wireframes.html` (no external assets), one section per view and state, each labelled with the AC IDs it illustrates; or, if the owner works on a Miro board and the Miro MCP is connected, frames on that board, linked from the design,
+   - wireframes illustrate the design, they don't replace it: every decision they show is also in the UX section or the decision log,
+   - iterate at most twice; then remaining layout questions become open questions (usually **delegated** to the build).
+
+Record everything in the design's **UX** section (see the template).
+
+## 4. Decisions and ADRs
 
 For each real design decision present 2–3 options with trade-offs and your recommendation (as in step 2). Write an ADR (in `paths.decisions`, using the project's ADR template, status proposed) **only if all three** hold:
 
@@ -93,27 +118,28 @@ For each real design decision present 2–3 options with trade-offs and your rec
 
 Otherwise the decision lives only in the feature design's decision log. A deviation from an existing ADR is an addendum or a superseding ADR, never a silent change.
 
-## 4. Write the feature design
+## 5. Write the feature design
 
 Create `<paths.features>/<slug>.md` from the feature template, in `language.docs`. Short enough to understand in five minutes.
 
 - Acceptance criteria get IDs (`AC-01` …) and a planned kind of evidence. Use evidence that fits the project: automated tests where possible, a described manual check where not (e.g. editor or gameplay scenarios).
 - Every slice lists the criteria it delivers; every criterion belongs to exactly one slice.
-- Every decision of step 2–3 goes into the decision log with "decided by".
+- Every decision of steps 2–4 goes into the decision log with "decided by".
 - All slices start as `pending`; "Current state" stays empty until the build starts.
 - Every slice gets a tier. A slice can be lower than the feature (e.g. a pure UI slice of a critical feature), but never lower than its own risk.
+- If the UX step ran, fill the **UX** section; otherwise delete it. Mark slices that change the UI (column "UI" = yes): they get the UX reviewer in `/flow:review-slice`.
 
-## 5. Independent critique
+## 6. Independent critique
 
-Launch the `flow:architecture-reviewer` subagent on the design (and any ADR draft). It has not seen this conversation — that is the point. Then:
+Launch the `flow:architecture-reviewer` subagent on the design (and any ADR draft). If the UX step ran, launch `flow:ux-expert` in **critique** mode on the design and the wireframes file **in the same message, in parallel**. Neither has seen this conversation — that is the point. Then, for each:
 
 - fix what you agree with,
 - list what you disagree with, and why,
 - show its **challenged recommendation** to the owner verbatim and ask whether to keep or change that decision.
 
-## 6. Gate 1 — owner approval
+## 7. Gate 1 — owner approval
 
-Show: the design path, a five-line summary, the reviewer's verdict, the challenged recommendation, the count of decisions by owner vs accepted recommendations, open questions by type. Ask: **approve, refine or drop?**
+Show: the design path, a five-line summary, the reviewers' verdicts, the challenged recommendations, the count of decisions by owner vs accepted recommendations, open questions by type. Ask: **approve, refine or drop?**
 
 **No approval while a blocking question is open.** Offer the three ways out: answer it now, reclassify it with the owner (deferred to a named slice, or delegated), or cut the affected scope.
 

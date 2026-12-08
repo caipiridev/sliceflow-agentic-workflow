@@ -28,6 +28,29 @@
 | --- | ---- | ----------- | -------- |
 | …   | …    | New         | proposal |
 
+## UX
+
+> Only for features with a user interface; delete otherwise. Decisions on patterns go into the decision log.
+
+- **Users and context:** <who, how often, device, situation, expertise; marker>
+- **Main flows:**
+
+```mermaid
+flowchart LR
+  start([Entry point]) --> step1[…] --> done([Goal reached])
+  step1 -. error .-> recover[…]
+```
+
+| View | Empty | Loading | Error | Partial / large data | Success | Criteria |
+| ---- | ----- | ------- | ----- | -------------------- | ------- | -------- |
+| …    | …     | …       | …     | …                    | …       | AC-…     |
+
+- **Patterns:** <problem → chosen pattern (D…), source>
+- **Microcopy:** <key texts: errors, empty states, destructive actions, confirmations>
+- **Accessibility:** <bar (e.g. WCAG 2.2 AA) and feature-specific needs: focus, keyboard path, announcements>
+- **Wireframes:** <link to `<slug>-wireframes.html` or Miro frame, or "none">
+- **ux-expert research (YYYY-MM-DD):** <questions asked, key sources>
+
 ## Solution outline
 
 - **Affected modules:** …
@@ -43,9 +66,9 @@
 
 ## Slices
 
-| Slice | Goal | Criteria     | Tier     | Human review | Status  |
-| ----- | ---- | ------------ | -------- | ------------ | ------- |
-| A     | …    | AC-01, AC-02 | standard | no           | pending |
+| Slice | Goal | Criteria     | Tier     | UI  | Human review | Status  |
+| ----- | ---- | ------------ | -------- | --- | ------------ | ------- |
+| A     | …    | AC-01, AC-02 | standard | yes | no           | pending |
 
 Status: pending · in progress · in review · blocked · merged
 
@@ -64,3 +87,4 @@ Status: pending · in progress · in review · blocked · merged
 ## Review
 
 - architecture-reviewer (YYYY-MM-DD): <verdict; findings applied / rejected with reason; challenged recommendation and the owner's response>
+- ux-expert (YYYY-MM-DD): <verdict; findings applied / rejected with reason; challenged recommendation and the owner's response>
