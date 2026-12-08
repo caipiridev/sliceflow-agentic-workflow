@@ -27,6 +27,8 @@ git diff --name-only <base>...HEAD > .flow-review/files.txt
 
 and `.flow-review/checks.txt`: each command of `checks.all` with its result (passed / failed / not run, and why), and the evidence table of the slice's acceptance criteria (from `/flow:build-slice`, refreshed if anything changed since). Write only what actually ran on the current state; never "passed" for something that did not run.
 
+If the slice changes the UI (column "UI" in the design, or the diff touches `ux.uiPaths`) and the project can run locally with a browser tool available (e.g. Chrome DevTools MCP, the `run` skill), save screenshots of the changed views in the states the design names (empty, error, success …) to `.flow-review/screenshots/<view>-<state>.png`. If that isn't possible, say so in `checks.txt`; don't fake it.
+
 If `.flow-review/` is not in `.gitignore`, add it.
 
 ## 3. Parallel review, fresh context
@@ -36,6 +38,7 @@ Pick reviewers by the slice's tier (from the design; light changes have none). I
 - `flow:code-reviewer` — correctness and tests — **always**
 - `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity — **standard and critical**
 - `flow:security-reviewer` — **critical**, and in any tier when the diff touches `humanReviewAreas` or `review.securityTriggers`
+- `flow:ux-expert` in **slice** mode — **standard and critical** slices that change the UI (see step 2)
 
 If the diff turns out riskier than its tier (e.g. a light fix that touches auth), use the higher tier's reviewers and tell the owner. For **critical** slices, offer a second-model review (another vendor's CLI on the same review package) before Gate 3; it's the owner's choice.
 

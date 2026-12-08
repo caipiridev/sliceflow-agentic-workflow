@@ -31,6 +31,15 @@
       "irreversible changes"
     ]
   },
+  "ux": {
+    "rounds": 1,
+    "accessibility": "WCAG 2.2 AA",
+    "designSystem": "",
+    "uiPaths": [
+      "src/components/",
+      "src/app/"
+    ]
+  },
   "checks": {
     "formatFile": "npx prettier --write {file}",
     "formatExtensions": [

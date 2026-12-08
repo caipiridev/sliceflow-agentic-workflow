@@ -21,11 +21,11 @@ Requires `jq` and `git`.
 
 | Path                 | What                                                                 |
 | -------------------- | -------------------------------------------------------------------- |
-| `skills/architect`   | `/flow:architect` — bounded grill, feature design, critique, Gate 1  |
+| `skills/architect`   | `/flow:architect` — bounded grill, UX step, feature design, critique, Gate 1 |
 | `skills/build-slice` | `/flow:build-slice` — plan mode (Gate 2), test-first build           |
 | `skills/review-slice`| `/flow:review-slice` — parallel reviewers, triage, Gate 3            |
 | `skills/init`        | `/flow:init` — project profile, permissions, docs skeleton           |
-| `agents/`            | `architecture-reviewer`, `code-reviewer`, `security-reviewer` (read-only) |
+| `agents/`            | `architecture-reviewer`, `code-reviewer`, `security-reviewer`, `ux-expert` (read-only; `ux-expert` with web research) |
 | `hooks/`             | format + lint after edits, typecheck before stop (quality checks)    |
 | `tests/`             | `guarantees.sh`: hook tests; `--live` checks the permission template with `claude -p` |
 | `templates/`         | `flow.json`, `settings.json`, CLAUDE.md section, ADR and PR templates |

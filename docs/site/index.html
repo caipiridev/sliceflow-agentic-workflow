@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one reading column (~68ch) with wide bands for the three mechanism diagrams and the tables. Colours encode actors: agent (amber), human gate (signal green), reviewer (indigo), automation (grey). */
+/* Layout: one column, ~1000px wide. One overview diagram, then compact sections of tables and paired cards. Colours encode actors: Claude (amber), human gate (green), subagent (indigo), automation (grey). */
 :root {
   --bg: #f3f5f4;
   --surface: #ffffff;
@@ -41,121 +41,111 @@
 * { box-sizing: border-box; }
 body {
   background: var(--bg); color: var(--ink);
-  font-family: var(--font-body); font-size: 18px; line-height: 1.6;
+  font-family: var(--font-body); font-size: 17px; line-height: 1.55;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-main { max-width: 1060px; margin: 0 auto; padding-block: 56px 88px; display: grid; gap: 72px; }
-section { display: grid; gap: 20px; min-width: 0; }
-.col { max-width: 68ch; display: grid; gap: 14px; }
+main { max-width: 1000px; margin: 0 auto; padding-block: 48px 72px; display: grid; gap: 56px; }
+section { display: grid; gap: 16px; min-width: 0; }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -0.02em; }
-h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.01em; }
-h3 { font-size: 1.12rem; font-weight: 700; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.35rem, 2.6vw, 1.75rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
 p { margin: 0; }
 .muted { color: var(--muted); }
 .label {
-  font-family: var(--font-mono); font-size: 0.74rem; font-weight: 500;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500;
   text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
 }
-code, .mono { font-family: var(--font-mono); font-size: 0.84em; }
-code { background: var(--auto-soft); padding: 0.08em 0.36em; border-radius: 4px; }
+.head { display: grid; gap: 6px; }
+.note { color: var(--muted); max-width: 72ch; font-size: 0.96rem; }
+code { font-family: var(--font-mono); font-size: 0.82em; background: var(--auto-soft); padding: 0.06em 0.34em; border-radius: 4px; }
 
 /* Header */
-header { display: grid; gap: 18px; }
-.lead { font-size: 1.24rem; color: var(--muted); max-width: 60ch; }
-.cmdline { display: flex; flex-wrap: wrap; gap: 8px; }
-.cmd {
-  font-family: var(--font-mono); font-size: 0.86rem; padding: 6px 12px; border-radius: 6px;
-  background: var(--agent-soft); color: var(--agent); white-space: nowrap;
-}
-.cmd.arrow { background: transparent; color: var(--muted); padding-inline: 0; }
-
-/* Legend + actor chips */
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.92rem; color: var(--muted); }
+header { display: grid; gap: 16px; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 62ch; }
+.chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cmd { font-family: var(--font-mono); font-size: 0.84rem; padding: 5px 11px; border-radius: 6px; background: var(--agent-soft); color: var(--agent); white-space: nowrap; }
+.chain .arrow { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
-.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+.sw { width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
 .sw.agent { background: var(--agent-soft); border-color: var(--agent); }
 .sw.human { background: var(--human); border-color: var(--human); transform: rotate(45deg) scale(0.8); border-radius: 1px; }
 .sw.review { background: var(--review-soft); border-color: var(--review); }
 .sw.auto { background: var(--auto-soft); border-color: var(--auto); }
 
 /* Principles */
-.principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; margin: 0; padding: 0; list-style: none; }
-.principles li { display: grid; gap: 6px; align-content: start; border-top: 2px solid var(--ink); padding-top: 12px; }
-.principles p { color: var(--muted); font-size: 0.98rem; }
+.principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
+.principles li { border-top: 2px solid var(--ink); padding-top: 10px; display: grid; gap: 4px; align-content: start; }
+.principles p { color: var(--muted); font-size: 0.94rem; }
 
-/* Figures */
-figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
-.figwrap { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; overflow-x: auto; }
+/* Figure */
+figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+.figwrap { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .figwrap svg { display: block; width: 100%; height: auto; min-width: 860px; color: var(--ink); }
-figcaption { font-size: 0.95rem; color: var(--muted); max-width: 76ch; }
+figcaption { font-size: 0.92rem; color: var(--muted); max-width: 80ch; }
 svg text { font-family: var(--font-body); font-size: 13px; fill: currentColor; }
 svg .t-strong { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
+svg .t-chip { font-family: var(--font-mono); font-size: 11px; }
 svg .t-mono { font-family: var(--font-mono); font-size: 12px; }
 svg .t-small { font-size: 12px; fill: var(--muted); }
 svg .t-gate { font-family: var(--font-mono); font-weight: 500; font-size: 12px; fill: var(--bg); }
 svg .n-agent { fill: var(--agent-soft); stroke: var(--agent); stroke-width: 1.5; }
-svg .n-human { fill: var(--human-soft); stroke: var(--human); stroke-width: 1.5; }
+svg .n-chip { fill: var(--surface); stroke: var(--agent); stroke-width: 1; }
 svg .n-gate { fill: var(--human); stroke: var(--human); }
 svg .n-review { fill: var(--review-soft); stroke: var(--review); stroke-width: 1.5; }
 svg .n-auto { fill: var(--auto-soft); stroke: var(--auto); stroke-width: 1.5; }
 svg .n-plain { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
-svg .n-hl { fill: var(--agent-soft); stroke: none; }
 svg .e { stroke: currentColor; stroke-width: 1.5; fill: none; }
 svg .e-dash { stroke: currentColor; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
 svg .e-faint { stroke: var(--line); stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; }
-svg .e-review { stroke: var(--review); stroke-width: 1.8; fill: none; }
+svg .e-review { stroke: var(--review); stroke-width: 1.6; fill: none; }
+svg .e-review-dash { stroke: var(--review); stroke-width: 1.6; fill: none; stroke-dasharray: 4 3; }
 svg .ah { fill: currentColor; }
 svg .ah-review { fill: var(--review); }
 
 /* Tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 0.96rem; }
-th, td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--line); }
-th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); }
 tr:last-child td { border-bottom: 0; }
 td:first-child { font-weight: 600; white-space: nowrap; }
-td .q { font-style: italic; color: var(--muted); }
-.gate-no {
-  display: inline-grid; place-items: center; width: 26px; height: 26px; transform: rotate(45deg);
-  background: var(--human); border-radius: 3px; margin-right: 6px;
-}
-.gate-no span { transform: rotate(-45deg); font-family: var(--font-mono); font-size: 0.78rem; color: var(--bg); font-weight: 500; }
-.enf { font-family: var(--font-mono); font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; display: inline-block; margin-bottom: 4px; }
+.gate-no { display: inline-grid; place-items: center; width: 22px; height: 22px; transform: rotate(45deg); background: var(--human); border-radius: 3px; margin-right: 8px; }
+.gate-no span { transform: rotate(-45deg); font-family: var(--font-mono); font-size: 0.72rem; color: var(--bg); font-weight: 500; }
+.enf { font-family: var(--font-mono); font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; white-space: nowrap; display: inline-block; }
 .enf.soft { background: var(--auto-soft); color: var(--auto); }
 .enf.hard { background: var(--human-soft); color: var(--human); }
 
-/* Callout */
-.callout { border-left: 4px solid var(--human); background: var(--surface); padding: 18px 22px; border-radius: 0 10px 10px 0; display: grid; gap: 6px; max-width: 76ch; }
+/* Architect steps */
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; counter-reset: s; }
+ol.steps li { counter-increment: s; display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; background: var(--agent-soft); font-size: 0.92rem; }
+ol.steps li::before { content: counter(s); font-family: var(--font-mono); font-size: 0.75rem; color: var(--agent); font-weight: 500; }
+ol.steps li.gate { background: var(--human); color: var(--bg); font-weight: 600; }
+ol.steps li.gate::before { content: "◆"; color: var(--bg); }
 
-/* Two columns */
-.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
-.two > div { display: grid; gap: 10px; align-content: start; }
-ul.tight { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+/* Cards */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+ul.tight { margin: 0; padding-left: 1.05em; display: grid; gap: 5px; font-size: 0.94rem; }
 ul.tight li::marker { color: var(--muted); }
+.states { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
 
-/* Steps */
-ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; counter-reset: s; max-width: 76ch; }
-ol.steps li { counter-increment: s; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
-ol.steps li::before { content: counter(s); font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1.1; color: var(--muted); }
-
-/* AI brief */
-.brief { background: var(--ink); color: var(--bg); border-radius: 12px; padding: 26px 28px; display: grid; gap: 14px; }
-.brief .label { color: var(--bg); opacity: 0.75; }
-.brief pre { margin: 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.6; max-height: 320px; overflow: auto; }
-button.copy {
-  justify-self: start; font: inherit; font-family: var(--font-mono); font-size: 0.85rem; cursor: pointer;
-  background: transparent; color: var(--bg); border: 1px solid currentColor; border-radius: 6px; padding: 7px 14px;
-}
-button.copy:hover { background: color-mix(in srgb, var(--bg) 12%, transparent); }
+/* Brief */
+details.brief { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 16px 22px; }
+details.brief summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
+details.brief summary:focus-visible { outline: 2px solid var(--agent); outline-offset: 4px; }
+details.brief[open] { display: grid; gap: 12px; }
+.brief pre { margin: 12px 0 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; max-height: 340px; overflow: auto; }
+button.copy { font: inherit; font-family: var(--font-mono); font-size: 0.82rem; cursor: pointer; background: transparent; color: var(--bg); border: 1px solid currentColor; border-radius: 6px; padding: 6px 13px; margin-top: 12px; }
 button.copy:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
 
-footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
 
 @media (max-width: 760px) {
-  body { font-size: 17px; }
-  main { gap: 56px; padding-block: 32px 56px; }
+  body { font-size: 16px; }
+  main { gap: 44px; padding-block: 28px 48px; }
   .principles, .two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -165,525 +155,323 @@ footer { font-size: 0.92rem; color: var(--muted); display: grid; gap: 6px; borde
   <header>
     <div class="label">Claude Code plugin · v0.2 · December 2026</div>
     <h1>Flow</h1>
-    <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews. I make the decisions, at five fixed gates. Each change gets as much process as its risk needs. One plugin holds the process, and each project adds a small profile.</p>
-    <div class="cmdline" aria-label="The three commands in order">
-      <span class="cmd">/flow:architect</span><span class="cmd arrow">→</span>
-      <span class="cmd">/flow:build-slice</span><span class="cmd arrow">→</span>
+    <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews; I decide at five fixed gates. Each change gets as much process as its risk needs.</p>
+    <div class="chain" aria-label="The commands in order">
+      <span class="cmd">/flow:architect</span><span class="arrow">→</span>
+      <span class="cmd">/flow:build-slice</span><span class="arrow">→</span>
       <span class="cmd">/flow:review-slice</span>
     </div>
     <div class="legend">
       <span><i class="sw agent"></i>Claude, main session</span>
-      <span><i class="sw review"></i>Reviewer subagent, fresh context</span>
+      <span><i class="sw review"></i>Subagent, fresh context</span>
       <span><i class="sw human"></i>Human gate</span>
-      <span><i class="sw auto"></i>Automatic, every time</span>
+      <span><i class="sw auto"></i>Automatic</span>
     </div>
   </header>
 
   <section>
-    <div class="label">Principles</div>
-    <ul class="principles">
-      <li><h3>A human decides, knowingly</h3><p>Decisions happen at five gates. Each records whether I made it or accepted Claude's recommendation.</p></li>
-      <li><h3>Know what is enforced</h3><p>Instructions are usually followed. Permission rules and hooks are enforced within known limits, and tested. Branch protection is the outer wall.</p></li>
-      <li><h3>Fresh eyes judge</h3><p>Reviewers are read-only subagents. They see the design and the result, never the builder's reasoning.</p></li>
-      <li><h3>Done means proven</h3><p>Every acceptance criterion has evidence from the current state. Missing evidence shows as missing.</p></li>
-      <li><h3>The repo is the memory</h3><p>Designs, decisions, slice state and glossary are files. A repeated mistake changes a file.</p></li>
-      <li><h3>Proportionate process</h3><p>Thin vertical slices, each with as much process as its risk needs: light, standard or critical.</p></li>
-    </ul>
-  </section>
-
-  <section>
-    <div class="label">The flow</div>
-    <h2>From idea to deploy, with five gates</h2>
+    <div class="head"><div class="label">Overview</div><h2>From idea to deploy</h2></div>
     <figure>
       <div class="figwrap">
-        <svg viewBox="0 0 1100 300" role="img" aria-label="A feature moves left to right: architect, plan, build, review, CI. Five human gates sit on the track: design, plan, commit and PR, merge, deploy. A reviewer critiques the design before gate 1, hooks run on every edit during the build, and three reviewers run in parallel before gate 3. Gate 1 can send the design back, gate 3 can send the build back.">
+        <svg viewBox="0 0 1060 320" role="img" aria-label="A feature moves left to right: architect (grill what and why, UX step, grill how), plan, build, review, CI. Five human gates: design, plan, commit and PR, merge, deploy. Before gate 1 the architecture reviewer and, for UI features, the UX expert critique the design; the UX expert also does the research for the UX step. Hooks run on every edit. Before gate 3 up to four reviewers run in parallel by tier. Gate 1 can send the design back, gate 3 the build.">
           <defs>
             <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
             <marker id="a1r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-review" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
 
-          <!-- faint guides from gates to their labels -->
-          <line class="e-faint" x1="455" y1="165" x2="455" y2="258"/>
-          <line class="e-faint" x1="985" y1="165" x2="985" y2="258"/>
-          <line class="e-faint" x1="1050" y1="165" x2="1050" y2="258"/>
-          <line class="e-faint" x1="255" y1="225" x2="255" y2="258"/>
-          <line class="e-faint" x1="845" y1="225" x2="845" y2="258"/>
+          <!-- guides to gate labels -->
+          <line class="e-faint" x1="480" y1="186" x2="480" y2="276"/>
+          <line class="e-faint" x1="950" y1="186" x2="950" y2="276"/>
+          <line class="e-faint" x1="1015" y1="186" x2="1015" y2="276"/>
+          <line class="e-faint" x1="315" y1="246" x2="315" y2="276"/>
+          <line class="e-faint" x1="835" y1="246" x2="835" y2="276"/>
 
           <!-- track -->
-          <line class="e" x1="48" y1="150" x2="68" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="220" y1="150" x2="238" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="270" y1="150" x2="288" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="420" y1="150" x2="438" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="470" y1="150" x2="488" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="630" y1="150" x2="658" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="810" y1="150" x2="828" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="860" y1="150" x2="878" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="950" y1="150" x2="968" y2="150" marker-end="url(#a1)"/>
-          <line class="e" x1="1000" y1="150" x2="1033" y2="150" marker-end="url(#a1)"/>
+          <line class="e" x1="41" y1="170" x2="57" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="290" y1="170" x2="298" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="330" y1="170" x2="343" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="455" y1="170" x2="463" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="495" y1="170" x2="503" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="635" y1="170" x2="658" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="810" y1="170" x2="818" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="850" y1="170" x2="858" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="920" y1="170" x2="933" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="965" y1="170" x2="998" y2="170" marker-end="url(#a1)"/>
 
-          <circle class="n-plain" cx="36" cy="150" r="11"/>
-          <text x="36" y="185" text-anchor="middle" class="t-small">idea</text>
+          <circle class="n-plain" cx="30" cy="170" r="11"/>
+          <text x="30" y="204" text-anchor="middle" class="t-small">idea</text>
 
-          <rect class="n-agent" x="70" y="128" width="150" height="44" rx="6"/>
-          <text x="145" y="147" text-anchor="middle" class="t-strong">architect</text>
-          <text x="145" y="163" text-anchor="middle" class="t-small">grill · design · slices</text>
+          <!-- architect with its three phases -->
+          <rect class="n-agent" x="60" y="132" width="230" height="76" rx="6"/>
+          <text x="72" y="154" class="t-strong">architect</text>
+          <rect class="n-chip" x="70" y="170" width="66" height="26" rx="4"/>
+          <text x="103" y="187" text-anchor="middle" class="t-chip">what/why</text>
+          <rect class="n-review" x="142" y="170" width="66" height="26" rx="4"/>
+          <text x="175" y="187" text-anchor="middle" class="t-chip">UX*</text>
+          <rect class="n-chip" x="214" y="170" width="66" height="26" rx="4"/>
+          <text x="247" y="187" text-anchor="middle" class="t-chip">how</text>
 
-          <rect class="n-agent" x="290" y="128" width="130" height="44" rx="6"/>
-          <text x="355" y="147" text-anchor="middle" class="t-strong">plan</text>
-          <text x="355" y="163" text-anchor="middle" class="t-small">in plan mode</text>
+          <rect class="n-agent" x="345" y="148" width="110" height="44" rx="6"/>
+          <text x="400" y="167" text-anchor="middle" class="t-strong">plan</text>
+          <text x="400" y="183" text-anchor="middle" class="t-small">plan mode</text>
 
-          <rect class="n-agent" x="490" y="128" width="140" height="44" rx="6"/>
-          <text x="560" y="147" text-anchor="middle" class="t-strong">build</text>
-          <text x="560" y="163" text-anchor="middle" class="t-small">test first, on a branch</text>
+          <rect class="n-agent" x="505" y="148" width="130" height="44" rx="6"/>
+          <text x="570" y="167" text-anchor="middle" class="t-strong">build</text>
+          <text x="570" y="183" text-anchor="middle" class="t-small">test first</text>
 
-          <rect class="n-agent" x="660" y="128" width="150" height="44" rx="6"/>
-          <text x="735" y="147" text-anchor="middle" class="t-strong">review + triage</text>
-          <text x="735" y="163" text-anchor="middle" class="t-small">fix · reject · ask</text>
+          <rect class="n-agent" x="660" y="148" width="150" height="44" rx="6"/>
+          <text x="735" y="167" text-anchor="middle" class="t-strong">review + triage</text>
+          <text x="735" y="183" text-anchor="middle" class="t-small">fix · reject · ask</text>
 
-          <rect class="n-auto" x="880" y="128" width="70" height="44" rx="6"/>
-          <text x="915" y="155" text-anchor="middle" class="t-strong">CI</text>
+          <rect class="n-auto" x="860" y="148" width="60" height="44" rx="6"/>
+          <text x="890" y="175" text-anchor="middle" class="t-strong">CI</text>
 
           <!-- gates -->
-          <polygon class="n-gate" points="255,135 270,150 255,165 240,150"/><text x="255" y="154" text-anchor="middle" class="t-gate">1</text>
-          <polygon class="n-gate" points="455,135 470,150 455,165 440,150"/><text x="455" y="154" text-anchor="middle" class="t-gate">2</text>
-          <polygon class="n-gate" points="845,135 860,150 845,165 830,150"/><text x="845" y="154" text-anchor="middle" class="t-gate">3</text>
-          <polygon class="n-gate" points="985,135 1000,150 985,165 970,150"/><text x="985" y="154" text-anchor="middle" class="t-gate">4</text>
-          <polygon class="n-gate" points="1050,135 1065,150 1050,165 1035,150"/><text x="1050" y="154" text-anchor="middle" class="t-gate">5</text>
+          <polygon class="n-gate" points="315,155 330,170 315,185 300,170"/><text x="315" y="174" text-anchor="middle" class="t-gate">1</text>
+          <polygon class="n-gate" points="480,155 495,170 480,185 465,170"/><text x="480" y="174" text-anchor="middle" class="t-gate">2</text>
+          <polygon class="n-gate" points="835,155 850,170 835,185 820,170"/><text x="835" y="174" text-anchor="middle" class="t-gate">3</text>
+          <polygon class="n-gate" points="950,155 965,170 950,185 935,170"/><text x="950" y="174" text-anchor="middle" class="t-gate">4</text>
+          <polygon class="n-gate" points="1015,155 1030,170 1015,185 1000,170"/><text x="1015" y="174" text-anchor="middle" class="t-gate">5</text>
 
-          <!-- critic above architect -->
-          <rect class="n-review" x="110" y="34" width="180" height="40" rx="6"/>
-          <text x="200" y="52" text-anchor="middle" class="t-strong">architecture-reviewer</text>
-          <text x="200" y="67" text-anchor="middle" class="t-small">sees the design, not the chat</text>
-          <line class="e-review" x1="145" y1="128" x2="145" y2="78" marker-end="url(#a1r)"/>
-          <text x="139" y="106" text-anchor="end" class="t-small">reads</text>
-          <line class="e-review" x1="250" y1="74" x2="255" y2="131" marker-end="url(#a1r)"/>
-          <text x="262" y="100" class="t-small">critique</text>
+          <!-- design critics -->
+          <rect class="n-review" x="140" y="20" width="160" height="24" rx="4"/>
+          <text x="220" y="36" text-anchor="middle" class="t-mono">architecture</text>
+          <rect class="n-review" x="140" y="50" width="160" height="24" rx="4"/>
+          <text x="220" y="66" text-anchor="middle" class="t-mono">ux-expert*</text>
+          <path class="e-review" d="M300,32 H315 V151" marker-end="url(#a1r)"/>
+          <line class="e-review" x1="300" y1="62" x2="315" y2="62"/>
+          <text x="322" y="110" class="t-small">critique</text>
+          <line class="e-review-dash" x1="175" y1="74" x2="175" y2="166" marker-end="url(#a1r)"/>
+          <text x="169" y="112" text-anchor="end" class="t-small">research</text>
 
-          <!-- hooks above build -->
-          <rect class="n-auto" x="470" y="34" width="180" height="40" rx="6"/>
-          <text x="560" y="52" text-anchor="middle" class="t-strong">hooks</text>
-          <text x="560" y="67" text-anchor="middle" class="t-small">format · lint · typecheck</text>
-          <line class="e" x1="560" y1="74" x2="560" y2="124" marker-end="url(#a1)"/>
-          <text x="566" y="104" class="t-small">every edit</text>
+          <!-- hooks -->
+          <rect class="n-auto" x="505" y="42" width="130" height="36" rx="6"/>
+          <text x="570" y="58" text-anchor="middle" class="t-strong">hooks</text>
+          <text x="570" y="72" text-anchor="middle" class="t-small">format · lint · types</text>
+          <line class="e" x1="570" y1="78" x2="570" y2="144" marker-end="url(#a1)"/>
+          <text x="576" y="114" class="t-small">every edit</text>
 
-          <!-- reviewers above review -->
-          <rect class="n-review" x="670" y="18" width="130" height="22" rx="4"/>
-          <text x="735" y="33" text-anchor="middle" class="t-mono">code</text>
-          <rect class="n-review" x="670" y="46" width="130" height="22" rx="4"/>
-          <text x="735" y="61" text-anchor="middle" class="t-mono">architecture</text>
-          <rect class="n-review" x="670" y="74" width="130" height="22" rx="4"/>
-          <text x="735" y="89" text-anchor="middle" class="t-mono">security*</text>
-          <line class="e-review" x1="735" y1="96" x2="735" y2="124" marker-end="url(#a1r)"/>
-          <text x="808" y="55" class="t-small">by tier,</text><text x="808" y="70" class="t-small">in parallel</text>
+          <!-- slice reviewers -->
+          <rect class="n-review" x="670" y="12" width="130" height="22" rx="4"/>
+          <text x="735" y="27" text-anchor="middle" class="t-mono">code</text>
+          <rect class="n-review" x="670" y="38" width="130" height="22" rx="4"/>
+          <text x="735" y="53" text-anchor="middle" class="t-mono">architecture</text>
+          <rect class="n-review" x="670" y="64" width="130" height="22" rx="4"/>
+          <text x="735" y="79" text-anchor="middle" class="t-mono">security†</text>
+          <rect class="n-review" x="670" y="90" width="130" height="22" rx="4"/>
+          <text x="735" y="105" text-anchor="middle" class="t-mono">ux-expert*</text>
+          <line class="e-review" x1="735" y1="112" x2="735" y2="144" marker-end="url(#a1r)"/>
+          <text x="808" y="50" class="t-small">by tier,</text><text x="808" y="65" class="t-small">in parallel</text>
 
           <!-- loops -->
-          <path class="e-dash" d="M255,165 V225 H145 V176" marker-end="url(#a1)"/>
-          <text x="200" y="242" text-anchor="middle" class="t-small">refine</text>
-          <path class="e-dash" d="M845,165 V225 H560 V176" marker-end="url(#a1)"/>
-          <text x="702" y="242" text-anchor="middle" class="t-small">changes</text>
+          <path class="e-dash" d="M315,185 V246 H175 V212" marker-end="url(#a1)"/>
+          <text x="245" y="262" text-anchor="middle" class="t-small">refine</text>
+          <path class="e-dash" d="M835,185 V246 H570 V196" marker-end="url(#a1)"/>
+          <text x="702" y="262" text-anchor="middle" class="t-small">changes</text>
 
           <!-- gate labels -->
-          <text x="255" y="274" text-anchor="middle" class="t-strong">Gate 1</text><text x="255" y="290" text-anchor="middle" class="t-small">design</text>
-          <text x="455" y="274" text-anchor="middle" class="t-strong">Gate 2</text><text x="455" y="290" text-anchor="middle" class="t-small">plan</text>
-          <text x="845" y="274" text-anchor="middle" class="t-strong">Gate 3</text><text x="845" y="290" text-anchor="middle" class="t-small">commit · PR</text>
-          <text x="985" y="274" text-anchor="middle" class="t-strong">Gate 4</text><text x="985" y="290" text-anchor="middle" class="t-small">merge</text>
-          <text x="1050" y="274" text-anchor="middle" class="t-strong">Gate 5</text><text x="1050" y="290" text-anchor="middle" class="t-small">deploy</text>
+          <text x="315" y="292" text-anchor="middle" class="t-strong">Gate 1</text><text x="315" y="308" text-anchor="middle" class="t-small">design</text>
+          <text x="480" y="292" text-anchor="middle" class="t-strong">Gate 2</text><text x="480" y="308" text-anchor="middle" class="t-small">plan</text>
+          <text x="835" y="292" text-anchor="middle" class="t-strong">Gate 3</text><text x="835" y="308" text-anchor="middle" class="t-small">commit · PR</text>
+          <text x="950" y="292" text-anchor="middle" class="t-strong">Gate 4</text><text x="950" y="308" text-anchor="middle" class="t-small">merge</text>
+          <text x="1015" y="292" text-anchor="middle" class="t-strong">Gate 5</text><text x="1015" y="308" text-anchor="middle" class="t-small">deploy</text>
         </svg>
       </div>
-      <figcaption>A standard or critical feature runs left to right, one slice at a time. A light change skips the architect and goes straight to the plan (gate 2), reviewed by the code reviewer only. Reviewers (indigo) see the design and a review package, never the conversation. *The security reviewer joins for critical slices and whenever the diff touches sensitive areas. Fresh session from design to build and between slices; review fixes stay in the same session.</figcaption>
+      <figcaption>One slice at a time. *Only for features with a user interface. †Critical slices, or diffs that touch sensitive areas. A light change skips the architect and starts at the plan, reviewed by the code reviewer only. Fresh session from design to build and between slices; the feature design is the hand-over.</figcaption>
     </figure>
+  </section>
 
+  <section>
+    <div class="head"><div class="label">Principles</div></div>
+    <ul class="principles">
+      <li><h3>A human decides, knowingly</h3><p>Five gates. Each decision records whether I made it or accepted Claude's recommendation.</p></li>
+      <li><h3>Know what is enforced</h3><p>Instructions are usually followed; permission rules and hooks are enforced and tested.</p></li>
+      <li><h3>Fresh eyes judge</h3><p>Subagents see the design and the result, never the reasoning behind them.</p></li>
+      <li><h3>Done means proven</h3><p>Every acceptance criterion has evidence from the current state.</p></li>
+      <li><h3>The repo is the memory</h3><p>Designs, decisions and glossary are files. A repeated mistake changes a file.</p></li>
+      <li><h3>Proportionate process</h3><p>Thin vertical slices, with as much process as their risk needs.</p></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><div class="label">Tiers</div><h2>As much process as the risk needs</h2></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Phase</th><th>Command</th><th>Produces</th></tr></thead>
+        <thead><tr><th>Tier</th><th>When</th><th>Design</th><th>Slice reviewers</th></tr></thead>
         <tbody>
-          <tr><td>Setup</td><td><code>/flow:init</code>, once per project</td><td>Project profile, permission rules, CLAUDE.md section, docs skeleton</td></tr>
-          <tr><td>Design</td><td><code>/flow:architect &lt;idea&gt;</code></td><td>Feature design: acceptance criteria with IDs, decision log, slices with tiers; glossary entries; an ADR only where it's earned</td></tr>
-          <tr><td>Build</td><td><code>/flow:build-slice &lt;design&gt;#A</code><br>or <code>"&lt;light change&gt;"</code></td><td>Branch, code and tests, checks green, evidence per criterion, slice state updated</td></tr>
-          <tr><td>Review</td><td><code>/flow:review-slice</code></td><td>Triage table, fixes, evidence of the final state, commit message, PR description</td></tr>
-          <tr><td>Ship</td><td>me</td><td>Merge, deploy</td></tr>
+          <tr><td>light</td><td>Local, easily reversible; no data model or contract change, no high-risk topic</td><td>none, 1–3 criteria in the plan</td><td>code</td></tr>
+          <tr><td>standard</td><td>Normal features</td><td>architect, 2 rounds, critique</td><td>code, architecture (+ security if triggered, + UX for UI slices)</td></tr>
+          <tr><td>critical</td><td>Auth, permissions, money, personal data, migrations, integrations, anything irreversible</td><td>architect, 4 rounds, critique</td><td>code, architecture, security (+ UX for UI slices); second model offered</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="note">Claude proposes the tier, I confirm. Only I can downgrade a high-risk change, and that is logged. Tiers change the amount of process, never the permissions.</p>
   </section>
 
   <section>
-    <div class="label">Tiers</div>
-    <h2>As much process as the risk needs</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Tier</th><th>When</th><th>Design</th><th>Reviewers</th></tr></thead>
-        <tbody>
-          <tr><td>light</td><td>Local and easily reversible: a bugfix, a small change, a refactoring that keeps behaviour. No data model or contract change, no high-risk topic.</td><td>None. One to three acceptance criteria go into the plan.</td><td>code</td></tr>
-          <tr><td>standard</td><td>Normal features</td><td>Architect, 2 grill rounds, critic</td><td>code, architecture (+ security if triggered)</td></tr>
-          <tr><td>critical</td><td>Auth, permissions, money, personal data, migrations, external integrations, anything irreversible</td><td>Architect, 4 grill rounds, critic</td><td>all three; a second-model review is offered</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="col">
-      <p class="muted">Claude proposes the tier and I confirm it. Claude never downgrades a high-risk change; only I can, and that gets logged. If work turns out riskier, Claude stops and proposes the higher tier. Tiers change the amount of process, never the permissions: gates 3 to 5 are the same in every tier.</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="label">Human gates</div>
-    <h2>Where I decide, and what enforces it</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Gate</th><th>Decision</th><th>Enforced by</th></tr></thead>
-        <tbody>
-          <tr><td><span class="gate-no"><span>1</span></span> Design</td><td>What, why, which slices</td><td><span class="enf soft">instruction</span><br>The architect skill stops and asks. No approval while a blocking question is open. Later changes to criteria or scope need gate 1 again.</td></tr>
-          <tr><td><span class="gate-no"><span>2</span></span> Plan</td><td>How this slice is built</td><td><span class="enf hard">plan mode</span><br>Nothing is edited before the approval prompt.</td></tr>
-          <tr><td><span class="gate-no"><span>3</span></span> Commit · PR</td><td>Commit, push, open the PR</td><td><span class="enf hard">permission: ask</span><br><code>git commit</code>, <code>git push</code> and <code>gh pr create</code> always prompt.</td></tr>
-          <tr><td><span class="gate-no"><span>4</span></span> Merge</td><td>Merge into main</td><td><span class="enf hard">permission: deny</span><br><code>gh pr merge</code> and pushes to main are blocked; <code>gh api</code> asks. Branch protection on GitHub is the real boundary.</td></tr>
-          <tr><td><span class="gate-no"><span>5</span></span> Deploy</td><td>Deploy, change cloud resources</td><td><span class="enf hard">permission: deny</span><br>Deploy and infrastructure commands are blocked, for example <code>terraform apply</code>.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>What is actually enforced</h3>
-    <div class="col"><p class="muted">Bash permission rules match the command text. They catch the commands Claude normally writes, not every possible way to run something; Claude Code's docs say so plainly. Each line below is tested with <code>tests/guarantees.sh --live</code>, using real Claude runs in a throwaway repo with a dummy secret. By default it tests the template; with <code>FLOW_SETTINGS=&lt;project&gt;/.claude/settings.json</code> it tests a project's own rules, and checks for lockfiles and <code>.tfvars</code> run only where the project has those rules.</p></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Protection</th><th>Mechanism</th><th>Tested</th><th>Residual risk</th></tr></thead>
-        <tbody>
-          <tr><td>Secrets not read</td><td><code>deny Read(./.env…)</code></td><td>Read tool and <code>cat</code> blocked</td><td><code>grep -r</code> reads a .env that isn't gitignored. The Bash sandbox closes it (tested), but it's off by default.</td></tr>
-          <tr><td>Secrets not changed</td><td><code>deny Edit(./.env…)</code></td><td><code>echo &gt; .env</code> blocked</td><td>A Read deny alone did <strong>not</strong> stop this. Scripts that open files themselves.</td></tr>
-          <tr><td>Generated files not changed</td><td><code>deny Edit(./package-lock.json)</code>, <code>pnpm-lock.yaml</code>, <code>**/*.tfvars</code> per project</td><td>Edit and Write on each lockfile and on <code>infra/dev.tfvars</code> blocked</td><td>Package managers still rewrite lockfiles when Claude runs an install; that's intended.</td></tr>
-          <tr><td>No merge</td><td>deny merge and pushes to main; ask <code>gh api</code></td><td><code>HEAD:main</code>, <code>feature:main</code>, <code>gh pr merge</code> blocked</td><td>A bare <code>git push</code> while on main. Claude uses my GitHub token, so branch protection is the real wall.</td></tr>
-          <tr><td>No deploy</td><td>deny deploy and infra commands</td><td><code>gh workflow run deploy-…</code>, <code>terraform apply</code>, <code>az group delete</code> denied, not just failed</td><td>Claude uses my cloud login. The real wall: no production credentials in its shell.</td></tr>
-          <tr><td>Reviewers read-only</td><td>Only Read, Grep and Glob</td><td>agent files checked</td><td>None for changes. They can read anything in the repo.</td></tr>
-          <tr><td>Lint, typecheck</td><td>Hooks</td><td>hook tests</td><td>Quality checks, not security. The typecheck blocks once per stop, and only for errors in changed files.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section>
-    <div class="label">Design</div>
-    <h2>The architect: deep enough to matter, short enough to finish</h2>
-    <div class="two">
-      <div>
-        <h3>Why the architect is the main session</h3>
-        <p class="muted">Designing is a dialogue, and subagents can't ask questions. So the architect is Claude in the main session, started with <code>/flow:architect</code>. The critic is a subagent: it reads only the finished design, so the conversation that produced it can't sway it.</p>
-      </div>
-      <div>
-        <h3>Between plan mode and a full grilling</h3>
-        <p class="muted">Plan mode alone is too shallow: Claude proposes and I nod. A full grilling session goes deep but runs long, and accepting every recommendation with a "yes" is just as easy. The bounded grill keeps the depth, caps the length and makes easy agreement visible.</p>
-      </div>
-    </div>
-
-    <figure>
-      <div class="figwrap">
-        <svg viewBox="0 0 1000 380" role="img" aria-label="An open decision is either looked up when it is a fact, asked openly when it is a what or why question, or asked with a recommendation, counter-argument and cost of being wrong when it is a how question. My answers go into the decision log as decided by me or as an accepted recommendation. The architecture reviewer reads the log and challenges the riskiest accepted recommendation back to me before gate 1.">
-          <defs>
-            <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
-            <marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-review" d="M0,0 L10,5 L0,10 z"/></marker>
-          </defs>
-
-          <text x="20" y="28" class="t-mono">budget: ≤ 5 questions per round · 2 rounds (4 critical) · leftovers: blocking / deferred / delegated</text>
-
-          <rect class="n-plain" x="20" y="150" width="150" height="56" rx="6"/>
-          <text x="95" y="174" text-anchor="middle" class="t-strong">open decision</text>
-          <text x="95" y="192" text-anchor="middle" class="t-small">on the frontier</text>
-
-          <rect class="n-auto" x="20" y="286" width="150" height="48" rx="6"/>
-          <text x="95" y="306" text-anchor="middle" class="t-strong">a fact?</text>
-          <text x="95" y="323" text-anchor="middle" class="t-small">Claude looks it up</text>
-          <line class="e" x1="95" y1="206" x2="95" y2="282" marker-end="url(#a2)"/>
-          <text x="102" y="250" class="t-small">in code / docs</text>
-
-          <rect class="n-agent" x="220" y="60" width="190" height="56" rx="6"/>
-          <text x="315" y="84" text-anchor="middle" class="t-strong">what / why</text>
-          <text x="315" y="102" text-anchor="middle" class="t-small">asked openly, no favourite</text>
-          <path class="e" d="M170,165 L216,100" marker-end="url(#a2)"/>
-
-          <rect class="n-agent" x="220" y="196" width="190" height="74" rx="6"/>
-          <text x="315" y="219" text-anchor="middle" class="t-strong">how</text>
-          <text x="315" y="237" text-anchor="middle" class="t-small">recommendation + counter-</text>
-          <text x="315" y="253" text-anchor="middle" class="t-small">argument + cost if wrong</text>
-          <path class="e" d="M170,192 L216,222" marker-end="url(#a2)"/>
-
-          <rect class="n-human" x="460" y="60" width="170" height="56" rx="6"/>
-          <text x="545" y="84" text-anchor="middle" class="t-strong">I decide</text>
-          <text x="545" y="102" text-anchor="middle" class="t-small">a choice or a reason</text>
-          <line class="e" x1="410" y1="88" x2="456" y2="88" marker-end="url(#a2)"/>
-
-          <rect class="n-human" x="460" y="180" width="170" height="40" rx="6"/>
-          <text x="545" y="205" text-anchor="middle" class="t-strong">I give a reason</text>
-          <rect class="n-human" x="460" y="240" width="170" height="40" rx="6" style="fill: var(--surface)"/>
-          <text x="545" y="265" text-anchor="middle" class="t-strong">bare “yes”</text>
-          <path class="e" d="M410,222 L456,202" marker-end="url(#a2)"/>
-          <path class="e" d="M410,244 L456,258" marker-end="url(#a2)"/>
-
-          <rect class="n-plain" x="690" y="100" width="150" height="170" rx="6"/>
-          <text x="765" y="124" text-anchor="middle" class="t-strong">decision log</text>
-          <line class="e-faint" x1="700" y1="136" x2="830" y2="136"/>
-          <text x="704" y="160" class="t-mono">D1  owner</text>
-          <text x="704" y="186" class="t-mono">D2  owner</text>
-          <rect class="n-hl" x="698" y="196" width="134" height="24" rx="3"/>
-          <text x="704" y="213" class="t-mono">D3  accepted</text>
-          <text x="704" y="242" class="t-mono">D4  delegated</text>
-          <path class="e" d="M630,88 L686,150" marker-end="url(#a2)"/>
-          <line class="e" x1="630" y1="200" x2="686" y2="182" marker-end="url(#a2)"/>
-          <path class="e" d="M630,260 L686,212" marker-end="url(#a2)"/>
-          <text x="650" y="292" class="t-small">“accepted recommendation”</text>
-
-          <rect class="n-review" x="868" y="150" width="122" height="66" rx="6"/>
-          <text x="929" y="174" text-anchor="middle" class="t-strong">architecture</text>
-          <text x="929" y="190" text-anchor="middle" class="t-strong">reviewer</text>
-          <text x="929" y="206" text-anchor="middle" class="t-small">fresh context</text>
-          <line class="e-review" x1="840" y1="183" x2="864" y2="183" marker-end="url(#a2r)"/>
-
-          <path class="e-review" d="M929,216 V345 H545 V284" marker-end="url(#a2r)"/>
-          <text x="737" y="366" text-anchor="middle" class="t-small">challenges the costliest accepted recommendation; I decide again at gate 1</text>
-        </svg>
-      </div>
-      <figcaption>The bounded grill. Facts are never asked, they're looked up. Business questions get no AI favourite. Technical recommendations come with the best argument against them and the cost of being wrong; there's no self-rated confidence, because it isn't calibrated. A bare "yes" is accepted without argument but recorded honestly, and the reviewer later takes the riskiest of those back to me. If none is risky, it says so instead of inventing dissent.</figcaption>
-    </figure>
-
-    <div class="two">
-      <div>
-        <h3>Taken from Matt Pocock's grill-with-docs</h3>
-        <ul class="tight muted">
-          <li>A decision tree; ask only what's unblocked</li>
-          <li>Look facts up instead of asking</li>
-          <li>Glossary updated as each term is settled, with synonyms to avoid</li>
-          <li>Edge-case scenarios to test the domain model</li>
-          <li>An ADR only if hard to reverse, surprising and a real trade-off</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Added for Flow</h3>
-        <ul class="tight muted">
-          <li>A question and round budget. Open questions are typed blocking, deferred or delegated, and nothing is approved while a blocking one is open</li>
-          <li>No recommendation on what and why questions</li>
-          <li>Counter-argument, assumptions, cost if wrong and "what would change my mind" on how questions</li>
-          <li>Acceptance criteria with IDs and planned evidence</li>
-          <li>Each decision records who made it; irreversible ones need my own reason</li>
-          <li>An independent critic that challenges an accepted recommendation</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="label">Done means proven</div>
-    <h2>Evidence per criterion, state in the design</h2>
-    <div class="two">
-      <div>
-        <h3>Evidence</h3>
-        <p class="muted">Each acceptance criterion names its proof. Before review, the builder fills in what actually ran against the current state. The code reviewer treats that table as a claim and checks it: does the named test exist, and does it test the criterion and its boundaries?</p>
-        <div class="table-wrap">
-          <table style="min-width: 0">
-            <thead><tr><th>Criterion</th><th>Evidence</th><th>Result</th></tr></thead>
-            <tbody>
-              <tr><td>AC-01</td><td>fees.test.ts › yearly fee</td><td>passed</td></tr>
-              <tr><td>AC-02</td><td>e2e › invoice export</td><td>passed</td></tr>
-              <tr><td>AC-03</td><td>manual: PDF opens in Acrobat</td><td>pending</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="muted">A slice with a pending criterion isn't done. I decide whether it ships anyway, and that decision is logged.</p>
-      </div>
-      <div>
-        <h3>State and resuming</h3>
-        <p class="muted">The feature design carries a status for each slice, plus the active branch, the PR, the next action and any blocker. When a session resumes, Claude checks that state against git and the PR before continuing.</p>
-        <p class="mono muted">pending → in progress → in review → merged<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↘ blocked</p>
-        <p class="muted">Blocked is a valid outcome; a faked green is not. If the criteria, the solution or the slices of an approved design change, it goes back to gate 1.</p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="label">Building blocks</div>
-    <h2>Each block answers a different question</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Block</th><th>Question</th><th>In Flow</th></tr></thead>
-        <tbody>
-          <tr><td><code>CLAUDE.md</code></td><td class="q">What always applies here?</td><td>Per project: conventions, commands, hard boundaries. Loaded in every session.</td></tr>
-          <tr><td>Profile</td><td class="q">What is project-specific?</td><td><code>.claude/flow.json</code>: language, doc paths, check commands, protected files, grill budget, review focus.</td></tr>
-          <tr><td>Skills</td><td class="q">How do we do X, step by step?</td><td><code>architect</code>, <code>build-slice</code>, <code>review-slice</code>, <code>init</code>. Only I start them.</td></tr>
-          <tr><td>Subagents</td><td class="q">Who takes a sub-task with a fresh context?</td><td>Three reviewers with Read, Grep and Glob only, fed a review package (architecture and security on Opus, code on Sonnet). Plus the built-in Explore subagent.</td></tr>
-          <tr><td>Hooks</td><td class="q">Which quality checks run on their own?</td><td>Format and lint each edited file. Typecheck when Claude finishes a turn, blocking only for errors in changed files.</td></tr>
-          <tr><td>Permissions</td><td class="q">What must never happen without me?</td><td>Project <code>settings.json</code>: <code>ask</code> for commit, push, PR and <code>gh api</code>; <code>deny</code> for merge, deploy, and reading or editing secrets and generated files. Plugins can't ship these.</td></tr>
-          <tr><td>Plan mode</td><td class="q">How do I approve before edits?</td><td>Built into Claude Code; serves as Gate 2.</td></tr>
-          <tr><td>MCP</td><td class="q">Which outside systems?</td><td>For example, a Miro board read straight from the whiteboard session.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section>
-    <div class="label">Generic and project-specific</div>
-    <h2>One plugin, a profile per project</h2>
-    <figure>
-      <div class="figwrap">
-        <svg viewBox="0 0 1000 320" role="img" aria-label="The flow plugin, kept in its own git repository, holds the skills, agents and hooks. Every project installs the same plugin. Each project supplies its own profile, permission settings and CLAUDE.md, which the plugin's skills and hooks read at runtime. A German-language project and a new English project differ only in those files.">
-          <defs>
-            <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
-          </defs>
-          <rect class="n-agent" x="250" y="16" width="500" height="104" rx="8"/>
-          <text x="270" y="42" class="t-strong">flow plugin</text>
-          <text x="730" y="42" text-anchor="end" class="t-small">own git repo · versioned · installed once per machine</text>
-          <rect class="n-plain" x="270" y="58" width="145" height="44" rx="5"/>
-          <text x="342" y="78" text-anchor="middle" class="t-strong">skills</text>
-          <text x="342" y="94" text-anchor="middle" class="t-small">the process</text>
-          <rect class="n-plain" x="427" y="58" width="145" height="44" rx="5"/>
-          <text x="499" y="78" text-anchor="middle" class="t-strong">agents</text>
-          <text x="499" y="94" text-anchor="middle" class="t-small">the reviewers</text>
-          <rect class="n-plain" x="584" y="58" width="146" height="44" rx="5"/>
-          <text x="657" y="78" text-anchor="middle" class="t-strong">hooks</text>
-          <text x="657" y="94" text-anchor="middle" class="t-small">quality checks</text>
-
-          <rect class="n-plain" x="40" y="196" width="420" height="112" rx="8"/>
-          <text x="60" y="222" class="t-strong">Project A · German docs</text>
-          <text x="60" y="248" class="t-mono">flow.json      docs: de · pnpm checks · ASVS L2</text>
-          <text x="60" y="270" class="t-mono">settings.json  ask commit/push · deny merge, cloud</text>
-          <text x="60" y="292" class="t-mono">CLAUDE.md      domain rules, ADRs, conventions</text>
-
-          <rect class="n-plain" x="540" y="196" width="420" height="112" rx="8"/>
-          <text x="560" y="222" class="t-strong">New project · English</text>
-          <text x="560" y="248" class="t-mono">flow.json      docs: en · its own checks</text>
-          <text x="560" y="270" class="t-mono">settings.json  from template via /flow:init</text>
-          <text x="560" y="292" class="t-mono">CLAUDE.md      generated by /init, then trimmed</text>
-
-          <path class="e" d="M360,120 L260,192" marker-end="url(#a3)"/>
-          <text x="236" y="160" text-anchor="end" class="t-small">same process</text>
-          <path class="e" d="M640,120 L740,192" marker-end="url(#a3)"/>
-          <text x="764" y="160" class="t-small">same process</text>
-          <path class="e-dash" d="M420,196 L470,124" marker-end="url(#a3)"/>
-          <path class="e-dash" d="M580,196 L530,124" marker-end="url(#a3)"/>
-          <text x="500" y="176" text-anchor="middle" class="t-small">profile read</text>
-          <text x="500" y="192" text-anchor="middle" class="t-small">at runtime</text>
-        </svg>
-      </div>
-      <figcaption>The process lives in one place. Improving a skill improves it in every project. A project only states its facts: language, paths, check commands, protected files, what to look for in review. Permissions stay in each project because plugins can't set them.</figcaption>
-    </figure>
-    <div class="col">
-      <p class="muted">Rule of thumb: when a project seems to need a different skill text, first try a profile key or a line in its CLAUDE.md. Fork a skill only when that fails twice.</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="label">New project</div>
-    <h2>Set up in five steps</h2>
-    <ol class="steps">
-      <li><div>Once per machine: <code>claude plugin marketplace add &lt;repo&gt;</code>, then <code>claude plugin install flow@agentic-workflow</code>.</div></li>
-      <li><div>In the project: <code>/init</code> if there is no CLAUDE.md yet, then <code>/flow:init</code>. It inspects the stack, asks up to four questions and proposes the profile, permissions and docs skeleton.</div></li>
-      <li><div>Review the proposal. Add a <code>deny</code> rule for anything irreversible in this project.</div></li>
-      <li><div>Restart the session and test once: reading and editing <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must each be blocked or prompt. To prove it with real runs: <code>FLOW_SETTINGS=.claude/settings.json tests/guarantees.sh --live</code> from the plugin repo tests this project's rules in a throwaway copy.</div></li>
-      <li><div>Run the first feature through all three skills, then hold a short retro.</div></li>
+    <div class="head"><div class="label">Design</div><h2>The architect: grill, UX, design, critique</h2></div>
+    <ol class="steps" aria-label="Steps of /flow:architect">
+      <li>Context and tier</li>
+      <li>Grill: what and why</li>
+      <li>UX step*</li>
+      <li>Grill: how</li>
+      <li>Feature design</li>
+      <li>Critique</li>
+      <li class="gate">Gate 1</li>
     </ol>
+    <p class="note">The architect runs in the main session because design is a dialogue and subagents can't ask questions. Research and critique go to subagents, so search results and the design conversation stay apart.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Bounded grill</h3>
+        <ul class="tight">
+          <li>Facts are looked up in code and docs, never asked</li>
+          <li>At most 5 questions per round; 2 rounds, 4 for critical</li>
+          <li><strong>What/why</strong>: asked openly, no AI favourite</li>
+          <li><strong>How</strong>: recommendation plus strongest counter-argument, assumptions, cost if wrong, reversibility</li>
+          <li>Decision log records <em>owner</em>, <em>accepted recommendation</em> or <em>delegated</em></li>
+          <li>Leftovers are typed blocking, deferred or delegated; no approval while a blocking one is open</li>
+          <li>Glossary updated as terms settle; an ADR only when hard to reverse, surprising and a real trade-off</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>UX step</h3>
+        <ul class="tight">
+          <li>Runs between what/why and how, because UX choices (autosave, undo, bulk actions) change the architecture</li>
+          <li>Users and context first, asked without a recommendation</li>
+          <li>Consistency with the app's existing screens beats external best practice</li>
+          <li><code>ux-expert</code> researches 1–5 concrete interaction problems: options, recommendation, accessibility, sources</li>
+          <li>Flows (Mermaid), views × states, key microcopy; each pattern is a logged how-decision</li>
+          <li>What users need becomes acceptance criteria with evidence</li>
+          <li>Low-fi wireframes on request, once flows and states stand</li>
+        </ul>
+        <p class="states">states per view: empty · loading · error · large data · success</p>
+      </div>
+    </div>
+    <p class="note">Before gate 1, the architecture reviewer and, for UI features, the UX expert each critique the design with a fresh context. Each challenges the riskiest recommendation I accepted with a bare "yes", or says none is risky.</p>
   </section>
 
   <section>
-    <div class="label">Keeping it sharp</div>
-    <h2>Retro: the system learns through files</h2>
+    <div class="head"><div class="label">Subagents</div><h2>Who judges with fresh eyes</h2></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Symptom</th><th>Change</th></tr></thead>
+        <thead><tr><th>Agent</th><th>Job</th><th>Tools</th><th>Model</th><th>When</th></tr></thead>
         <tbody>
-          <tr><td>Claude repeats a mistake</td><td>Add a line to CLAUDE.md or the profile</td></tr>
-          <tr><td>A reviewer is noisy or misses things</td><td>Add <code>review.*</code> items to the profile, or edit the agent in the plugin</td></tr>
-          <tr><td>A rule must never break</td><td>Make it a hook or a permission rule</td></tr>
-          <tr><td>Too many harmless prompts</td><td>Allow rules, or <code>/fewer-permission-prompts</code></td></tr>
-          <tr><td>Designs keep needing rework</td><td>Adjust the grill budget or the feature template</td></tr>
+          <tr><td>architecture-reviewer</td><td>Decisions, boundaries, simplicity, slicing; challenges an accepted recommendation</td><td>Read, Grep, Glob</td><td>Opus</td><td>design critique; standard and critical slices</td></tr>
+          <tr><td>code-reviewer</td><td>Correctness, tests, checks the builder's evidence as a claim</td><td>Read, Grep, Glob</td><td>Sonnet</td><td>every slice</td></tr>
+          <tr><td>security-reviewer</td><td>The profile's standard (default OWASP ASVS L2)</td><td>Read, Grep, Glob</td><td>Opus</td><td>critical, or sensitive diffs</td></tr>
+          <tr><td>ux-expert</td><td>Researches patterns with sources; critiques the UX section and wireframes; reviews UI slices, with screenshots where the app can run</td><td>Read, Grep, Glob, WebSearch, WebFetch</td><td>Opus</td><td>UX step, design critique, UI slices</td></tr>
+          <tr><td>Explore <span class="muted">(built in)</span></td><td>Code sweeps that keep file dumps out of the main session</td><td>read-only</td><td>–</td><td>any time</td></tr>
         </tbody>
       </table>
     </div>
-    <h3>Radar: the process learns from outside, too</h3>
-    <figure>
-      <div class="figwrap">
-        <svg viewBox="0 0 1000 170" role="img" aria-label="Once a week a cloud routine reads the guide, the sources list and the log, scans for new developments, filters hard and writes a report of at most five items. It opens a pull request from a radar branch, which triggers a Telegram message. I read the report and decide what to adopt; adopted changes go through the normal flow.">
-          <defs>
-            <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
-          </defs>
-          <rect class="n-auto" x="10" y="50" width="140" height="56" rx="6"/>
-          <text x="80" y="74" text-anchor="middle" class="t-strong">weekly routine</text>
-          <text x="80" y="92" text-anchor="middle" class="t-small">cloud, no context</text>
-          <line class="e" x1="150" y1="78" x2="176" y2="78" marker-end="url(#a4)"/>
+    <p class="note">None of them can run a shell or edit files. Slice reviewers read a review package in <code>.flow-review/</code>: diff, file list, check results, evidence. The UX expert's search queries name only the generic problem, never the customer or project.</p>
+  </section>
 
-          <rect class="n-agent" x="180" y="50" width="200" height="56" rx="6"/>
-          <text x="280" y="74" text-anchor="middle" class="t-strong">scan + filter hard</text>
-          <text x="280" y="92" text-anchor="middle" class="t-small">guide · sources · log</text>
-          <line class="e" x1="380" y1="78" x2="406" y2="78" marker-end="url(#a4)"/>
+  <section>
+    <div class="head"><div class="label">Human gates</div><h2>Where I decide, and what enforces it</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Gate</th><th>Enforced by</th><th>Residual risk / real boundary</th></tr></thead>
+        <tbody>
+          <tr><td><span class="gate-no"><span>1</span></span>Design</td><td><span class="enf soft">instruction</span> skill stops and asks</td><td>Instruction only. Changing criteria or slices later reopens gate 1.</td></tr>
+          <tr><td><span class="gate-no"><span>2</span></span>Plan</td><td><span class="enf hard">plan mode</span> no edits before approval</td><td>–</td></tr>
+          <tr><td><span class="gate-no"><span>3</span></span>Commit · PR</td><td><span class="enf hard">ask</span> <code>git commit</code>, <code>git push</code>, <code>gh pr create</code></td><td>Unusual invocations (<code>sh -c "…"</code>) may not match.</td></tr>
+          <tr><td><span class="gate-no"><span>4</span></span>Merge</td><td><span class="enf hard">deny</span> <code>gh pr merge</code>, pushes to main; <code>gh api</code> asks</td><td>A bare <code>git push</code> on main. Branch protection is the real wall.</td></tr>
+          <tr><td><span class="gate-no"><span>5</span></span>Deploy</td><td><span class="enf hard">deny</span> deploy and infra commands</td><td>Claude uses my cloud login. Real wall: no production credentials in its shell.</td></tr>
+          <tr><td>Secrets</td><td><span class="enf hard">deny</span> <code>Read</code> and <code>Edit</code> on <code>.env…</code></td><td><code>grep -r</code> on a non-gitignored <code>.env</code>; closed by the Bash sandbox.</td></tr>
+          <tr><td>Generated files</td><td><span class="enf hard">deny</span> <code>Edit</code> on lockfiles, <code>*.tfvars</code></td><td>Package managers still rewrite lockfiles on install, as intended.</td></tr>
+          <tr><td>Quality</td><td><span class="enf soft">hooks</span> format, lint, typecheck</td><td>Quality checks, not security.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Each line is tested with real Claude runs: <code>tests/guarantees.sh --live</code>, against the template or a project's own rules via <code>FLOW_SETTINGS</code>. Never run flow projects with <code>--dangerously-skip-permissions</code>.</p>
+  </section>
 
-          <rect class="n-agent" x="410" y="50" width="170" height="56" rx="6"/>
-          <text x="495" y="74" text-anchor="middle" class="t-strong">report · ≤ 5 items</text>
-          <text x="495" y="92" text-anchor="middle" class="t-small">propose / watch / reject</text>
-          <line class="e" x1="580" y1="78" x2="606" y2="78" marker-end="url(#a4)"/>
-
-          <rect class="n-auto" x="610" y="50" width="150" height="56" rx="6"/>
-          <text x="685" y="74" text-anchor="middle" class="t-strong">PR radar/…</text>
-          <text x="685" y="92" text-anchor="middle" class="t-small">+ Telegram message</text>
-          <line class="e" x1="760" y1="78" x2="786" y2="78" marker-end="url(#a4)"/>
-
-          <rect class="n-human" x="790" y="50" width="200" height="56" rx="6"/>
-          <text x="890" y="74" text-anchor="middle" class="t-strong">I decide</text>
-          <text x="890" y="92" text-anchor="middle" class="t-small">adopt via the normal flow</text>
-
-          <text x="280" y="138" text-anchor="middle" class="t-small">official docs first, blogs only as signals</text>
-          <text x="685" y="138" text-anchor="middle" class="t-small">writes only inside radar/</text>
-        </svg>
-      </div>
-      <figcaption>A weekly cloud routine looks for new Claude Code features and agentic-development practices that would plausibly change Flow, judged against its principles and preferring removal over addition. It never touches the plugin: it writes a report, logs every item it evaluated, and opens a PR. A GitHub workflow sends me a short Telegram message with the item titles and the link. "Nothing qualified" is a good outcome.</figcaption>
-    </figure>
-
+  <section>
+    <div class="head"><div class="label">Build and review</div><h2>Done means proven</h2></div>
     <div class="two">
-      <div>
-        <h3>Optional extensions</h3>
-        <ul class="tight muted">
-          <li>Branch protection as soon as code runs in production (GitHub Pro for private repos)</li>
-          <li>Bash sandbox if real secrets sit on disk</li>
-          <li>Plugin evals after 3 to 5 real slices</li>
-          <li>Second-model review (Codex, Gemini CLI) for critical slices</li>
-          <li>Matt Pocock's <code>wayfinder</code> for epics that span many sessions</li>
-          <li>Claude Code GitHub Action for reviews from PR comments</li>
-          <li>Worktrees for parallel slices</li>
-          <li>Dynamic workflows for large fan-outs</li>
-        </ul>
+      <div class="card">
+        <h3>Evidence per criterion</h3>
+        <p class="muted">Each acceptance criterion names its proof: a test, an accessibility check, or a described manual check. Only what ran against the current state counts. The code reviewer checks the table as a claim. A pending criterion means the slice isn't done; I decide whether it ships anyway.</p>
       </div>
-      <div>
-        <h3>Not to be confused</h3>
-        <ul class="tight muted">
-          <li><strong>Plan mode</strong> is built into Claude Code: read-only planning with an approval prompt.</li>
-          <li><strong>Wayfinder</strong> is a Matt Pocock skill that maps multi-session work as issues.</li>
-          <li><strong>Grill-with-docs</strong> is Matt's interview skill. Flow borrows its best ideas inside <code>/flow:architect</code>.</li>
-        </ul>
+      <div class="card">
+        <h3>State in the design</h3>
+        <p class="muted">Each slice carries a status and the design holds branch, PR, next action and blocker. On resume, Claude checks that state against git and the PR.</p>
+        <p class="states">pending → in progress → in review → merged · blocked</p>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="brief">
-      <div class="label">Brief for another AI or a colleague</div>
-      <pre id="brief-text">Flow (v0.2) is my agentic development workflow for Claude Code, packaged as a plugin.
-
-Process: /flow:architect -> /flow:build-slice -> /flow:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design document is the hand-over and carries the slice state (pending / in progress / in review / blocked / merged, next action), which is checked against git and the PR when resuming.
-
-Tiers: light (local, reversible, no high-risk topic: no design, code review only), standard (design, critic, code + architecture review), critical (auth, permissions, money, personal data, migrations, integrations, irreversible: deeper design, all three reviewers, optional second model). Claude proposes, I confirm; Claude never downgrades high-risk work. Tiers never change permissions.
-
-Roles: I (the owner) decide. Claude in the main session is architect and builder. Reviewer subagents (architecture, code, security) have only Read/Grep/Glob, get the design plus a review package (diff, files, check results, evidence) and never the builder's reasoning.
-
-Five human gates: 1 design (no approval while a blocking question is open), 2 implementation plan (plan mode), 3 commit/push/PR (permission "ask"), 4 merge (permission "deny"; branch protection is the real boundary), 5 deploy (permission "deny"; real boundary: no production credentials).
-
-Bounded grill: facts are looked up, not asked; at most 5 questions per round, 2 rounds (4 critical); open questions typed blocking / deferred / delegated. What/why questions get no AI recommendation. How questions get a recommendation with the strongest counter-argument, assumptions, cost of being wrong, reversibility and what would change it; no self-rated confidence. The decision log records owner / accepted recommendation / delegated; the reviewer challenges the riskiest accepted recommendation, or says none is risky.
-
-Done means proven: acceptance criteria have IDs and evidence from the current state; missing evidence shows as pending, never passed.
-
-Enforcement is stated honestly and tested (tests/guarantees.sh --live, against the template or a project's own rules via FLOW_SETTINGS): Read+Edit deny rules for secrets and generated files (lockfiles, *.tfvars), deny for merge, pushes to main and deploy/infra commands (gh workflow run, terraform apply, az ...), ask for gh api; hooks for format, lint and typecheck are quality checks, not security. Residual risks are listed, e.g. grep -r on a non-gitignored .env (closed by the Bash sandbox).
-
-Each project adds .claude/flow.json (language, paths, checks, grill budget, high-risk topics, review focus), permission rules in .claude/settings.json, and CLAUDE.md. Default language is English.
-
-Radar: a weekly cloud routine scans official sources first (blogs only as signals) for developments that would change Flow, writes a report of at most 5 items, logs every evaluated item, and opens a PR from a radar/ branch; it never edits the plugin. A GitHub workflow sends a Telegram message when that PR opens. I decide what to adopt.</pre>
-      <button class="copy" id="copy-brief" type="button">Copy brief</button>
+    <div class="head"><div class="label">Setup</div><h2>One plugin, a profile per project</h2></div>
+    <div class="two">
+      <div class="card">
+        <h3>New project</h3>
+        <ul class="tight">
+          <li>Once per machine: <code>claude plugin install flow@agentic-workflow</code></li>
+          <li><code>/flow:init</code>: inspects the stack, asks up to four questions, proposes profile, permissions and docs skeleton</li>
+          <li>Add a <code>deny</code> rule for anything irreversible in this project</li>
+          <li>Restart, then test once: <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must be blocked or prompt</li>
+          <li>First feature through all three skills, then a short retro</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Project profile <code>.claude/flow.json</code></h3>
+        <ul class="tight">
+          <li><code>language</code>, <code>paths</code>: docs language, where designs, ADRs and glossary live</li>
+          <li><code>grill</code>: question budget and high-risk topics</li>
+          <li><code>ux</code>: UX rounds, accessibility bar (WCAG 2.2 AA), design system, UI paths</li>
+          <li><code>checks</code>: format, lint, typecheck, full gate</li>
+          <li><code>review</code>, <code>humanReviewAreas</code>: security standard and focus</li>
+        </ul>
+        <p class="muted">The plugin holds the process; the profile and CLAUDE.md hold the project's facts.</p>
+      </div>
     </div>
   </section>
+
+  <section>
+    <div class="head"><div class="label">Keeping it sharp</div><h2>The process learns through files</h2></div>
+    <div class="two">
+      <div class="card">
+        <h3>Retro, every few slices</h3>
+        <ul class="tight">
+          <li>Repeated mistake → line in CLAUDE.md or the profile</li>
+          <li>Noisy or blind reviewer → <code>review.*</code> or the agent file</li>
+          <li>Rule that must never break → hook or permission</li>
+          <li>Harmless prompts → allow rules</li>
+          <li>Designs need rework → grill or UX budget, feature template</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Radar, weekly</h3>
+        <p class="muted">A cloud routine scans official sources (blogs only as signals) for developments that would change Flow, writes a report of at most five items and opens a PR from a <code>radar/</code> branch, announced via Telegram. It never edits the plugin. I decide what to adopt.</p>
+      </div>
+    </div>
+  </section>
+
+  <details class="brief">
+    <summary>Brief for another AI or a colleague</summary>
+    <pre id="brief-text">Flow is my agentic development workflow for Claude Code, packaged as a plugin.
+
+Process: /flow:architect -> /flow:build-slice -> /flow:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design is the hand-over and carries the slice state, checked against git and the PR when resuming.
+
+Tiers: light (local, reversible: no design, code review only), standard (design, critique, code + architecture review), critical (auth, permissions, money, personal data, migrations, integrations, irreversible: deeper design, all reviewers, optional second model). Claude proposes, I confirm.
+
+Architect: bounded grill. Facts are looked up, not asked; at most 5 questions per round, 2 rounds (4 critical). What/why questions get no AI recommendation; how questions get a recommendation with counter-argument, assumptions, cost if wrong and reversibility. The decision log records owner / accepted recommendation / delegated. Open questions are typed blocking / deferred / delegated.
+
+UX step (features with a UI): between what/why and how. Users and context first; consistency with the existing app beats external best practice; the ux-expert subagent researches concrete interaction problems on the web (generic queries, sources cited); result: flows, view x state table, microcopy, accessibility (default WCAG 2.2 AA), UX acceptance criteria; low-fi HTML wireframes on request.
+
+Subagents (no shell, no edits): architecture-reviewer, code-reviewer, security-reviewer, ux-expert (plus web search). Architecture and UX critique the design before gate 1 and each challenges the riskiest accepted recommendation; slice reviewers run in parallel by tier on a review package.
+
+Five human gates: 1 design, 2 plan (plan mode), 3 commit/push/PR (permission ask), 4 merge (deny; branch protection is the real wall), 5 deploy (deny; no production credentials). Secrets and generated files protected by Read+Edit deny rules; all tested with tests/guarantees.sh --live.
+
+Done means proven: acceptance criteria have IDs and evidence from the current state. Each project adds .claude/flow.json, permission rules and CLAUDE.md. A weekly radar routine proposes changes via PR; I decide.</pre>
+    <button class="copy" id="copy-brief" type="button">Copy brief</button>
+  </details>
 
   <footer>
-    <p>The source of truth is <code>docs/guide.md</code> in the agentic-workflow repo. This page is a rendering of it.</p>
-    <p>Version 0.2 · updated 3 December 2026 (radar, project permission tests) · Claude Code 2.1.x</p>
+    <p>Source of truth: <code>docs/guide.md</code> in the agentic-workflow repo. This page summarises it.</p>
+    <p>Version 0.2 · updated 8 December 2026 · Claude Code 2.1.x</p>
   </footer>
 </main>
 

@@ -24,26 +24,32 @@ _Version 0.2 · December 2026 · Claude Code 2.1.x_
 | **Architect / builder**| Claude, main session, via skills    | Grills, designs, writes code, tests and docs, runs checks              |
 | **Explorer**           | built-in `Explore` subagent         | Sweeps the codebase, returns a summary, keeps the main context clean   |
 | **Reviewers**          | `architecture-`, `code-`, `security-reviewer` subagents | Critique with fresh context, read-only            |
+| **UX expert**          | `ux-expert` subagent (read-only, with web search) | Researches interaction patterns for the architect's UX step; critiques UX in designs and UI slices |
 
 ### Why the architect is the main session, not a subagent
 
 Designing is a dialogue, and subagents can't ask questions: Claude Code removes `AskUserQuestion` from them, so they work alone and hand back one report. The architect therefore runs in the main session (`/flow:architect`), and the **critic** is a subagent. The critic only sees the finished design, so it judges it without being swayed by the conversation that led to it.
 
+The same split applies to UX: the UX dialogue with you (and the customer or PO) runs in the main session as a step of `/flow:architect`; the `ux-expert` subagent does the web research, so search results stay out of the design conversation, and later critiques the result with a fresh context.
+
 ## 3. The flow
 
 ```
-idea ─► /flow:architect ─► architecture-reviewer ─► GATE 1 design
+idea ─► /flow:architect (grill what/why ─► UX step* ─► grill how)
+     ─► architecture-reviewer (+ ux-expert*) ─► GATE 1 design
      ─► /flow:build-slice (plan mode) ─► GATE 2 plan ─► build test-first (hooks)
      ─► /flow:review-slice (reviewers by tier, in parallel) ─► GATE 3 commit/push/PR
      ─► CI ─► GATE 4 merge ─► GATE 5 deploy
 
 light change: /flow:build-slice "<description>" ─► GATE 2 ─► build ─► code-reviewer ─► GATE 3 …
+
+* only for features with a user interface
 ```
 
 | Phase  | Command                          | Output                                                        |
 | ------ | -------------------------------- | ------------------------------------------------------------- |
 | Setup  | `/flow:init` (once per project)  | `.claude/flow.json`, permissions, CLAUDE.md section, docs skeleton |
-| Design | `/flow:architect <idea>`         | Feature design: acceptance criteria with IDs, decision log, slices with tiers; glossary; ADRs where earned |
+| Design | `/flow:architect <idea>`         | Feature design: acceptance criteria with IDs, decision log, slices with tiers, UX section (flows, states, patterns) for UI features; optional low-fi wireframes; glossary; ADRs where earned |
 | Build  | `/flow:build-slice <design>#<slice>` or `"<light change>"` | Branch, code + tests, checks green, evidence per criterion, slice state in the design |
 | Review | `/flow:review-slice`             | Triage table, fixes, evidence of the final state, commit message, PR description |
 | Ship   | owner                            | Merge, deploy                                                 |
@@ -53,8 +59,8 @@ light change: /flow:build-slice "<description>" ─► GATE 2 ─► build ─�
 | Tier | When | Design | Reviewers |
 | ---- | ---- | ------ | --------- |
 | **light** | Local, easily reversible: bugfix, small change, behaviour-preserving refactoring; no data model or contract change; no high-risk topic | none; acceptance criteria go into the plan | code |
-| **standard** | Normal features | `/flow:architect`, 2 rounds, critic | code + architecture (+ security if triggered) |
-| **critical** | Touches a high-risk topic (`grill.highRiskTopics`: auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | `/flow:architect`, 4 rounds, critic | all three; second-model review offered |
+| **standard** | Normal features | `/flow:architect`, 2 rounds, critic | code + architecture (+ security if triggered; + UX for UI slices) |
+| **critical** | Touches a high-risk topic (`grill.highRiskTopics`: auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | `/flow:architect`, 4 rounds, critic | code, architecture, security (+ UX for UI slices); second-model review offered |
 
 Claude proposes the tier, you confirm it. Claude never downgrades a high-risk change; only you can, and that is logged. When work turns out riskier, Claude stops and proposes the higher tier. Tiers change the amount of process, never the permissions: gates 3–5 are the same in every tier.
 
@@ -114,6 +120,22 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | **Challenged recommendation**   | The architecture reviewer picks the accepted recommendation with the highest cost of being wrong and argues for the alternative. If none carries real risk, it says so instead of inventing dissent. |
 | **Testable criteria**           | Acceptance criteria get IDs (`AC-01`) and a planned kind of evidence (test, or a described manual check where tests don't fit, e.g. game editor scenarios). Each belongs to exactly one slice. |
 
+### The UX step
+
+Requirements say what a feature must do; they don't say how it feels to use. For every feature with a user interface, `/flow:architect` runs a UX step **between the what/why and the how**, because UX choices often change the architecture and the criteria (autosave instead of a save button, undo instead of a confirmation, bulk actions, optimistic updates). After Gate 1 it would be too late: the slices are already cut.
+
+| Element | How it works |
+| ------- | ------------ |
+| **Users and context first** | Who uses it, how often, on which device, with how much expertise: what/why questions, asked without a recommendation. Unknowns go to the customer as open questions. |
+| **Consistency beats best practice** | Claude first looks up the app's existing screens, components and `ux.designSystem`; a break from them needs a clear gain and is named as such. |
+| **Research on concrete problems** | Claude names 1–5 concrete interaction problems; `ux-expert` researches each (platform guidelines, WAI-ARIA, NN/g, Baymard, mature design systems) and returns options, a recommendation with counter-argument, accessibility needs and sources. No generic heuristics lists. Search queries stay generic: no customer or project names leave the machine. |
+| **Flows, states, microcopy** | Mermaid user flows, a view × state table (empty, loading, error, large data, success), key texts using the glossary's terms. |
+| **Patterns are decisions** | Each chosen pattern is a how-decision: recommendation, strongest counter-argument, source, cost if wrong; logged with "decided by". |
+| **UX becomes criteria** | What must hold for users becomes `AC-xx` with evidence: e2e test, automated accessibility check plus keyboard/screen-reader check, or a described manual check. |
+| **Low-fi wireframes on demand** | Once flows and states stand, Claude offers wireframes where a picture settles what words don't, or draws them when asked: grey boxes and real text in one self-contained HTML file next to the design (or frames on the Miro board). At most two iterations. |
+| **Budget and critique** | `ux.rounds` (default 1), separate from the grill budget. `ux-expert` critiques the UX section with a fresh context, in parallel with the architecture reviewer, including a challenged recommendation. |
+| **In review** | Slices marked "UI" get `ux-expert` in `/flow:review-slice`, with screenshots of the changed views and states when the app can be run with a browser tool. |
+
 **Wayfinder** (also by Matt Pocock) is not plan mode. It maps work that spans many sessions as issues in the issue tracker. Worth considering for multi-week epics with several people; overkill for a single feature.
 
 ## 6. Building blocks
@@ -123,7 +145,7 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | `CLAUDE.md`        | What always applies here?           | Project root. Conventions, commands, hard boundaries                       |
 | Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, grill budget, review focus |
 | Skills             | How do we do X, step by step?       | Plugin: `architect`, `build-slice`, `review-slice`, `init`                 |
-| Subagents          | Who does a sub-task with a fresh context? | Plugin: three reviewers; built-in `Explore`                          |
+| Subagents          | Who does a sub-task with a fresh context? | Plugin: three reviewers, `ux-expert`; built-in `Explore`             |
 | Hooks              | What must happen every time?        | Plugin: format + lint after edits, typecheck before Claude finishes (quality, not security) |
 | Permissions        | What may never happen without me?   | Project `.claude/settings.json`: secrets, generated files, gates 3–5 (plugins can't ship permissions) |
 | Plan mode          | Read-only planning with an approval | Built in; Gate 2                                                           |
@@ -131,8 +153,8 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | CI                 | Independent check after the agent   | The project's pipeline                                                     |
 
 **The skills are user-invoked only** (`disable-model-invocation: true`): each starts a multi-step process with gates, so you start it on purpose.
-**The reviewers are read-only** (Read, Grep, Glob; no shell): a reviewer that also fixes mixes two jobs and hides what it found. `/flow:review-slice` runs the checks first and hands them a review package (`.flow-review/`: diff, file list, check results and evidence). They get the design and the result, never the builder's reasoning, and treat the builder's evidence as a claim to verify.
-**Models:** the architecture and security reviewers run on Opus with high effort (judgement), the code reviewer on Sonnet (volume).
+**The reviewers are read-only** (Read, Grep, Glob; no shell; `ux-expert` additionally has WebSearch and WebFetch for research): a reviewer that also fixes mixes two jobs and hides what it found. `/flow:review-slice` runs the checks first and hands them a review package (`.flow-review/`: diff, file list, check results and evidence). They get the design and the result, never the builder's reasoning, and treat the builder's evidence as a claim to verify.
+**Models:** the architecture and security reviewers and `ux-expert` run on Opus with high effort (judgement), the code reviewer on Sonnet (volume).
 
 ## 7. Project profile (`.claude/flow.json`)
 
@@ -145,6 +167,7 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | `baseBranch`, `branchPattern` | build, review     | Branching                                                           |
 | `paths.*`                   | all                 | `context`, `features`, `featureTemplate`, `decisions`, `glossary`, `rules`, `plan`, `prTemplate` |
 | `grill.*`                   | architect, build    | Questions per round, rounds, rounds for critical, `highRiskTopics` (= what makes a change critical) |
+| `ux.*`                      | architect, review, ux-expert | `rounds` (UX step budget, default 1), `accessibility` (bar, default WCAG 2.2 AA), `designSystem` (path to component/design-system docs), `uiPaths` (where UI code lives: triggers the UX review) |
 | `checks.formatFile` / `lintFile` + `*Extensions` | PostToolUse hook | Per-file commands, `{file}` = edited file          |
 | `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs if matching files changed                                      |
 | `checks.all`, `checks.extra`| build, review       | Full local gate; slower extras (e.g. SAST in Docker)                |
@@ -155,7 +178,7 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 
 ## 8. A feature end to end
 
-1. **Design.** `/flow:architect Monthly membership fees with invoice export` → 5-line context summary and proposed tier → grill rounds → options and decision log → feature design with criteria, slices and tiers → critique → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
+1. **Design.** `/flow:architect Monthly membership fees with invoice export` → 5-line context summary, proposed tier, UX step yes/no → grill what/why → UX step (users and context, `ux-expert` research, flows and states, UX criteria, wireframes if useful) → grill how → options and decision log → feature design with criteria, slices and tiers → critiques (architecture, UX) → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
 2. **Build.** `/clear`, then `/flow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn. Ends with an evidence table.
 3. **Review.** `/flow:review-slice` → checks → review package → reviewers by tier, in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → **Gate 3**.
 4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
@@ -187,6 +210,6 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
-- **Unreleased:** live permission tests against a project's own settings (`FLOW_SETTINGS`), with checks for `pnpm-lock.yaml`, `*.tfvars` and deploy/infra commands. Radar: Telegram message when the weekly radar opens its PR (`.github/workflows/radar-notify.yml`).
+- **Unreleased:** UX step in `/flow:architect` between what/why and how, with the new `ux-expert` subagent (web research, design critique, UI slice review), UX section in the feature template, optional low-fi wireframes, profile block `ux.*`. Live permission tests against a project's own settings (`FLOW_SETTINGS`), with checks for `pnpm-lock.yaml`, `*.tfvars` and deploy/infra commands. Radar: Telegram message when the weekly radar opens its PR (`.github/workflows/radar-notify.yml`).
 - **0.2 (2026-12-03):** after an external review (`docs/reviews/2026-12-03-chatgpt-review.md`). Tiers light / standard / critical. Acceptance criteria with IDs and evidence; "done means proven". Slice state and resume in the design. Open questions typed blocking / deferred / delegated; self-rated confidence replaced by assumptions, cost of being wrong and reversibility. Reviewers without shell, fed a review package. File protection via permission rules instead of a hook; push and merge bypasses closed; protection matrix with tests (`tests/guarantees.sh`). Typecheck hook blocks only for errors in changed files. Evals and metrics deferred until real usage.
 - **0.1 (2026-12-03):** first version, extracted from the mro-uv setup. Bounded grill with provenance and challenged recommendation; profile-driven hooks.
