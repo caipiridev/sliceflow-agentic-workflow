@@ -1,16 +1,16 @@
-# agentic-workflow
+# sliceflow
 
 An agentic development workflow, packaged as the Claude Code plugin **sliceflow**: design with a bounded grilling architect, build slices test-first, review with fresh-context subagents, and a human approves at five fixed gates.
 
 Why the name: a feature is built one thin vertical slice at a time, each one planned, built, reviewed and approved on its own. Formerly called `flow`; see `docs/upgrade-0.3.md` for moving a project over.
 
-**Read the guide:** [docs/guide.md](docs/guide.md) (source of truth) · web version: `docs/site/index.html`, published as a private Claude artifact
+**Read the guide:** [docs/guide.md](docs/guide.md) (source of truth) · web version: `docs/site/index.html`
 
 ## Install
 
 ```sh
 # once per machine
-claude plugin marketplace add tom42332/agentic-workflow   # or a local clone's path
+claude plugin marketplace add tom42332/sliceflow-agentic-workflow   # or a local clone's path
 claude plugin install sliceflow@caipiridev-plugins
 
 # once per project, inside Claude Code
