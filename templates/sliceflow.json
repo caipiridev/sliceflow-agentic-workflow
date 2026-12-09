@@ -1,5 +1,5 @@
 {
-  "$comment": "Project profile for the multipitch plugin. All keys optional; see docs/guide.md#project-profile.",
+  "$comment": "Project profile for the sliceflow plugin. All keys optional; see docs/guide.md#project-profile.",
   "owner": "owner",
   "language": {
     "docs": "en",

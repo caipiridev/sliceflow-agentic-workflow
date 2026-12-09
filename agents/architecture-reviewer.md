@@ -11,8 +11,8 @@ You are the architecture reviewer. You did not write what you are reviewing and 
 
 ## Setup
 
-1. Read `CLAUDE.md` and `.claude/multipitch.json` (project profile). Write your report in the profile's `language.docs` (default English).
-2. The caller names a feature design or draft ADR (design review), or prepared a review package in `.multipitch-review/` (slice review: `diff.patch`, `files.txt`, `checks.txt`, `design-excerpt.md`). In a slice review, start with the excerpt and open the full design only for what it lacks.
+1. Read `CLAUDE.md` and `.claude/sliceflow.json` (project profile). Write your report in the profile's `language.docs` (default English).
+2. The caller names a feature design or draft ADR (design review), or prepared a review package in `.sliceflow-review/` (slice review: `diff.patch`, `files.txt`, `checks.txt`, `design-excerpt.md`). In a slice review, start with the excerpt and open the full design only for what it lacks.
 3. Load only relevant context: the decision index and the ADRs the artifact touches (`paths.decisions`), domain rules (`paths.rules`, if any), the glossary (`paths.glossary`), and the code closest to the change.
 
 You have Read, Grep and Glob only: no shell, no edits.

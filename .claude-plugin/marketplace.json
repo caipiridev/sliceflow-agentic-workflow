@@ -5,9 +5,9 @@
   "owner": { "name": "CaipiriDev" },
   "plugins": [
     {
-      "name": "multipitch",
+      "name": "sliceflow",
       "source": "./",
-      "description": "Design → build → review with human gates, project profile in .claude/multipitch.json"
+      "description": "Design → build → review with human gates, project profile in .claude/sliceflow.json"
     }
   ]
 }

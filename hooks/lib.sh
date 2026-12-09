@@ -1,6 +1,6 @@
-# Shared helpers for multipitch hooks. The project profile is .claude/multipitch.json.
+# Shared helpers for sliceflow hooks. The project profile is .claude/sliceflow.json.
 # Without a profile the hooks do nothing. Projects set up before 0.3 still have .claude/flow.json.
-PROFILE="${CLAUDE_PROJECT_DIR:-.}/.claude/multipitch.json"
+PROFILE="${CLAUDE_PROJECT_DIR:-.}/.claude/sliceflow.json"
 [ -f "$PROFILE" ] || PROFILE="${CLAUDE_PROJECT_DIR:-.}/.claude/flow.json"
 
 profile() { # profile '<jq filter>' -> raw value or empty

@@ -4,14 +4,14 @@
       {
         "matcher": "Edit|Write",
         "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/format-and-lint.sh\"", "timeout": 90, "statusMessage": "multipitch: format + lint" }
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/format-and-lint.sh\"", "timeout": 90, "statusMessage": "sliceflow: format + lint" }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/typecheck-on-stop.sh\"", "timeout": 180, "statusMessage": "multipitch: typecheck" }
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/typecheck-on-stop.sh\"", "timeout": 180, "statusMessage": "sliceflow: typecheck" }
         ]
       }
     ]

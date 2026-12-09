@@ -1,27 +1,27 @@
-# Upgrading a project to multipitch 0.3 (formerly flow)
+# Upgrading a project to sliceflow 0.3 (formerly flow)
 
-For Claude in a project that already uses the plugin under its old name `flow`, when the owner asks to adopt 0.3. Two changes: the plugin is now called **multipitch** (marketplace `caipiridev-plugins`), and the design documents get leaner. What changed and why: guide, changelog 0.3.0 and section "One design instead of PRD, RFC and ADR". Write everything in the project's `language.docs`, keep its terms (ID prefix, marker labels, owner name), and follow its commit rules: own branch (e.g. `chore/multipitch-0.3`), nothing committed without the owner's OK.
+For Claude in a project that already uses the plugin under its old name `flow`, when the owner asks to adopt 0.3. Two changes: the plugin is now called **sliceflow** (marketplace `caipiridev-plugins`), and the design documents get leaner. What changed and why: guide, changelog 0.3.0 and section "One design instead of PRD, RFC and ADR". Write everything in the project's `language.docs`, keep its terms (ID prefix, marker labels, owner name), and follow its commit rules: own branch (e.g. `chore/sliceflow-0.3`), nothing committed without the owner's OK.
 
 Start by showing the owner a short plan (steps 0–5 with the files you will touch), then work through it.
 
 ## 0. New plugin name
 
-The skills and agents come from the plugin. If `jq '.plugins | keys' ~/.claude/plugins/installed_plugins.json` still lists `flow@agentic-workflow` and no `multipitch@caipiridev-plugins`, ask the owner to run (you can't: these change the owner's setup), from the project folder:
+The skills and agents come from the plugin. If `jq '.plugins | keys' ~/.claude/plugins/installed_plugins.json` still lists `flow@agentic-workflow` and no `sliceflow@caipiridev-plugins`, ask the owner to run (you can't: these change the owner's setup), from the project folder:
 
 ```sh
 claude plugin uninstall flow@agentic-workflow -s project      # only if it was installed for this project
 claude plugin uninstall flow@agentic-workflow
 claude plugin marketplace remove agentic-workflow
 claude plugin marketplace add <path or GitHub repo of the plugin>
-claude plugin install multipitch@caipiridev-plugins
-claude plugin install multipitch@caipiridev-plugins -s project  # if it was installed for this project before
+claude plugin install sliceflow@caipiridev-plugins
+claude plugin install sliceflow@caipiridev-plugins -s project  # if it was installed for this project before
 ```
 
 and restart the session. Then, in the project:
 
-- `git mv .claude/flow.json .claude/multipitch.json` (the hooks fall back to the old name until then; skills and reviewers don't).
-- `.claude/settings.json`: `enabledPlugins` key `flow@agentic-workflow` → `multipitch@caipiridev-plugins` (the install may already have done it; don't leave both).
-- `.gitignore`: `.flow-review/` → `.multipitch-review/`.
+- `git mv .claude/flow.json .claude/sliceflow.json` (the hooks fall back to the old name until then; skills and reviewers don't).
+- `.claude/settings.json`: `enabledPlugins` key `flow@agentic-workflow` → `sliceflow@caipiridev-plugins` (the install may already have done it; don't leave both).
+- `.gitignore`: `.flow-review/` → `.sliceflow-review/`.
 - Every mention of `/flow:…` commands, `flow:…` agents, `.claude/flow.json` and `.flow-review/` in CLAUDE.md, the workflow docs and the feature template. Leave history alone (merged designs, ADRs, discovery notes, changelogs).
 
 ## 1. Feature template
@@ -39,12 +39,12 @@ If `paths.featureTemplate` points to a project template, rebuild it from the plu
 
 Keep the header line about the compact form, the size budget and the lifecycle (Part 1 frozen at approval).
 
-## 2. Profile (`.claude/multipitch.json`)
+## 2. Profile (`.claude/sliceflow.json`)
 
 - `design.budgetKB`: 15 unless the owner wants another number.
 - `review.architectureTriggers`: paths that make a standard slice structural, so it gets the architecture reviewer. Derive them from the project's architecture (CLAUDE.md, ADRs): module entry points, the shared contracts package, the migrations folder, dependency manifests, infrastructure. Propose the list to the owner; don't guess silently.
 
-Check with `jq . .claude/multipitch.json`.
+Check with `jq . .claude/sliceflow.json`.
 
 ## 3. Project workflow docs
 
