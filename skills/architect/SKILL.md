@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Design a feature with the owner before any code is written. A bounded grilling interview (what/why without AI recommendations, how with recommendation plus counter-argument), a UX step for features with a user interface (users and context, researched interaction patterns, flows, states, optional low-fi wireframes), domain language kept in the glossary, ADRs only when they earn it, a feature design with slices and a decision log, then independent fresh-context critiques, ending at the owner's approval (Gate 1).
+description: Design a feature with the owner before any code is written. A bounded grilling interview (what/why without AI recommendations, how with recommendation plus counter-argument), a UX step for features with a user interface (users and context, researched interaction patterns, flows, states, optional low-fi wireframes), domain language kept in the glossary, ADRs only when they earn it, a feature design (what/why, how, state; compact or full form) with slices and a one-line-per-decision log, then independent fresh-context critiques, ending at the owner's approval (Gate 1).
 argument-hint: "[feature idea, or path to notes / whiteboard photo]"
 disable-model-invocation: true
 ---
@@ -20,6 +20,7 @@ Read `CLAUDE.md` and `.claude/flow.json`. Use from the profile (defaults in brac
 - `paths.*` — `context` (spec/brief files), `features` [docs/features], `featureTemplate` [this skill's `feature-template.md`], `decisions` [docs/decisions], `glossary` [docs/glossary.md], `rules` (optional), `plan` (optional)
 - `grill.*` — `maxQuestionsPerRound` [5], `rounds` [2], `roundsHighRisk` [4], `highRiskTopics` [auth, permissions, money, personal data, data migration, external integrations, irreversible changes]
 - `ux.*` — `rounds` [1], `accessibility` [WCAG 2.2 AA], `designSystem` (optional path), `uiPaths` (optional)
+- `design.*` — `budgetKB` [15]: size budget of a full-form design
 
 If there is no profile, use the defaults and say so in one line.
 
@@ -35,11 +36,22 @@ Every change runs in one of three tiers. The tier decides how much process it ge
 
 Claude proposes the tier, the owner confirms it. Anything touching a high-risk topic is **critical**; only the owner can downgrade it, and that goes into the decision log. When unsure, pick the higher tier. If a change turns out bigger or riskier while working on it, stop and propose the higher tier.
 
+## Form of the design
+
+One document per feature, in three parts: **what and why** (the product part: problem, goals and non-goals, acceptance criteria), **how** (solution, decision log, slices), **state**. The design is the product brief and the technical proposal in one; reviewers' critique replaces a comment round, and ADRs are split off only when they earn it (step 4). The form scales with the feature:
+
+| Form | When | Size |
+| ---- | ---- | ---- |
+| **compact** | standard tier, at most 2 slices, no UX step, no new ADR | about one page; sections marked _(full)_ in the template are dropped |
+| **full** | everything else, always for critical | under `design.budgetKB` |
+
+Claude proposes the form together with the tier. If the design outgrows its form while you work (a third slice, a UX step, an ADR), switch to full and say so. A full design over budget is usually two features: propose the split before trimming content.
+
 ## 1. Load context, then summarise in at most 5 lines
 
 Read the context files, the decision index and the ADRs the feature touches, the glossary, relevant rules, the plan. Use the built-in `Explore` subagent for a broad code sweep so file dumps stay out of this conversation.
 
-Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`. Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/flow:build-slice "<description>"` instead of a design. The owner confirms the tier.
+Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`, and the **form** (compact or full, see above). Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/flow:build-slice "<description>"` instead of a design. The owner confirms the tier.
 
 ## 2. Grill — bounded
 
@@ -118,14 +130,18 @@ For each real design decision present 2–3 options with trade-offs and your rec
 
 Otherwise the decision lives only in the feature design's decision log. A deviation from an existing ADR is an addendum or a superseding ADR, never a silent change.
 
+An ADR records **one** decision in about a page: context, decision, consequences, the options considered in a few lines each. The debate that led to it stays in the feature design's decision log; if an ADR keeps growing, it probably holds several decisions.
+
 ## 5. Write the feature design
 
-Create `<paths.features>/<slug>.md` from the feature template, in `language.docs`. Short enough to understand in five minutes.
+Create `<paths.features>/<slug>.md` from the feature template, in `language.docs`, in the agreed form. Short enough to understand in five minutes: compact about one page, full under `design.budgetKB`. Check the size (`wc -c`) before step 6; over budget, cut or propose a split.
 
-- Acceptance criteria get IDs (`AC-01` …) and a planned kind of evidence. Use evidence that fits the project: automated tests where possible, a described manual check where not (e.g. editor or gameplay scenarios).
+- **Part 1 (what and why)** comes from the what/why answers: problem with its evidence, goals, explicit non-goals, success signal (full form), acceptance criteria. No technical design here.
+- Acceptance criteria get IDs (`AC-01` …) and a planned kind of evidence. Use evidence that fits the project: automated tests where possible, a described manual check where not (e.g. editor or gameplay scenarios). At most two sentences each; the details belong in the tests.
 - Every slice lists the criteria it delivers; every criterion belongs to exactly one slice.
-- Every decision of steps 2–4 goes into the decision log with "decided by".
-- All slices start as `pending`; "Current state" stays empty until the build starts.
+- Every decision of steps 2–4 goes into the decision log with "decided by", **one line each**: chosen option with the alternatives in brackets, and why · cost if wrong · reversible in a few words. Reasoning that needs more is an ADR candidate (step 4) or gets shortened. A changed decision replaces its row; don't keep superseded rows.
+- Don't repeat what lives elsewhere: link rules, ADRs and the glossary instead of restating them.
+- All slices start as `pending`; "Current state" stays empty until the build starts. Later it holds at most three lines; evidence per criterion goes into the slice's PR description, never into the design.
 - Every slice gets a tier. A slice can be lower than the feature (e.g. a pure UI slice of a critical feature), but never lower than its own risk.
 - If the UX step ran, fill the **UX** section; otherwise delete it. Mark slices that change the UI (column "UI" = yes): they get the UX reviewer in `/flow:review-slice`.
 
@@ -139,7 +155,7 @@ Launch the `flow:architecture-reviewer` subagent on the design (and any ADR draf
 
 ## 7. Gate 1 — owner approval
 
-Show: the design path, a five-line summary, the reviewers' verdicts, the challenged recommendations, the count of decisions by owner vs accepted recommendations, open questions by type. Ask: **approve, refine or drop?**
+Show: the design path with its form and size, a five-line summary, the reviewers' verdicts, the challenged recommendations, the count of decisions by owner vs accepted recommendations, open questions by type. Ask: **approve, refine or drop?**
 
 **No approval while a blocking question is open.** Offer the three ways out: answer it now, reclassify it with the owner (deferred to a named slice, or delegated), or cut the affected scope.
 

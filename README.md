@@ -17,11 +17,21 @@ claude plugin install flow@agentic-workflow
 
 Requires `jq` and `git`.
 
+**Updating.** Bump `version` in `.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. The marketplace is this working copy, so update with `main` checked out:
+
+```sh
+claude plugin marketplace update agentic-workflow
+claude plugin update flow@agentic-workflow                 # user scope
+claude plugin update flow@agentic-workflow -s project      # in projects that installed it for the project
+```
+
+Then restart Claude Code. Project-side changes between versions: `docs/upgrade-<version>.md`.
+
 ## Contents
 
 | Path                 | What                                                                 |
 | -------------------- | -------------------------------------------------------------------- |
-| `skills/architect`   | `/flow:architect` — bounded grill, UX step, feature design, critique, Gate 1 |
+| `skills/architect`   | `/flow:architect` — bounded grill, UX step, feature design (compact or full), critique, Gate 1 |
 | `skills/build-slice` | `/flow:build-slice` — plan mode (Gate 2), test-first build           |
 | `skills/review-slice`| `/flow:review-slice` — parallel reviewers, triage, Gate 3            |
 | `skills/init`        | `/flow:init` — project profile, permissions, docs skeleton           |

@@ -1,6 +1,6 @@
 ---
 name: build-slice
-description: Implement one slice of an approved feature design test-first on its own branch, or resume an interrupted one. Starts in plan mode; the plan approval is Gate 2. Keeps the slice status and evidence in the design up to date. Ends with all local checks green and a hand-over to /flow:review-slice.
+description: Implement one slice of an approved feature design test-first on its own branch, or resume an interrupted one. Starts in plan mode; the plan approval is Gate 2. Keeps the slice status in the design up to date; evidence goes to the review package and the PR, not into the design. Ends with all local checks green and a hand-over to /flow:review-slice.
 argument-hint: "<path/to/feature-design.md>#<slice> | \"<light change description>\""
 disable-model-invocation: true
 ---
@@ -50,14 +50,14 @@ Per acceptance criterion: failing test → smallest change that passes → run t
 
 ## 4. Local gate and evidence
 
-Run every command in `checks.all`. Then write the evidence per criterion of this slice:
+Run every command in `checks.all`. Then write the evidence per criterion of this slice to `.flow-review/evidence.md` (create the folder; it is gitignored and survives a `/clear`) and show it:
 
 | Criterion | Evidence | Result |
 | --------- | -------- | ------ |
 | AC-01     | `<test file › test name>` or manual steps | passed / failed / pending / not run (reason) |
 
-Rules: only what actually ran on the current state counts as passed. A manual check is `pending` until the owner confirms it. A criterion without evidence is never reported as done.
+Rules: only what actually ran on the current state counts as passed. A manual check is `pending` until the owner confirms it. A criterion without evidence is never reported as done. The evidence table never goes into the feature design: `/flow:review-slice` puts the final one into the PR description, which is its permanent home.
 
 ## 5. Hand over
 
-Update "Current state" (next action: review) and say: "Slice built, checks green, evidence: <n of m passed>. Next: `/flow:review-slice`." If any criterion is not `passed`, say which and why. Commit only per the project's commit rules (by default: show summary, test result and message, then wait for an explicit OK).
+Update "Current state" (next action: review; at most three lines) and say: "Slice built, checks green, evidence: <n of m passed>. Next: `/flow:review-slice`." If any criterion is not `passed`, say which and why. Commit only per the project's commit rules (by default: show summary, test result and message, then wait for an explicit OK).

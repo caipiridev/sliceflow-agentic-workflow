@@ -54,7 +54,7 @@ Check the design's UX section, its UX acceptance criteria and the wireframes (if
 
 ## Mode: slice
 
-Read `.flow-review/diff.patch`, `files.txt`, `checks.txt` and, if present, `.flow-review/screenshots/` (images of the changed views and states). Check the implemented UI against the design's UX section and criteria: states really handled, wording, focus and keyboard order, labels and ARIA, error and empty handling, consistency with existing components. What can only be verified by running the app goes in as a finding ("not verifiable from the diff"), not as an assumption.
+Read `.flow-review/design-excerpt.md` (the slice, its criteria and its rows of the UX section, copied from the design; open the full design only for what it lacks), `diff.patch`, `files.txt`, `checks.txt` and, if present, `.flow-review/screenshots/` (images of the changed views and states). Check the implemented UI against the design's UX section and criteria: states really handled, wording, focus and keyboard order, labels and ARIA, error and empty handling, consistency with existing components. What can only be verified by running the app goes in as a finding ("not verifiable from the diff"), not as an assumption.
 
 ## Output
 

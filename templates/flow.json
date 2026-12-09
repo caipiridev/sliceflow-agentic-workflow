@@ -40,6 +40,9 @@
       "src/app/"
     ]
   },
+  "design": {
+    "budgetKB": 15
+  },
   "checks": {
     "formatFile": "npx prettier --write {file}",
     "formatExtensions": [
@@ -82,6 +85,11 @@
     "securityTriggers": [
       "infra/",
       ".github/"
+    ],
+    "architectureTriggers": [
+      "src/*/index.ts",
+      "migrations/",
+      "package.json"
     ],
     "security": [],
     "code": []
