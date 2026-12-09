@@ -38,7 +38,8 @@
     "uiPaths": [
       "src/components/",
       "src/app/"
-    ]
+    ],
+    "visuals": "ask"
   },
   "design": {
     "budgetKB": 15
