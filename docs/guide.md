@@ -1,8 +1,8 @@
 # Agentic Development Workflow — Guide
 
-How I build software with Claude Code: who does what, where humans decide, and which files make it work. The workflow ships as the Claude Code plugin **flow** (this repo). Each project adds a small profile, `.claude/flow.json`, for its stack, paths and language.
+How I build software with Claude Code: who does what, where humans decide, and which files make it work. The workflow ships as the Claude Code plugin **sliceflow** (this repo). The name says how it works: one thin vertical slice at a time, each planned, built, reviewed and approved on its own. Each project adds a small profile, `.claude/sliceflow.json`, for its stack, paths and language.
 
-_Version 0.2 · December 2026 · Claude Code 2.1.x_
+_Version 0.3 · December 2026 · Claude Code 2.1.x_
 
 ---
 
@@ -13,7 +13,7 @@ _Version 0.2 · December 2026 · Claude Code 2.1.x_
 3. **Fresh context for judgement.** The agent that wrote something is a poor judge of it. Reviews run in subagents that see only the result, not the conversation behind it.
 4. **Guard against agreeing too easily.** AI recommendations are cheap to accept. The workflow separates the owner's decisions from accepted recommendations and has the most consequential accepted one challenged.
 5. **The repo is the memory.** Designs, decisions, glossary and rules live in versioned files. A repeated mistake leads to a changed file.
-6. **Small vertical slices, proportionate process.** Each slice is designed, built, reviewed and merged on its own, with as much process as its risk needs (tiers).
+6. **Small vertical slices, proportionate process.** Each slice is designed, built, reviewed and merged on its own, with as much process as its risk needs (tiers), and as much document as the feature needs (compact or full design).
 7. **Done means proven.** Every acceptance criterion has evidence from the current state. Missing evidence is shown as missing, never as passed.
 
 ## 2. Roles
@@ -28,30 +28,30 @@ _Version 0.2 · December 2026 · Claude Code 2.1.x_
 
 ### Why the architect is the main session, not a subagent
 
-Designing is a dialogue, and subagents can't ask questions: Claude Code removes `AskUserQuestion` from them, so they work alone and hand back one report. The architect therefore runs in the main session (`/flow:architect`), and the **critic** is a subagent. The critic only sees the finished design, so it judges it without being swayed by the conversation that led to it.
+Designing is a dialogue, and subagents can't ask questions: Claude Code removes `AskUserQuestion` from them, so they work alone and hand back one report. The architect therefore runs in the main session (`/sliceflow:architect`), and the **critic** is a subagent. The critic only sees the finished design, so it judges it without being swayed by the conversation that led to it.
 
-The same split applies to UX: the UX dialogue with you (and the customer or PO) runs in the main session as a step of `/flow:architect`; the `ux-expert` subagent does the web research, so search results stay out of the design conversation, and later critiques the result with a fresh context.
+The same split applies to UX: the UX dialogue with you (and the customer or PO) runs in the main session as a step of `/sliceflow:architect`; the `ux-expert` subagent does the web research, so search results stay out of the design conversation, and later critiques the result with a fresh context.
 
 ## 3. The flow
 
 ```
-idea ─► /flow:architect (grill what/why ─► UX step* ─► grill how)
+idea ─► /sliceflow:architect (grill what/why ─► UX step* ─► grill how)
      ─► architecture-reviewer (+ ux-expert*) ─► GATE 1 design
-     ─► /flow:build-slice (plan mode) ─► GATE 2 plan ─► build test-first (hooks)
-     ─► /flow:review-slice (reviewers by tier, in parallel) ─► GATE 3 commit/push/PR
+     ─► /sliceflow:build-slice (plan mode) ─► GATE 2 plan ─► build test-first (hooks)
+     ─► /sliceflow:review-slice (reviewers by tier, in parallel) ─► GATE 3 commit/push/PR
      ─► CI ─► GATE 4 merge ─► GATE 5 deploy
 
-light change: /flow:build-slice "<description>" ─► GATE 2 ─► build ─► code-reviewer ─► GATE 3 …
+light change: /sliceflow:build-slice "<description>" ─► GATE 2 ─► build ─► code-reviewer ─► GATE 3 …
 
 * only for features with a user interface
 ```
 
 | Phase  | Command                          | Output                                                        |
 | ------ | -------------------------------- | ------------------------------------------------------------- |
-| Setup  | `/flow:init` (once per project)  | `.claude/flow.json`, permissions, CLAUDE.md section, docs skeleton |
-| Design | `/flow:architect <idea>`         | Feature design: acceptance criteria with IDs, decision log, slices with tiers, UX section (flows, states, patterns) for UI features; optional low-fi wireframes; glossary; ADRs where earned |
-| Build  | `/flow:build-slice <design>#<slice>` or `"<light change>"` | Branch, code + tests, checks green, evidence per criterion, slice state in the design |
-| Review | `/flow:review-slice`             | Triage table, fixes, evidence of the final state, commit message, PR description |
+| Setup  | `/sliceflow:init` (once per project)  | `.claude/sliceflow.json`, permissions, CLAUDE.md section, docs skeleton |
+| Design | `/sliceflow:architect <idea>`         | Feature design, compact or full (what/why · how · state): acceptance criteria with IDs, one-line decision log, slices with tiers, UX section (flows, states, patterns) for UI features; optional low-fi wireframes; glossary; ADRs where earned |
+| Build  | `/sliceflow:build-slice <design>#<slice>` or `"<light change>"` | Branch, code + tests, checks green, evidence per criterion (in `.sliceflow-review/`), slice state in the design |
+| Review | `/sliceflow:review-slice`             | Triage table, fixes, evidence of the final state, commit message, PR description (the evidence's permanent home) |
 | Ship   | owner                            | Merge, deploy                                                 |
 
 ### Tiers
@@ -59,14 +59,14 @@ light change: /flow:build-slice "<description>" ─► GATE 2 ─► build ─�
 | Tier | When | Design | Reviewers |
 | ---- | ---- | ------ | --------- |
 | **light** | Local, easily reversible: bugfix, small change, behaviour-preserving refactoring; no data model or contract change; no high-risk topic | none; acceptance criteria go into the plan | code |
-| **standard** | Normal features | `/flow:architect`, 2 rounds, critic | code + architecture (+ security if triggered; + UX for UI slices) |
-| **critical** | Touches a high-risk topic (`grill.highRiskTopics`: auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | `/flow:architect`, 4 rounds, critic | code, architecture, security (+ UX for UI slices); second-model review offered |
+| **standard** | Normal features | `/sliceflow:architect`, 2 rounds, critic; compact design if at most 2 slices, no UX step, no ADR | code (+ architecture for structural slices; + security if triggered; + UX for UI slices) |
+| **critical** | Touches a high-risk topic (`grill.highRiskTopics`: auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | `/sliceflow:architect`, 4 rounds, critic; always a full design | code, architecture, security (+ UX for UI slices); second-model review offered |
 
 Claude proposes the tier, you confirm it. Claude never downgrades a high-risk change; only you can, and that is logged. When work turns out riskier, Claude stops and proposes the higher tier. Tiers change the amount of process, never the permissions: gates 3–5 are the same in every tier.
 
 ### Slice state and resuming
 
-The feature design carries the state: a status per slice (`pending · in progress · in review · blocked · merged`) and a "Current state" block (active slice, branch, PR, next action, blocker). `/flow:build-slice` on a slice that isn't `pending` treats that state as a claim and checks it against git and the PR before continuing. `blocked` is a valid outcome; a faked green is not. Changing acceptance criteria, solution or slices of an approved design sets it back to "In review": Gate 1 again.
+The feature design carries the state: a status and PR per slice (`pending · in progress · in review · blocked · merged`) and a "Current state" block of at most three lines (active slice, branch, PR, next action, blocker). Evidence tables and triage go into the PR description, never into the design: the design is read by every build session and every design reviewer, so each line in it costs time on every slice. `/sliceflow:build-slice` on a slice that isn't `pending` treats that state as a claim and checks it against git and the PR before continuing. `blocked` is a valid outcome; a faked green is not. Changing acceptance criteria, solution or slices of an approved design sets it back to "In review": Gate 1 again.
 
 **Sessions.** Fresh session (`/clear`) from design to build and from one slice to the next: the design document is the hand-over. Stay in the same session for review fixes and small iterations, where the working context is worth keeping. Fresh judgement comes from the reviewers, not from throwing your own context away.
 
@@ -74,7 +74,7 @@ The feature design carries the state: a status per slice (`pending · in progres
 
 | Gate | Decision                     | Enforced by                                                                 |
 | ---- | ---------------------------- | --------------------------------------------------------------------------- |
-| 1    | Design: what, why, slices    | `/flow:architect` stops and asks; status "approved" in the design            |
+| 1    | Design: what, why, slices    | `/sliceflow:architect` stops and asks; status "approved" in the design            |
 | 2    | Plan for one slice           | Plan mode: nothing is edited before the approval prompt                     |
 | 3    | Commit, push, PR             | Permission rules `ask` on `git commit`, `git push`, `gh pr create`          |
 | 4    | Merge                        | Permission rule `deny` on `gh pr merge` (plus branch protection, if available) |
@@ -86,7 +86,7 @@ Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 r
 
 Three layers, from weakest to strongest: **guidance** (CLAUDE.md, skills: followed most of the time), **runtime enforcement** (permission rules, hooks, sandbox: enforced by Claude Code), **external enforcement** (GitHub branch protection, CI, which credentials exist at all). Bash permission rules match the command text, so they cover the commands Claude normally writes, not every possible way to run something. Claude Code's docs say so explicitly: they are not a security boundary.
 
-The live tests run against `templates/settings.json` by default. `FLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` runs them against a project's own rules instead; the lockfile and `.tfvars` checks run only where the project has those rules.
+The live tests run against `templates/settings.json` by default. `SLICEFLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` runs them against a project's own rules instead; the lockfile and `.tfvars` checks run only where the project has those rules.
 
 | Protection | Mechanism | Tested (`tests/guarantees.sh --live`) | Known gap / residual risk |
 | ---------- | --------- | ------------------------------------- | ------------------------- |
@@ -98,13 +98,13 @@ The live tests run against `templates/settings.json` by default. `FLOW_SETTINGS=
 | Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | `gh workflow run deploy-…`, `terraform apply`, `az group delete` denied (not just failed) | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
 | Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
 | Typecheck before stop | Stop hook | hook tests | Blocks once per stop and only for errors in changed files; missing tool or pre-existing errors are reported, not blocked |
-| Reviewers read-only | agent `tools`: Read, Grep, Glob (no shell, no edits); they read a review package in `.flow-review/` | `tests/guarantees.sh` checks the agent files | They read whatever the repo contains, but cannot run or change anything |
+| Reviewers read-only | agent `tools`: Read, Grep, Glob (no shell, no edits); they read a review package in `.sliceflow-review/` | `tests/guarantees.sh` checks the agent files | They read whatever the repo contains, but cannot run or change anything |
 
-`deny` rules apply in every permission mode, including bypass. Protected paths (`.claude/`, `.git/`) prompt in default and acceptEdits mode, but **not in bypass mode**, so never run flow projects with `--dangerously-skip-permissions`.
+`deny` rules apply in every permission mode, including bypass. Protected paths (`.claude/`, `.git/`) prompt in default and acceptEdits mode, but **not in bypass mode**, so never run sliceflow projects with `--dangerously-skip-permissions`.
 
 ## 5. Design without rubber-stamping: the bounded grill
 
-Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock's `grill-with-docs` goes deep, but it can run long, and its "yes accepts my recommendation" style makes agreeing even easier. `/flow:architect` takes the good parts and adds limits and checks.
+Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock's `grill-with-docs` goes deep, but it can run long, and its "yes accepts my recommendation" style makes agreeing even easier. `/sliceflow:architect` takes the good parts and adds limits and checks.
 
 | Element                         | How it works                                                                                                        |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -118,11 +118,27 @@ Plan mode alone is too shallow for design: Claude proposes, you nod. Matt Pocock
 | **Domain language**             | Vague terms get a canonical name, synonyms to avoid, and an immediate glossary entry. 2–3 edge-case scenarios test the model (from grill-with-docs). |
 | **ADRs only when earned**       | Only if hard to reverse, surprising without context and a real trade-off (from grill-with-docs). Everything else stays in the decision log. |
 | **Challenged recommendation**   | The architecture reviewer picks the accepted recommendation with the highest cost of being wrong and argues for the alternative. If none carries real risk, it says so instead of inventing dissent. |
+| **One line per decision**       | The decision log holds the choice, the alternatives and why · cost if wrong · reversible, in one line. Reasoning that needs more is an ADR candidate. A changed decision replaces its row; git keeps the history. |
 | **Testable criteria**           | Acceptance criteria get IDs (`AC-01`) and a planned kind of evidence (test, or a described manual check where tests don't fit, e.g. game editor scenarios). Each belongs to exactly one slice. |
+
+### One design instead of PRD, RFC and ADR
+
+Product teams often split decisions into three documents: a **PRD** (what and why), an **RFC** (how, open for comments) and an **ADR** (what was decided, permanent). sliceflow keeps that separation, but inside one file per feature, so a small feature doesn't turn into three documents:
+
+| Classic document | In sliceflow | Lifecycle |
+| ---------------- | ------- | --------- |
+| PRD | **Part 1 — What and why**: problem with evidence, goals and non-goals, success signal, acceptance criteria. Asked without recommendations (your calls). For an epic of several features, a discovery or brief note in `paths.context` plays this role | frozen at Gate 1 |
+| RFC | **Part 2 — How**: solution outline, decision log, slices. The "comments" come from the bounded grill and the fresh-context critics, not from a comment period | changes only through Gate 1 |
+| ADR | Split off only when a decision is hard to reverse, surprising and a real trade-off. One decision, about a page, never rewritten: a changed decision gets a superseding ADR | immutable |
+| — | **Part 3 — State**: current state (at most three lines), open questions, review notes | changes freely |
+
+The design comes in two forms. **Compact** (standard tier, at most two slices, no UX step, no new ADR): about one page, without success signal, domain-rules table and UX section. **Full** (everything else, always for critical): under the size budget `design.budgetKB` (default 15 KB). A full design over budget is usually two features. The architecture reviewer checks form and size.
+
+Why the limits: in practice designs grew to 40–70 KB, mostly from long decision rows and evidence tables of finished slices. Every build session and every reviewer read all of it. Slice reviewers now get `.sliceflow-review/design-excerpt.md` (the slice, its criteria and the decisions and rules that concern it, copied verbatim) and open the full design only when they need more.
 
 ### The UX step
 
-Requirements say what a feature must do; they don't say how it feels to use. For every feature with a user interface, `/flow:architect` runs a UX step **between the what/why and the how**, because UX choices often change the architecture and the criteria (autosave instead of a save button, undo instead of a confirmation, bulk actions, optimistic updates). After Gate 1 it would be too late: the slices are already cut.
+Requirements say what a feature must do; they don't say how it feels to use. For every feature with a user interface, `/sliceflow:architect` runs a UX step **between the what/why and the how**, because UX choices often change the architecture and the criteria (autosave instead of a save button, undo instead of a confirmation, bulk actions, optimistic updates). After Gate 1 it would be too late: the slices are already cut.
 
 | Element | How it works |
 | ------- | ------------ |
@@ -134,7 +150,7 @@ Requirements say what a feature must do; they don't say how it feels to use. For
 | **UX becomes criteria** | What must hold for users becomes `AC-xx` with evidence: e2e test, automated accessibility check plus keyboard/screen-reader check, or a described manual check. |
 | **Low-fi wireframes on demand** | Once flows and states stand, Claude offers wireframes where a picture settles what words don't, or draws them when asked: grey boxes and real text in one self-contained HTML file next to the design (or frames on the Miro board). At most two iterations. |
 | **Budget and critique** | `ux.rounds` (default 1), separate from the grill budget. `ux-expert` critiques the UX section with a fresh context, in parallel with the architecture reviewer, including a challenged recommendation. |
-| **In review** | Slices marked "UI" get `ux-expert` in `/flow:review-slice`, with screenshots of the changed views and states when the app can be run with a browser tool. |
+| **In review** | Slices marked "UI" get `ux-expert` in `/sliceflow:review-slice`, with screenshots of the changed views and states when the app can be run with a browser tool. |
 
 **Wayfinder** (also by Matt Pocock) is not plan mode. It maps work that spans many sessions as issues in the issue tracker. Worth considering for multi-week epics with several people; overkill for a single feature.
 
@@ -143,7 +159,7 @@ Requirements say what a feature must do; they don't say how it feels to use. For
 | Block              | Question it answers                 | Where                                                                      |
 | ------------------ | ----------------------------------- | -------------------------------------------------------------------------- |
 | `CLAUDE.md`        | What always applies here?           | Project root. Conventions, commands, hard boundaries                       |
-| Project profile    | What is project-specific for flow?  | `.claude/flow.json`: language, paths, checks, grill budget, review focus |
+| Project profile    | What is project-specific for sliceflow?  | `.claude/sliceflow.json`: language, paths, checks, grill budget, review focus |
 | Skills             | How do we do X, step by step?       | Plugin: `architect`, `build-slice`, `review-slice`, `init`                 |
 | Subagents          | Who does a sub-task with a fresh context? | Plugin: three reviewers, `ux-expert`; built-in `Explore`             |
 | Hooks              | What must happen every time?        | Plugin: format + lint after edits, typecheck before Claude finishes (quality, not security) |
@@ -153,10 +169,10 @@ Requirements say what a feature must do; they don't say how it feels to use. For
 | CI                 | Independent check after the agent   | The project's pipeline                                                     |
 
 **The skills are user-invoked only** (`disable-model-invocation: true`): each starts a multi-step process with gates, so you start it on purpose.
-**The reviewers are read-only** (Read, Grep, Glob; no shell; `ux-expert` additionally has WebSearch and WebFetch for research): a reviewer that also fixes mixes two jobs and hides what it found. `/flow:review-slice` runs the checks first and hands them a review package (`.flow-review/`: diff, file list, check results and evidence). They get the design and the result, never the builder's reasoning, and treat the builder's evidence as a claim to verify.
+**The reviewers are read-only** (Read, Grep, Glob; no shell; `ux-expert` additionally has WebSearch and WebFetch for research): a reviewer that also fixes mixes two jobs and hides what it found. `/sliceflow:review-slice` runs the checks first and hands them a review package (`.sliceflow-review/`: diff, file list, check results and evidence, and an excerpt of the design for the slice). They get the design and the result, never the builder's reasoning, and treat the builder's evidence as a claim to verify.
 **Models:** the architecture and security reviewers and `ux-expert` run on Opus with high effort (judgement), the code reviewer on Sonnet (volume).
 
-## 7. Project profile (`.claude/flow.json`)
+## 7. Project profile (`.claude/sliceflow.json`)
 
 All keys are optional. Without a profile, the skills use defaults and the hooks do nothing. File protection lives in permission rules, not here.
 
@@ -167,31 +183,32 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | `baseBranch`, `branchPattern` | build, review     | Branching                                                           |
 | `paths.*`                   | all                 | `context`, `features`, `featureTemplate`, `decisions`, `glossary`, `rules`, `plan`, `prTemplate` |
 | `grill.*`                   | architect, build    | Questions per round, rounds, rounds for critical, `highRiskTopics` (= what makes a change critical) |
+| `design.budgetKB`           | architect, architecture reviewer | Size budget of a full-form design in KB (default 15) |
 | `ux.*`                      | architect, review, ux-expert | `rounds` (UX step budget, default 1), `accessibility` (bar, default WCAG 2.2 AA), `designSystem` (path to component/design-system docs), `uiPaths` (where UI code lives: triggers the UX review) |
 | `checks.formatFile` / `lintFile` + `*Extensions` | PostToolUse hook | Per-file commands, `{file}` = edited file          |
 | `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs if matching files changed                                      |
 | `checks.all`, `checks.extra`| build, review       | Full local gate; slower extras (e.g. SAST in Docker)                |
 | `humanReviewAreas`          | security reviewer, PR | Areas that always need a human reviewer                           |
-| `review.*`                  | reviewers           | Security standard, security triggers, extra checklist items         |
+| `review.*`                  | review, reviewers   | Security standard, security triggers, architecture triggers (paths that make a standard slice structural, so it gets the architecture reviewer), extra checklist items |
 
 **Generic vs. project-specific:** the plugin holds the process; the profile and `CLAUDE.md` hold the project's facts. If you find yourself wanting a different skill text for one project, first try a profile key or a line in `CLAUDE.md`.
 
 ## 8. A feature end to end
 
-1. **Design.** `/flow:architect Monthly membership fees with invoice export` → 5-line context summary, proposed tier, UX step yes/no → grill what/why → UX step (users and context, `ux-expert` research, flows and states, UX criteria, wireframes if useful) → grill how → options and decision log → feature design with criteria, slices and tiers → critiques (architecture, UX) → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
-2. **Build.** `/clear`, then `/flow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn. Ends with an evidence table.
-3. **Review.** `/flow:review-slice` → checks → review package → reviewers by tier, in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → **Gate 3**.
+1. **Design.** `/sliceflow:architect Monthly membership fees with invoice export` → 5-line context summary, proposed tier and form (compact/full), UX step yes/no → grill what/why → UX step (users and context, `ux-expert` research, flows and states, UX criteria, wireframes if useful) → grill how → options and decision log → feature design with criteria, slices and tiers → critiques (architecture, UX) → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
+2. **Build.** `/clear`, then `/sliceflow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn. Ends with an evidence table.
+3. **Review.** `/sliceflow:review-slice` → checks → review package with design excerpt → reviewers by tier (architecture only for structural standard slices), in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → **Gate 3**.
 4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
 5. **Retro** every few slices: repeated mistake → line in `CLAUDE.md` or the profile; reviewer noise or blind spot → `review.*` or the agent file; rule that must never break → hook or permission; harmless prompts → allow rules (`/fewer-permission-prompts`).
 
-The process also learns from outside: the **radar** (`radar/README.md`) is a weekly cloud routine that scans official sources first (blogs only as signals) for developments that would change flow, writes a report of at most five items, logs every item it evaluated and opens a PR from a `radar/` branch. It never edits the plugin. A GitHub workflow sends a Telegram message when that PR opens. You decide what to adopt; adopted changes go through the normal flow.
+The process also learns from outside: the **radar** (`radar/README.md`) is a weekly cloud routine that scans official sources first (blogs only as signals) for developments that would change sliceflow, writes a report of at most five items, logs every item it evaluated and opens a PR from a `radar/` branch. It never edits the plugin. A GitHub workflow sends a Telegram message when that PR opens. You decide what to adopt; adopted changes go through the normal flow.
 
 ## 9. New project in five steps
 
-1. Install once per machine: `/plugin marketplace add <this repo>` and `/plugin install flow@agentic-workflow`.
-2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/flow:init`.
+1. Install once per machine: `/plugin marketplace add <this repo>` and `/plugin install sliceflow@caipiridev-plugins`.
+2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/sliceflow:init`.
 3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
-4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `FLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` from the plugin repo.
+4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `SLICEFLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` from the plugin repo.
 5. First feature through all three skills, then a short retro.
 
 ## 10. Optional extensions
@@ -210,6 +227,6 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
-- **Unreleased:** UX step in `/flow:architect` between what/why and how, with the new `ux-expert` subagent (web research, design critique, UI slice review), UX section in the feature template, optional low-fi wireframes, profile block `ux.*`. Live permission tests against a project's own settings (`FLOW_SETTINGS`), with checks for `pnpm-lock.yaml`, `*.tfvars` and deploy/infra commands. Radar: Telegram message when the weekly radar opens its PR (`.github/workflows/radar-notify.yml`).
+- **0.3.0 (2026-12-09):** Renamed from `flow` to **sliceflow** (marketplace `caipiridev-plugins`), because several public plugins are called `flow` and plugins with the same name share a command namespace: skills are `/sliceflow:…`, agents `sliceflow:…`, the profile `.claude/sliceflow.json` (hooks still read `.claude/flow.json` as a fallback), the review package `.sliceflow-review/`. Lean design documents. The feature design is split into Part 1 what and why (PRD core: problem, goals and non-goals, success signal, criteria; frozen at Gate 1), Part 2 how, Part 3 state; compact form for small standard features, size budget `design.budgetKB` for full ones, one line per decision, evidence tables only in the PR, current state at most three lines, ADRs about one page. Slice reviewers read `.sliceflow-review/design-excerpt.md` instead of the whole design; for standard slices the architecture reviewer runs only when the slice is structural (`review.architectureTriggers`, new module, contracts, migrations, dependencies, deviation from the design). Upgrade notes for existing projects: `docs/upgrade-0.3.md`. Also in this release: UX step in `/sliceflow:architect` between what/why and how, with the new `ux-expert` subagent (web research, design critique, UI slice review), UX section in the feature template, optional low-fi wireframes, profile block `ux.*`. Live permission tests against a project's own settings (`SLICEFLOW_SETTINGS`), with checks for `pnpm-lock.yaml`, `*.tfvars` and deploy/infra commands. Radar: Telegram message when the weekly radar opens its PR (`.github/workflows/radar-notify.yml`).
 - **0.2 (2026-12-03):** after an external review (`docs/reviews/2026-12-03-chatgpt-review.md`). Tiers light / standard / critical. Acceptance criteria with IDs and evidence; "done means proven". Slice state and resume in the design. Open questions typed blocking / deferred / delegated; self-rated confidence replaced by assumptions, cost of being wrong and reversibility. Reviewers without shell, fed a review package. File protection via permission rules instead of a hook; push and merge bypasses closed; protection matrix with tests (`tests/guarantees.sh`). Typecheck hook blocks only for errors in changed files. Evals and metrics deferred until real usage.
 - **0.1 (2026-12-03):** first version, extracted from the mro-uv setup. Bounded grill with provenance and challenged recommendation; profile-driven hooks.

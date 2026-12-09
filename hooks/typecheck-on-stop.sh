@@ -26,7 +26,7 @@ out=$(eval "$cmd" 2>&1); rc=$?
 [ $rc -eq 0 ] && exit 0
 
 if [ $rc -eq 127 ] || grep -qiE 'command not found|not recognized as' <<<"$out"; then
-  jq -nc --arg m "flow: typecheck could not run ($cmd): tool missing. Not verified." '{systemMessage: $m}'
+  jq -nc --arg m "sliceflow: typecheck could not run ($cmd): tool missing. Not verified." '{systemMessage: $m}'
   exit 0
 fi
 
@@ -45,5 +45,5 @@ if [ -n "$own" ]; then
   printf '%s' "$own" | head -30 >&2
   exit 2
 fi
-jq -nc '{systemMessage: "flow: typecheck fails, but only in files not changed in this session (pre-existing errors)."}'
+jq -nc '{systemMessage: "sliceflow: typecheck fails, but only in files not changed in this session (pre-existing errors)."}'
 exit 0

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "agentic-workflow",
-  "description": "Personal agentic development workflow for Claude Code",
-  "owner": { "name": "tom42332" },
+  "name": "caipiridev-plugins",
+  "description": "Claude Code plugins by CaipiriDev: sliceflow, an agentic development workflow",
+  "owner": { "name": "CaipiriDev" },
   "plugins": [
     {
-      "name": "flow",
+      "name": "sliceflow",
       "source": "./",
-      "description": "Design → build → review with human gates, project profile in .claude/flow.json"
+      "description": "Design → build → review with human gates, project profile in .claude/sliceflow.json"
     }
   ]
 }

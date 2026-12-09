@@ -1,5 +1,5 @@
 {
-  "$comment": "Project profile for the flow plugin. All keys optional; see docs/guide.md#project-profile.",
+  "$comment": "Project profile for the sliceflow plugin. All keys optional; see docs/guide.md#project-profile.",
   "owner": "owner",
   "language": {
     "docs": "en",
@@ -39,6 +39,9 @@
       "src/components/",
       "src/app/"
     ]
+  },
+  "design": {
+    "budgetKB": 15
   },
   "checks": {
     "formatFile": "npx prettier --write {file}",
@@ -82,6 +85,11 @@
     "securityTriggers": [
       "infra/",
       ".github/"
+    ],
+    "architectureTriggers": [
+      "src/*/index.ts",
+      "migrations/",
+      "package.json"
     ],
     "security": [],
     "code": []
