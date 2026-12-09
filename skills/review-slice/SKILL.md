@@ -7,9 +7,9 @@ disable-model-invocation: true
 
 # Review a slice
 
-Base: `$ARGUMENTS` (empty = `baseBranch` from `.claude/flow.json`, else `main`) · branch: !`git branch --show-current`
+Base: `$ARGUMENTS` (empty = `baseBranch` from `.claude/multipitch.json`, else `main`) · branch: !`git branch --show-current`
 
-Read `CLAUDE.md` and `.claude/flow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`). This session may be the one that built the slice: fixing review findings here is fine, the reviewers bring the fresh view.
+Read `CLAUDE.md` and `.claude/multipitch.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`). This session may be the one that built the slice: fixing review findings here is fine, the reviewers bring the fresh view.
 
 ## 1. Gate first
 
@@ -20,31 +20,31 @@ Run `checks.all`. If something is red, fix it before any reviewer sees the slice
 Write the package the reviewers read (they have no shell):
 
 ```
-mkdir -p .flow-review
-git diff <base>...HEAD > .flow-review/diff.patch      # plus uncommitted changes if any: git diff HEAD >> …
-git diff --name-only <base>...HEAD > .flow-review/files.txt
+mkdir -p .multipitch-review
+git diff <base>...HEAD > .multipitch-review/diff.patch      # plus uncommitted changes if any: git diff HEAD >> …
+git diff --name-only <base>...HEAD > .multipitch-review/files.txt
 ```
 
-and `.flow-review/checks.txt`: each command of `checks.all` with its result (passed / failed / not run, and why), and the evidence table of the slice's acceptance criteria (from `.flow-review/evidence.md` written by `/flow:build-slice`, refreshed if anything changed since). Write only what actually ran on the current state; never "passed" for something that did not run.
+and `.multipitch-review/checks.txt`: each command of `checks.all` with its result (passed / failed / not run, and why), and the evidence table of the slice's acceptance criteria (from `.multipitch-review/evidence.md` written by `/multipitch:build-slice`, refreshed if anything changed since). Write only what actually ran on the current state; never "passed" for something that did not run.
 
-And `.flow-review/design-excerpt.md`, so reviewers don't each read the whole design: the design's path, title, tier and status; Part 1's problem and goals/non-goals; **verbatim**: the slice's row, its acceptance criteria, every decision-log row and domain rule that concerns this slice, open questions that name it, and the UX section's rows for its views (if the slice is UI); then links to the ADRs, rules and glossary entries it touches. Copy, don't paraphrase: the excerpt must not carry your reading of the design. For a light change, the excerpt holds the change description and the criteria from the plan.
+And `.multipitch-review/design-excerpt.md`, so reviewers don't each read the whole design: the design's path, title, tier and status; Part 1's problem and goals/non-goals; **verbatim**: the slice's row, its acceptance criteria, every decision-log row and domain rule that concerns this slice, open questions that name it, and the UX section's rows for its views (if the slice is UI); then links to the ADRs, rules and glossary entries it touches. Copy, don't paraphrase: the excerpt must not carry your reading of the design. For a light change, the excerpt holds the change description and the criteria from the plan.
 
-If the slice changes the UI (column "UI" in the design, or the diff touches `ux.uiPaths`) and the project can run locally with a browser tool available (e.g. Chrome DevTools MCP, the `run` skill), save screenshots of the changed views in the states the design names (empty, error, success …) to `.flow-review/screenshots/<view>-<state>.png`. If that isn't possible, say so in `checks.txt`; don't fake it.
+If the slice changes the UI (column "UI" in the design, or the diff touches `ux.uiPaths`) and the project can run locally with a browser tool available (e.g. Chrome DevTools MCP, the `run` skill), save screenshots of the changed views in the states the design names (empty, error, success …) to `.multipitch-review/screenshots/<view>-<state>.png`. If that isn't possible, say so in `checks.txt`; don't fake it.
 
-If `.flow-review/` is not in `.gitignore`, add it.
+If `.multipitch-review/` is not in `.gitignore`, add it.
 
 ## 3. Parallel review, fresh context
 
 Pick reviewers by the slice's tier (from the design; light changes have none). In **one message, in parallel**, launch:
 
-- `flow:code-reviewer` — correctness and tests — **always**
-- `flow:architecture-reviewer` — decisions, boundaries, rules, simplicity — **critical** always; **standard** when the slice is structural: the diff touches `review.architectureTriggers`, adds a module or top-level folder, changes contracts or public interfaces, adds a migration, changes dependency manifests, or the build deviated from the design (a delegated decision logged during the build, an ADR touched). Otherwise skip it and say so in one line with the reason; the owner can still ask for it
-- `flow:security-reviewer` — **critical**, and in any tier when the diff touches `humanReviewAreas` or `review.securityTriggers`
-- `flow:ux-expert` in **slice** mode — **standard and critical** slices that change the UI (see step 2)
+- `multipitch:code-reviewer` — correctness and tests — **always**
+- `multipitch:architecture-reviewer` — decisions, boundaries, rules, simplicity — **critical** always; **standard** when the slice is structural: the diff touches `review.architectureTriggers`, adds a module or top-level folder, changes contracts or public interfaces, adds a migration, changes dependency manifests, or the build deviated from the design (a delegated decision logged during the build, an ADR touched). Otherwise skip it and say so in one line with the reason; the owner can still ask for it
+- `multipitch:security-reviewer` — **critical**, and in any tier when the diff touches `humanReviewAreas` or `review.securityTriggers`
+- `multipitch:ux-expert` in **slice** mode — **standard and critical** slices that change the UI (see step 2)
 
 If the diff turns out riskier than its tier (e.g. a light fix that touches auth), use the higher tier's reviewers and tell the owner. For **critical** slices, offer a second-model review (another vendor's CLI on the same review package) before Gate 3; it's the owner's choice.
 
-Give each: the base branch, the feature design path, the slice and its criterion IDs, and "the review package is in `.flow-review/`; start with `design-excerpt.md`, open the full design only for what the excerpt lacks". Don't pass your own assessment or the build history: they should judge the result, not your reasoning. In the design, set the slice to `in review`.
+Give each: the base branch, the feature design path, the slice and its criterion IDs, and "the review package is in `.multipitch-review/`; start with `design-excerpt.md`, open the full design only for what the excerpt lacks". Don't pass your own assessment or the build history: they should judge the result, not your reasoning. In the design, set the slice to `in review`.
 
 ## 4. Triage
 
@@ -63,4 +63,4 @@ Show, in `language.docs`:
 3. the proposed commit message (project conventions, no AI attribution unless the project wants it),
 4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list and the evidence table as its own section (add the section if the template has none).
 
-Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. After the PR is opened, update the design: the slice's PR column, "Current state" in at most three lines (PR link, next action: owner merges), and one line per reviewer under "Review" only if the slice's review changed the design. The evidence table and the triage live in the PR, not in the design. Then delete `.flow-review/`. The slice becomes `merged` when a later session or the owner sees the PR merged.
+Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. After the PR is opened, update the design: the slice's PR column, "Current state" in at most three lines (PR link, next action: owner merges), and one line per reviewer under "Review" only if the slice's review changed the design. The evidence table and the triage live in the PR, not in the design. Then delete `.multipitch-review/`. The slice becomes `merged` when a later session or the owner sees the PR merged.

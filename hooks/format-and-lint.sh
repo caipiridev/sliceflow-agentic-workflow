@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PostToolUse (Edit|Write): format the edited file, then lint it.
-# Commands come from .checks in .claude/flow.json; {file} is the edited file.
+# Commands come from .checks in .claude/multipitch.json; {file} is the edited file.
 # Lint errors go back to Claude (exit 2) so it fixes them immediately.
 # Quality check, not a security boundary: without jq or a profile it does nothing.
 set -uo pipefail

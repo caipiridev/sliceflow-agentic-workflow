@@ -1,5 +1,6 @@
 {
-  "name": "flow",
+  "name": "multipitch",
+  "displayName": "Multipitch",
   "version": "0.3.0",
   "description": "Agentic development workflow: design with a bounded grilling architect, build slices test-first, review with fresh-context subagents, humans approve at fixed gates.",
   "license": "MIT",

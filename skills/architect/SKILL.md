@@ -13,7 +13,7 @@ You are the owner's architecture partner. You work in the main conversation beca
 
 ## 0. Project profile
 
-Read `CLAUDE.md` and `.claude/flow.json`. Use from the profile (defaults in brackets):
+Read `CLAUDE.md` and `.claude/multipitch.json`. Use from the profile (defaults in brackets):
 
 - `owner` [owner] — how to address the decision maker
 - `language.docs` [en] — language of everything you write to disk and of the questions
@@ -28,9 +28,9 @@ If there is no profile, use the defaults and say so in one line.
 
 Every change runs in one of three tiers. The tier decides how much process it gets; it never changes permissions or gates 3–5.
 
-| Tier | When | Design (`/flow:architect`) | Reviewers |
+| Tier | When | Design (`/multipitch:architect`) | Reviewers |
 | ---- | ---- | -------------------------- | --------- |
-| **light** | local, easily reversible: bugfix, small change, refactoring without behaviour change; no data model or contract change; nothing from `grill.highRiskTopics` | none: `/flow:build-slice "<description>"` | code-reviewer |
+| **light** | local, easily reversible: bugfix, small change, refactoring without behaviour change; no data model or contract change; nothing from `grill.highRiskTopics` | none: `/multipitch:build-slice "<description>"` | code-reviewer |
 | **standard** | normal features | yes, `grill.rounds`, architecture critic | code + architecture (+ security if triggered) |
 | **critical** | touches `grill.highRiskTopics` (auth, permissions, money, personal data, migrations, external integrations, irreversible changes) | yes, `grill.roundsHighRisk`, architecture critic | all three, always; suggest a second-model review |
 
@@ -51,7 +51,7 @@ Claude proposes the form together with the tier. If the design outgrows its form
 
 Read the context files, the decision index and the ADRs the feature touches, the glossary, relevant rules, the plan. Use the built-in `Explore` subagent for a broad code sweep so file dumps stay out of this conversation.
 
-Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`, and the **form** (compact or full, see above). Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/flow:build-slice "<description>"` instead of a design. The owner confirms the tier.
+Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`, and the **form** (compact or full, see above). Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/multipitch:build-slice "<description>"` instead of a design. The owner confirms the tier.
 
 ## 2. Grill — bounded
 
@@ -104,7 +104,7 @@ You now wear the UX hat: the goal is the best experience for the feature's users
 
 1. **Users and context.** From the grill and context files, fill in: who uses it, how often, on which device, in which situation, with how much expertise, and what "done" feels like for them. Ask only the gaps, as **what/why questions without a recommendation**. Unknowns that only the customer or real users can answer go to open questions.
 2. **Existing patterns.** Look up (yourself or via `Explore`) comparable screens, components, wording and `ux.designSystem`. Consistency with the app is the default.
-3. **Research.** Name the 1–5 concrete interaction problems this feature poses (e.g. "entering 40 fees at month end", "correcting a wrong booking", "what the member sees when payment failed"). Launch `flow:ux-expert` in **research** mode with these questions and the design path. Its search queries stay generic; never put customer or project names in the brief.
+3. **Research.** Name the 1–5 concrete interaction problems this feature poses (e.g. "entering 40 fees at month end", "correcting a wrong booking", "what the member sees when payment failed"). Launch `multipitch:ux-expert` in **research** mode with these questions and the design path. Its search queries stay generic; never put customer or project names in the brief.
 4. **Propose and decide**, within `ux.rounds` (questions per round as in the grill):
    - the **main user flows** (Mermaid flowchart, happy path plus the important unhappy paths),
    - the **views and their states**: empty, loading, error, partial/large data, success,
@@ -143,11 +143,11 @@ Create `<paths.features>/<slug>.md` from the feature template, in `language.docs
 - Don't repeat what lives elsewhere: link rules, ADRs and the glossary instead of restating them.
 - All slices start as `pending`; "Current state" stays empty until the build starts. Later it holds at most three lines; evidence per criterion goes into the slice's PR description, never into the design.
 - Every slice gets a tier. A slice can be lower than the feature (e.g. a pure UI slice of a critical feature), but never lower than its own risk.
-- If the UX step ran, fill the **UX** section; otherwise delete it. Mark slices that change the UI (column "UI" = yes): they get the UX reviewer in `/flow:review-slice`.
+- If the UX step ran, fill the **UX** section; otherwise delete it. Mark slices that change the UI (column "UI" = yes): they get the UX reviewer in `/multipitch:review-slice`.
 
 ## 6. Independent critique
 
-Launch the `flow:architecture-reviewer` subagent on the design (and any ADR draft). If the UX step ran, launch `flow:ux-expert` in **critique** mode on the design and the wireframes file **in the same message, in parallel**. Neither has seen this conversation — that is the point. Then, for each:
+Launch the `multipitch:architecture-reviewer` subagent on the design (and any ADR draft). If the UX step ran, launch `multipitch:ux-expert` in **critique** mode on the design and the wireframes file **in the same message, in parallel**. Neither has seen this conversation — that is the point. Then, for each:
 
 - fix what you agree with,
 - list what you disagree with, and why,
@@ -159,7 +159,7 @@ Show: the design path with its form and size, a five-line summary, the reviewers
 
 **No approval while a blocking question is open.** Offer the three ways out: answer it now, reclassify it with the owner (deferred to a named slice, or delegated), or cut the affected scope.
 
-- **Approve:** set status `Approved (<date>)`, add the slices to `paths.plan` if the project has one, and name the next step: `/flow:build-slice <design>#<slice>` in a fresh session (`/clear`).
+- **Approve:** set status `Approved (<date>)`, add the slices to `paths.plan` if the project has one, and name the next step: `/multipitch:build-slice <design>#<slice>` in a fresh session (`/clear`).
 - **Refine:** go back to the step that needs it; the round budget for refinement is one round.
 - **Later changes:** if acceptance criteria, solution or slices of an approved design change (here or during a build), set the status back to `In review` and come back to Gate 1 with just the change.
 - Do not commit unless the owner asks; follow the project's commit rules.

@@ -31,7 +31,7 @@ jobs:
             echo "::error::Secrets TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are not set"; exit 1
           fi
           if [ "$EVENT" = "workflow_dispatch" ]; then
-            MSG="Flow radar: test message. Notifications work."
+            MSG="Multipitch radar: test message. Notifications work."
           else
             ITEMS=$(printf '%s\n' "$PR_BODY" | grep -E '^## [0-9]+\. ' | sed -E 's/^## //' | head -5 || true)
             SCANNED=$(printf '%s\n' "$PR_BODY" | grep -m1 -E '^Scanned:' || true)

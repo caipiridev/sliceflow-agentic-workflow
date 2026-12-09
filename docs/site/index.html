@@ -1,4 +1,4 @@
-<title>Flow Development Workflow</title>
+<title>Multipitch · Agentic Development Workflow</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -154,12 +154,12 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 <main>
   <header>
     <div class="label">Claude Code plugin · v0.3 · December 2026</div>
-    <h1>Flow</h1>
+    <h1>Multipitch</h1>
     <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews; I decide at five fixed gates. Each change gets as much process as its risk needs.</p>
     <div class="chain" aria-label="The commands in order">
-      <span class="cmd">/flow:architect</span><span class="arrow">→</span>
-      <span class="cmd">/flow:build-slice</span><span class="arrow">→</span>
-      <span class="cmd">/flow:review-slice</span>
+      <span class="cmd">/multipitch:architect</span><span class="arrow">→</span>
+      <span class="cmd">/multipitch:build-slice</span><span class="arrow">→</span>
+      <span class="cmd">/multipitch:review-slice</span>
     </div>
     <div class="legend">
       <span><i class="sw agent"></i>Claude, main session</span>
@@ -310,7 +310,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 
   <section>
     <div class="head"><div class="label">Design</div><h2>The architect: grill, UX, design, critique</h2></div>
-    <ol class="steps" aria-label="Steps of /flow:architect">
+    <ol class="steps" aria-label="Steps of /multipitch:architect">
       <li>Context, tier, form</li>
       <li>Grill: what and why</li>
       <li>UX step*</li>
@@ -381,7 +381,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
         </tbody>
       </table>
     </div>
-    <p class="note">None of them can run a shell or edit files. Slice reviewers read a review package in <code>.flow-review/</code>: diff, file list, check results, evidence, and a verbatim excerpt of the design for the slice instead of the whole design. The UX expert's search queries name only the generic problem, never the customer or project.</p>
+    <p class="note">None of them can run a shell or edit files. Slice reviewers read a review package in <code>.multipitch-review/</code>: diff, file list, check results, evidence, and a verbatim excerpt of the design for the slice instead of the whole design. The UX expert's search queries name only the generic problem, never the customer or project.</p>
   </section>
 
   <section>
@@ -401,7 +401,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
         </tbody>
       </table>
     </div>
-    <p class="note">Each line is tested with real Claude runs: <code>tests/guarantees.sh --live</code>, against the template or a project's own rules via <code>FLOW_SETTINGS</code>. Never run flow projects with <code>--dangerously-skip-permissions</code>.</p>
+    <p class="note">Each line is tested with real Claude runs: <code>tests/guarantees.sh --live</code>, against the template or a project's own rules via <code>MULTIPITCH_SETTINGS</code>. Never run multipitch projects with <code>--dangerously-skip-permissions</code>.</p>
   </section>
 
   <section>
@@ -425,15 +425,15 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
       <div class="card">
         <h3>New project</h3>
         <ul class="tight">
-          <li>Once per machine: <code>claude plugin install flow@agentic-workflow</code></li>
-          <li><code>/flow:init</code>: inspects the stack, asks up to four questions, proposes profile, permissions and docs skeleton</li>
+          <li>Once per machine: <code>claude plugin install multipitch@tom42332-plugins</code></li>
+          <li><code>/multipitch:init</code>: inspects the stack, asks up to four questions, proposes profile, permissions and docs skeleton</li>
           <li>Add a <code>deny</code> rule for anything irreversible in this project</li>
           <li>Restart, then test once: <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must be blocked or prompt</li>
           <li>First feature through all three skills, then a short retro</li>
         </ul>
       </div>
       <div class="card">
-        <h3>Project profile <code>.claude/flow.json</code></h3>
+        <h3>Project profile <code>.claude/multipitch.json</code></h3>
         <ul class="tight">
           <li><code>language</code>, <code>paths</code>: docs language, where designs, ADRs and glossary live</li>
           <li><code>grill</code>: question budget and high-risk topics</li>
@@ -461,16 +461,16 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
       </div>
       <div class="card">
         <h3>Radar, weekly</h3>
-        <p class="muted">A cloud routine scans official sources (blogs only as signals) for developments that would change Flow, writes a report of at most five items and opens a PR from a <code>radar/</code> branch, announced via Telegram. It never edits the plugin. I decide what to adopt.</p>
+        <p class="muted">A cloud routine scans official sources (blogs only as signals) for developments that would change Multipitch, writes a report of at most five items and opens a PR from a <code>radar/</code> branch, announced via Telegram. It never edits the plugin. I decide what to adopt.</p>
       </div>
     </div>
   </section>
 
   <details class="brief">
     <summary>Brief for another AI or a colleague</summary>
-    <pre id="brief-text">Flow is my agentic development workflow for Claude Code, packaged as a plugin.
+    <pre id="brief-text">Multipitch is my agentic development workflow for Claude Code, packaged as a plugin.
 
-Process: /flow:architect -> /flow:build-slice -> /flow:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design is the hand-over and carries the slice state, checked against git and the PR when resuming.
+Process: /multipitch:architect -> /multipitch:build-slice -> /multipitch:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design is the hand-over and carries the slice state, checked against git and the PR when resuming.
 
 Tiers: light (local, reversible: no design, code review only), standard (design, critique, code review; architecture review for structural slices), critical (auth, permissions, money, personal data, migrations, integrations, irreversible: deeper design, all reviewers, optional second model). Claude proposes, I confirm.
 
@@ -484,7 +484,7 @@ Five human gates: 1 design, 2 plan (plan mode), 3 commit/push/PR (permission ask
 
 One design per feature instead of PRD + RFC + ADR: Part 1 what and why (frozen at gate 1), Part 2 how, Part 3 state; compact (about one page) for small standard features, full under a size budget (default 15 KB); ADRs only when earned.
 
-Done means proven: acceptance criteria have IDs and evidence from the current state; the evidence lives in the PR. Each project adds .claude/flow.json, permission rules and CLAUDE.md. A weekly radar routine proposes changes via PR; I decide.</pre>
+Done means proven: acceptance criteria have IDs and evidence from the current state; the evidence lives in the PR. Each project adds .claude/multipitch.json, permission rules and CLAUDE.md. A weekly radar routine proposes changes via PR; I decide.</pre>
     <button class="copy" id="copy-brief" type="button">Copy brief</button>
   </details>
 
