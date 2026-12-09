@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -10 1100 340" width="1100" height="340" role="img" aria-label="sliceflow overview">
+<title>sliceflow: from idea to deploy, one slice at a time, with five human gates</title>
+<style>
+  :root, svg { --bg:#ffffff; --surface:#ffffff; --ink:#14201b; --muted:#55625c; --line:#d6ddd9;
+    --agent:#b35700; --agent-soft:#fbe8d4; --human:#1b7646; --review:#3a4cb0; --review-soft:#e2e6fa; --auto:#5b6661; --auto-soft:#e5eae7; }
+  @media (prefers-color-scheme: dark) {
+    svg { --bg:#0f1513; --surface:#161e1b; --ink:#e6ece9; --muted:#9fb0a8; --line:#2a3531;
+      --agent:#f2a45e; --agent-soft:#3a2615; --human:#6fd39b; --review:#9eabf6; --review-soft:#1f2546; --auto:#a9b5af; --auto-soft:#232c29; }
+  }
+  .bg { fill: var(--bg); stroke: var(--line); }
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: var(--ink); }
+  .t-strong { font-weight: 700; font-size: 14px; }
+  .t-chip, .t-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+  .t-mono { font-size: 12px; }
+  .t-small { font-size: 12px; fill: var(--muted); }
+  .t-gate { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; font-size: 12px; fill: var(--bg); }
+  .n-agent { fill: var(--agent-soft); stroke: var(--agent); stroke-width: 1.5; }
+  .n-chip { fill: var(--surface); stroke: var(--agent); stroke-width: 1; }
+  .n-gate { fill: var(--human); stroke: var(--human); }
+  .n-review { fill: var(--review-soft); stroke: var(--review); stroke-width: 1.5; }
+  .n-auto { fill: var(--auto-soft); stroke: var(--auto); stroke-width: 1.5; }
+  .n-plain { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+  .e { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .e-dash { stroke: var(--ink); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+  .e-faint { stroke: var(--line); stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; }
+  .e-review { stroke: var(--review); stroke-width: 1.6; fill: none; }
+  .e-review-dash { stroke: var(--review); stroke-width: 1.6; fill: none; stroke-dasharray: 4 3; }
+  .ah { fill: var(--ink); }
+  .ah-review { fill: var(--review); }
+</style>
+<rect class="bg" x="-19" y="-9" width="1098" height="338" rx="10"/>
+
+          <defs>
+            <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="a1r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-review" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <!-- guides to gate labels -->
+          <line class="e-faint" x1="480" y1="186" x2="480" y2="276"/>
+          <line class="e-faint" x1="950" y1="186" x2="950" y2="276"/>
+          <line class="e-faint" x1="1015" y1="186" x2="1015" y2="276"/>
+          <line class="e-faint" x1="315" y1="246" x2="315" y2="276"/>
+          <line class="e-faint" x1="835" y1="246" x2="835" y2="276"/>
+
+          <!-- track -->
+          <line class="e" x1="41" y1="170" x2="57" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="290" y1="170" x2="298" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="330" y1="170" x2="343" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="455" y1="170" x2="463" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="495" y1="170" x2="503" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="635" y1="170" x2="658" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="810" y1="170" x2="818" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="850" y1="170" x2="858" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="920" y1="170" x2="933" y2="170" marker-end="url(#a1)"/>
+          <line class="e" x1="965" y1="170" x2="998" y2="170" marker-end="url(#a1)"/>
+
+          <circle class="n-plain" cx="30" cy="170" r="11"/>
+          <text x="30" y="204" text-anchor="middle" class="t-small">idea</text>
+
+          <!-- architect with its three phases -->
+          <rect class="n-agent" x="60" y="132" width="230" height="76" rx="6"/>
+          <text x="72" y="154" class="t-strong">architect</text>
+          <rect class="n-chip" x="70" y="170" width="66" height="26" rx="4"/>
+          <text x="103" y="187" text-anchor="middle" class="t-chip">what/why</text>
+          <rect class="n-review" x="142" y="170" width="66" height="26" rx="4"/>
+          <text x="175" y="187" text-anchor="middle" class="t-chip">UX*</text>
+          <rect class="n-chip" x="214" y="170" width="66" height="26" rx="4"/>
+          <text x="247" y="187" text-anchor="middle" class="t-chip">how</text>
+
+          <rect class="n-agent" x="345" y="148" width="110" height="44" rx="6"/>
+          <text x="400" y="167" text-anchor="middle" class="t-strong">plan</text>
+          <text x="400" y="183" text-anchor="middle" class="t-small">plan mode</text>
+
+          <rect class="n-agent" x="505" y="148" width="130" height="44" rx="6"/>
+          <text x="570" y="167" text-anchor="middle" class="t-strong">build</text>
+          <text x="570" y="183" text-anchor="middle" class="t-small">test first</text>
+
+          <rect class="n-agent" x="660" y="148" width="150" height="44" rx="6"/>
+          <text x="735" y="167" text-anchor="middle" class="t-strong">review + triage</text>
+          <text x="735" y="183" text-anchor="middle" class="t-small">fix · reject · ask</text>
+
+          <rect class="n-auto" x="860" y="148" width="60" height="44" rx="6"/>
+          <text x="890" y="175" text-anchor="middle" class="t-strong">CI</text>
+
+          <!-- gates -->
+          <polygon class="n-gate" points="315,155 330,170 315,185 300,170"/><text x="315" y="174" text-anchor="middle" class="t-gate">1</text>
+          <polygon class="n-gate" points="480,155 495,170 480,185 465,170"/><text x="480" y="174" text-anchor="middle" class="t-gate">2</text>
+          <polygon class="n-gate" points="835,155 850,170 835,185 820,170"/><text x="835" y="174" text-anchor="middle" class="t-gate">3</text>
+          <polygon class="n-gate" points="950,155 965,170 950,185 935,170"/><text x="950" y="174" text-anchor="middle" class="t-gate">4</text>
+          <polygon class="n-gate" points="1015,155 1030,170 1015,185 1000,170"/><text x="1015" y="174" text-anchor="middle" class="t-gate">5</text>
+
+          <!-- design critics -->
+          <rect class="n-review" x="140" y="20" width="160" height="24" rx="4"/>
+          <text x="220" y="36" text-anchor="middle" class="t-mono">architecture</text>
+          <rect class="n-review" x="140" y="50" width="160" height="24" rx="4"/>
+          <text x="220" y="66" text-anchor="middle" class="t-mono">ux-expert*</text>
+          <path class="e-review" d="M300,32 H315 V151" marker-end="url(#a1r)"/>
+          <line class="e-review" x1="300" y1="62" x2="315" y2="62"/>
+          <text x="322" y="110" class="t-small">critique</text>
+          <line class="e-review-dash" x1="175" y1="74" x2="175" y2="166" marker-end="url(#a1r)"/>
+          <text x="169" y="112" text-anchor="end" class="t-small">research</text>
+
+          <!-- hooks -->
+          <rect class="n-auto" x="505" y="42" width="130" height="36" rx="6"/>
+          <text x="570" y="58" text-anchor="middle" class="t-strong">hooks</text>
+          <text x="570" y="72" text-anchor="middle" class="t-small">format · lint · types</text>
+          <line class="e" x1="570" y1="78" x2="570" y2="144" marker-end="url(#a1)"/>
+          <text x="576" y="114" class="t-small">every edit</text>
+
+          <!-- slice reviewers -->
+          <rect class="n-review" x="670" y="12" width="130" height="22" rx="4"/>
+          <text x="735" y="27" text-anchor="middle" class="t-mono">code</text>
+          <rect class="n-review" x="670" y="38" width="130" height="22" rx="4"/>
+          <text x="735" y="53" text-anchor="middle" class="t-mono">architecture‡</text>
+          <rect class="n-review" x="670" y="64" width="130" height="22" rx="4"/>
+          <text x="735" y="79" text-anchor="middle" class="t-mono">security†</text>
+          <rect class="n-review" x="670" y="90" width="130" height="22" rx="4"/>
+          <text x="735" y="105" text-anchor="middle" class="t-mono">ux-expert*</text>
+          <line class="e-review" x1="735" y1="112" x2="735" y2="144" marker-end="url(#a1r)"/>
+          <text x="808" y="50" class="t-small">by tier,</text><text x="808" y="65" class="t-small">in parallel</text>
+
+          <!-- loops -->
+          <path class="e-dash" d="M315,185 V246 H175 V212" marker-end="url(#a1)"/>
+          <text x="245" y="262" text-anchor="middle" class="t-small">refine</text>
+          <path class="e-dash" d="M835,185 V246 H570 V196" marker-end="url(#a1)"/>
+          <text x="702" y="262" text-anchor="middle" class="t-small">changes</text>
+
+          <!-- gate labels -->
+          <text x="315" y="292" text-anchor="middle" class="t-strong">Gate 1</text><text x="315" y="308" text-anchor="middle" class="t-small">design</text>
+          <text x="480" y="292" text-anchor="middle" class="t-strong">Gate 2</text><text x="480" y="308" text-anchor="middle" class="t-small">plan</text>
+          <text x="835" y="292" text-anchor="middle" class="t-strong">Gate 3</text><text x="835" y="308" text-anchor="middle" class="t-small">commit · PR</text>
+          <text x="950" y="292" text-anchor="middle" class="t-strong">Gate 4</text><text x="950" y="308" text-anchor="middle" class="t-small">merge</text>
+          <text x="1015" y="292" text-anchor="middle" class="t-strong">Gate 5</text><text x="1015" y="308" text-anchor="middle" class="t-small">deploy</text>
+        
+</svg>
