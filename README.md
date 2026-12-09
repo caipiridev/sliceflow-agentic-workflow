@@ -10,14 +10,26 @@ Why the name: a feature is built one thin vertical slice at a time, each one pla
 
 ```sh
 # once per machine
-claude plugin marketplace add <path-or-github-repo-of-this-repo>
+claude plugin marketplace add tom42332/agentic-workflow   # or a local clone's path
 claude plugin install sliceflow@caipiridev-plugins
 
 # once per project, inside Claude Code
 /sliceflow:init
 ```
 
-Requires `jq` and `git`.
+Requires `jq` and `git`. Restart Claude Code after `/sliceflow:init` so the permission rules load.
+
+## Usage
+
+```text
+/sliceflow:architect "<feature idea>"                   # grill, design, critique → Gate 1: approve the design
+/clear
+/sliceflow:build-slice docs/features/<slug>.md#A        # plan → Gate 2, then test-first build
+/sliceflow:review-slice                                 # reviewers, fixes, commit message, PR text → Gate 3
+# you merge (Gate 4) and deploy (Gate 5); next slice in a fresh session
+
+/sliceflow:build-slice "<small, reversible change>"     # light change: no design, code review only
+```
 
 **Updating.** Bump `version` in `.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. The marketplace is this working copy, so update with `main` checked out:
 
