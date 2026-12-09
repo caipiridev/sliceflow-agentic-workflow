@@ -394,7 +394,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
           <tr><td><span class="gate-no"><span>2</span></span>Plan</td><td><span class="enf hard">plan mode</span> no edits before approval</td><td>–</td></tr>
           <tr><td><span class="gate-no"><span>3</span></span>Commit · PR</td><td><span class="enf hard">ask</span> <code>git commit</code>, <code>git push</code>, <code>gh pr create</code></td><td>Unusual invocations (<code>sh -c "…"</code>) may not match.</td></tr>
           <tr><td><span class="gate-no"><span>4</span></span>Merge</td><td><span class="enf hard">deny</span> <code>gh pr merge</code>, pushes to main; <code>gh api</code> asks</td><td>A bare <code>git push</code> on main. Branch protection is the real wall.</td></tr>
-          <tr><td><span class="gate-no"><span>5</span></span>Deploy</td><td><span class="enf hard">deny</span> deploy and infra commands</td><td>Claude uses my cloud login. Real wall: no production credentials in its shell.</td></tr>
+          <tr><td><span class="gate-no"><span>5</span></span>Deploy</td><td><span class="enf hard">deny</span> deploy and infra commands</td><td>Claude uses the owner's cloud login. Real wall: no production credentials in its shell.</td></tr>
           <tr><td>Secrets</td><td><span class="enf hard">deny</span> <code>Read</code> and <code>Edit</code> on <code>.env…</code></td><td><code>grep -r</code> on a non-gitignored <code>.env</code>; closed by the Bash sandbox.</td></tr>
           <tr><td>Generated files</td><td><span class="enf hard">deny</span> <code>Edit</code> on lockfiles, <code>*.tfvars</code></td><td>Package managers still rewrite lockfiles on install, as intended.</td></tr>
           <tr><td>Quality</td><td><span class="enf soft">hooks</span> format, lint, typecheck</td><td>Quality checks, not security.</td></tr>
@@ -468,7 +468,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 
   <details class="brief">
     <summary>Brief for another AI or a colleague</summary>
-    <pre id="brief-text">Sliceflow is my agentic development workflow for Claude Code, packaged as a plugin.
+    <pre id="brief-text">Sliceflow is an agentic development workflow for Claude Code, packaged as a plugin.
 
 Process: /sliceflow:architect -> /sliceflow:build-slice -> /sliceflow:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design is the hand-over and carries the slice state, checked against git and the PR when resuming.
 
