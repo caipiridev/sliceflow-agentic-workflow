@@ -141,6 +141,11 @@ details.brief[open] { display: grid; gap: 12px; }
 button.copy { font: inherit; font-family: var(--font-mono); font-size: 0.82rem; cursor: pointer; background: transparent; color: var(--bg); border: 1px solid currentColor; border-radius: 6px; padding: 6px 13px; margin-top: 12px; }
 button.copy:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
 
+/* Quick start */
+.card pre { margin: 0; padding: 12px 14px; background: var(--auto-soft); border-radius: 8px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; white-space: pre; }
+ol.use { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 0.94rem; }
+ol.use li::marker { font-family: var(--font-mono); color: var(--agent); }
+
 footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
 
 @media (max-width: 760px) {
@@ -255,7 +260,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
           <rect class="n-review" x="670" y="12" width="130" height="22" rx="4"/>
           <text x="735" y="27" text-anchor="middle" class="t-mono">code</text>
           <rect class="n-review" x="670" y="38" width="130" height="22" rx="4"/>
-          <text x="735" y="53" text-anchor="middle" class="t-mono">architecture</text>
+          <text x="735" y="53" text-anchor="middle" class="t-mono">architecture‡</text>
           <rect class="n-review" x="670" y="64" width="130" height="22" rx="4"/>
           <text x="735" y="79" text-anchor="middle" class="t-mono">security†</text>
           <rect class="n-review" x="670" y="90" width="130" height="22" rx="4"/>
@@ -277,8 +282,30 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
           <text x="1015" y="292" text-anchor="middle" class="t-strong">Gate 5</text><text x="1015" y="308" text-anchor="middle" class="t-small">deploy</text>
         </svg>
       </div>
-      <figcaption>One slice at a time. *Only for features with a user interface. †Critical slices, or diffs that touch sensitive areas. A light change skips the architect and starts at the plan, reviewed by the code reviewer only. Fresh session from design to build and between slices; the feature design is the hand-over.</figcaption>
+      <figcaption>One slice at a time. *Only for features with a user interface. †Critical slices, or diffs that touch sensitive areas. ‡Critical slices and structural standard slices (new module, contracts, migrations, dependencies, deviation from the design). A light change skips the architect and starts at the plan, reviewed by the code reviewer only. Fresh session from design to build and between slices; the feature design is the hand-over.</figcaption>
     </figure>
+  </section>
+
+  <section>
+    <div class="head"><div class="label">Quick start</div><h2>Install once, then three commands</h2></div>
+    <div class="two">
+      <div class="card">
+        <h3>Install</h3>
+<pre>claude plugin marketplace add tom42332/agentic-workflow
+claude plugin install sliceflow@caipiridev-plugins</pre>
+        <p class="muted">Needs Claude Code, <code>git</code> and <code>jq</code>. Then, once per project inside Claude Code, run <code>/sliceflow:init</code>: it reads the stack, asks up to four questions and proposes the profile, permission rules and docs folders. Restart the session so the rules load.</p>
+      </div>
+      <div class="card">
+        <h3>Use</h3>
+        <ol class="use">
+          <li><code>/sliceflow:architect "&lt;feature idea&gt;"</code>: grill, design, critique; you approve at gate 1.</li>
+          <li><code>/clear</code>, then <code>/sliceflow:build-slice docs/features/&lt;slug&gt;.md#A</code>: you approve the plan, Claude builds test-first.</li>
+          <li><code>/sliceflow:review-slice</code>: reviewers in parallel, fixes, commit message and PR text; you approve the PR.</li>
+          <li>You merge and deploy. Next slice in a fresh session.</li>
+        </ol>
+        <p class="muted">Small, reversible change? Skip the design: <code>/sliceflow:build-slice "&lt;what to change&gt;"</code>.</p>
+      </div>
+    </div>
   </section>
 
   <section>
@@ -425,7 +452,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
       <div class="card">
         <h3>New project</h3>
         <ul class="tight">
-          <li>Once per machine: <code>claude plugin install sliceflow@caipiridev-plugins</code></li>
+          <li>Install the plugin once per machine (see Quick start)</li>
           <li><code>/sliceflow:init</code>: inspects the stack, asks up to four questions, proposes profile, permissions and docs skeleton</li>
           <li>Add a <code>deny</code> rule for anything irreversible in this project</li>
           <li>Restart, then test once: <code>.env</code>, a lint error, a type error and <code>gh pr merge</code> must be blocked or prompt</li>
