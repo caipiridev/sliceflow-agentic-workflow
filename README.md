@@ -8,7 +8,7 @@ Claude does the legwork: it explores, designs, writes code and tests, and runs t
 
 <sub>One slice at a time. \*Only for features with a user interface. Slice reviewers run by risk: code always; architecture for critical and structural slices; security for critical slices and sensitive diffs; UX for UI slices.</sub>
 
-**Read more:** [docs/guide.md](docs/guide.md) (the full guide, source of truth) · web version: [`docs/site/index.html`](docs/site/index.html)
+**Read more:** [docs/guide.md](docs/guide.md) (the full guide, source of truth) · [web version](https://claude.ai/artifact/2Bj4BTiF5ZzGnC5tiX9NMk) (one-page overview; source in `docs/site/index.html`)
 
 ## Why sliceflow
 
@@ -112,3 +112,7 @@ Project-specific facts (stack, paths, language, checks) live in each project's `
 ## Development
 
 Bump `version` in `.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. Run `tests/guarantees.sh` (free) and `claude plugin validate .` before a PR. When working from a local clone, `claude plugin marketplace add <path>` uses the working copy, so update with `main` checked out.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
