@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Design a feature with the owner before any code is written. A bounded grilling interview (what/why without AI recommendations, how with recommendation plus counter-argument), a UX step for features with a user interface (users and context, researched interaction patterns, flows, states, optional low-fi wireframes), domain language kept in the glossary, ADRs only when they earn it, a feature design (what/why, how, state; compact or full form) with slices and a one-line-per-decision log, then independent fresh-context critiques, ending at the owner's approval (Gate 1).
+description: Design a feature with the owner before any code is written. A bounded grilling interview (what/why without AI recommendations, how with recommendation plus counter-argument), a UX step for features with a user interface (users and context, researched interaction patterns, flows, states, and on request low-fi wireframes or a mockup in the app's look), domain language kept in the glossary, ADRs only when they earn it, a feature design (what/why, how, state; compact or full form) with slices and a one-line-per-decision log, then independent fresh-context critiques, ending at the owner's approval (Gate 1).
 argument-hint: "[feature idea, or path to notes / whiteboard photo]"
 disable-model-invocation: true
 ---
@@ -19,7 +19,7 @@ Read `CLAUDE.md` and `.claude/sliceflow.json`. Use from the profile (defaults in
 - `language.docs` [en] — language of everything you write to disk and of the questions
 - `paths.*` — `context` (spec/brief files), `features` [docs/features], `featureTemplate` [this skill's `feature-template.md`], `decisions` [docs/decisions], `glossary` [docs/glossary.md], `rules` (optional), `plan` (optional)
 - `grill.*` — `maxQuestionsPerRound` [5], `rounds` [2], `roundsHighRisk` [4], `highRiskTopics` [auth, permissions, money, personal data, data migration, external integrations, irreversible changes]
-- `ux.*` — `rounds` [1], `accessibility` [WCAG 2.2 AA], `designSystem` (optional path), `uiPaths` (optional)
+- `ux.*` — `rounds` [1], `accessibility` [WCAG 2.2 AA], `designSystem` (optional path), `uiPaths` (optional), `visuals` [ask]: `ask` | `none` | `wireframe` | `mockup` (see step 3.6)
 - `design.*` — `budgetKB` [15]: size budget of a full-form design
 
 If there is no profile, use the defaults and say so in one line.
@@ -51,7 +51,7 @@ Claude proposes the form together with the tier. If the design outgrows its form
 
 Read the context files, the decision index and the ADRs the feature touches, the glossary, relevant rules, the plan. Use the built-in `Explore` subagent for a broad code sweep so file dumps stay out of this conversation.
 
-Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`, and the **form** (compact or full, see above). Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/sliceflow:build-slice "<description>"` instead of a design. The owner confirms the tier.
+Summarise: what exists, which decisions/rules constrain the feature, what is unclear. Propose the **tier** (see Tiers above) and with it the round budget: **standard** → `rounds`, **critical** → `roundsHighRisk`, and the **form** (compact or full, see above). Say whether the **UX step** (step 3) applies: yes when users see or operate something new or changed (screens, forms, flows, messages, mails, reports); no for pure backend, jobs, APIs without a human-facing part. If it applies, settle the **visuals level** (step 3.6) in the same line: what the owner said for this feature or earlier in this session wins (e.g. "with mockup", "mockups for the whole session"), then `ux.visuals`; with `ask`, propose `none`, `wireframe` or `mockup` with a one-sentence reason (mockup when a new or noticeably changed screen should be seen in the app's look before building; wireframe when layout or step order is open; none when the change fits an existing screen pattern). A session choice holds until the owner changes it or the conversation is cleared. If the request is really **light** (small, local, reversible, no high-risk topic), say so and suggest `/sliceflow:build-slice "<description>"` instead of a design. The owner confirms the tier.
 
 ## 2. Grill — bounded
 
@@ -112,11 +112,14 @@ You now wear the UX hat: the goal is the best experience for the feature's users
    - **microcopy** where wording matters: errors, empty states, destructive actions, confirmations; using the glossary's terms,
    - **accessibility** needs beyond the bar's defaults (focus handling, announcements, keyboard paths).
 5. **UX acceptance criteria.** What must hold for users becomes `AC-xx` with planned evidence: an e2e test for flows and states, an automated accessibility check plus a keyboard/screen-reader manual check, a described manual check for wording or layout. No UX requirement lives only in prose.
-6. **Low-fi wireframes (optional).** Once flows and states are settled, offer wireframes when a picture would settle something words don't (layout of a dense view, step order, what's visible at once), or make them when the owner asks. Rules:
-   - deliberately low fidelity: grey boxes, system font, real labels and microcopy, no colours, no branding, no images; they show structure, content and states, not visual design,
-   - one self-contained HTML file `<paths.features>/<slug>-wireframes.html` (no external assets), one section per view and state, each labelled with the AC IDs it illustrates; or, if the owner works on a Miro board and the Miro MCP is connected, frames on that board, linked from the design,
-   - wireframes illustrate the design, they don't replace it: every decision they show is also in the UX section or the decision log,
+6. **Visuals** at the level settled in step 1 (the owner can change it here). Rules for both levels:
+   - made once flows and states are settled; they show the design, they don't replace it: every decision they show is also in the UX section or the decision log, and only acceptance criteria are binding for the build,
+   - one self-contained HTML file next to the design (no external assets, links or CDNs), one section per view and state, each labelled with the AC IDs it illustrates; sample data is invented, never real personal data,
    - iterate at most twice; then remaining layout questions become open questions (usually **delegated** to the build).
+
+   **wireframe** — `<paths.features>/<slug>-wireframes.html`, deliberately low fidelity: grey boxes, system font, real labels and microcopy, no colours, no branding, no images. Structure, content and states, not visual design. Or, if the owner works on a Miro board and the Miro MCP is connected, frames on that board, linked from the design.
+
+   **mockup** — `<paths.features>/<slug>-mockup.html`, looks like the app: read the real styles first (design tokens, CSS/theme or Tailwind config, `ux.designSystem`, comparable screens in `ux.uiPaths`) and inline the colours, fonts, spacing and component look you need. Show the new part inside the existing screen it lives in (navigation, header, neighbouring content), and add a small switcher to click through views and states. Plain HTML/CSS with minimal inline JS, no backend, no app code: it is a picture of the result, not a prototype. If the layout itself is still open, settle it with a quick wireframe first (counts towards the two iterations). If the owner wants to try it in the running app, propose a first slice "UI shell with sample data" instead of prototype code here.
 
 Record everything in the design's **UX** section (see the template).
 
@@ -147,7 +150,7 @@ Create `<paths.features>/<slug>.md` from the feature template, in `language.docs
 
 ## 6. Independent critique
 
-Launch the `sliceflow:architecture-reviewer` subagent on the design (and any ADR draft). If the UX step ran, launch `sliceflow:ux-expert` in **critique** mode on the design and the wireframes file **in the same message, in parallel**. Neither has seen this conversation — that is the point. Then, for each:
+Launch the `sliceflow:architecture-reviewer` subagent on the design (and any ADR draft). If the UX step ran, launch `sliceflow:ux-expert` in **critique** mode on the design and the visuals file (wireframes or mockup, if any) **in the same message, in parallel**. Neither has seen this conversation — that is the point. Then, for each:
 
 - fix what you agree with,
 - list what you disagree with, and why,

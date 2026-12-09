@@ -59,7 +59,7 @@ flowchart LR
 - **Patterns:** <problem → chosen pattern (D…), source>
 - **Microcopy:** <key texts: errors, empty states, destructive actions, confirmations>
 - **Accessibility:** <bar (e.g. WCAG 2.2 AA) and feature-specific needs: focus, keyboard path, announcements>
-- **Wireframes:** <link to `<slug>-wireframes.html` or Miro frame, or "none">
+- **Visuals:** <wireframe | mockup | none> — <link to `<slug>-wireframes.html`, `<slug>-mockup.html` or Miro frame>
 - **ux-expert research (YYYY-MM-DD):** <questions asked, key sources>
 
 # Part 2 — How
