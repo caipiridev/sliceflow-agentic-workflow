@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
-  "name": "tom42332-plugins",
+  "name": "caipiridev-plugins",
   "description": "Personal agentic development workflow for Claude Code",
-  "owner": { "name": "tom42332" },
+  "owner": { "name": "CaipiriDev" },
   "plugins": [
     {
       "name": "multipitch",

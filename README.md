@@ -11,7 +11,7 @@ Why the name: a multi-pitch route is climbed one rope length at a time, with a b
 ```sh
 # once per machine
 claude plugin marketplace add <path-or-github-repo-of-this-repo>
-claude plugin install multipitch@tom42332-plugins
+claude plugin install multipitch@caipiridev-plugins
 
 # once per project, inside Claude Code
 /multipitch:init
@@ -22,9 +22,9 @@ Requires `jq` and `git`.
 **Updating.** Bump `version` in `.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. The marketplace is this working copy, so update with `main` checked out:
 
 ```sh
-claude plugin marketplace update tom42332-plugins
-claude plugin update multipitch@tom42332-plugins                 # user scope
-claude plugin update multipitch@tom42332-plugins -s project      # in projects that installed it for the project
+claude plugin marketplace update caipiridev-plugins
+claude plugin update multipitch@caipiridev-plugins                 # user scope
+claude plugin update multipitch@caipiridev-plugins -s project      # in projects that installed it for the project
 ```
 
 Then restart Claude Code. Project-side changes between versions: `docs/upgrade-<version>.md`.
