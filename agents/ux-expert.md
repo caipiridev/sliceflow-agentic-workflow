@@ -46,7 +46,7 @@ Check the design's UX section, its UX acceptance criteria and the wireframes or 
 
 - **Goal path:** can the main task be done in the fewest reasonable steps? Anything the user must remember between steps?
 - **States:** every view covers empty, loading, error, partial/large data and success; errors say what happened and what to do; destructive actions are undoable or confirmed proportionately.
-- **Consistency:** matches existing components, wording and the glossary's terms (UI text uses the canonical domain terms). A mockup must look like the app: compare it with the real styles and comparable screens, and flag invented components, colours or spacing.
+- **Consistency:** matches existing components, wording and the glossary's terms (UI text uses the canonical domain terms). A mockup must look like the app: compare it with `ux.designSystem`, the real styles and comparable screens, and flag invented components, colours or spacing. If the design records a design refresh the owner asked for, check the mockup against the proposed design system instead, and the new palette against the accessibility bar (contrast, focus visibility).
 - **Accessibility:** meets the bar; criteria cover it testably.
 - **Criteria:** UX requirements that matter are acceptance criteria with planned evidence, not prose.
 - **Simplicity:** a simpler interaction that meets the same criteria? Flag novelty for its own sake.
