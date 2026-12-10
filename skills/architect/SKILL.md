@@ -123,7 +123,7 @@ You now wear the UX hat: the goal is the best experience for the feature's users
 
    **Design refresh (only when the owner asks for it)** — the owner wants to move the UI to a new visual style or layout (colour palette, typography, density, component look, page structure) instead of extending the current one; then the mockup may break with the app's styles. A refresh reaches every screen, so first ask as a what/why question whether it is a feature of its own or part of this one. Then:
    - write down the owner's wishes and what must stay: structure and flows, glossary terms, `ux.accessibility` (contrast and focus included),
-   - for the visual direction, use the `frontend-design` skill if it is installed (plugin `frontend-design@claude-plugins-official`), giving it the current look and the wishes; otherwise propose directions yourself,
+   - for the visual direction, use the `frontend-design` skill if it is installed (plugin `frontend-design@claude-plugins-official`), giving it the current look and the wishes. If it is not installed, say so once and name how to add it for this project only (`"frontend-design@claude-plugins-official": true` under `enabledPlugins` in `.claude/settings.json`, then restart the session); if the owner doesn't want it, propose the directions yourself,
    - show 2–3 directions on the same view side by side, without a favourite: the look is the owner's call (logged as owner decision),
    - the chosen direction becomes a proposed update of `ux.designSystem` (if there is none, create `DESIGN.md` next to the design docs and propose the profile key) and a slice of its own that changes tokens/theme before any feature slice relies on it. From approval on, the updated design system is the reference for consistency.
 
