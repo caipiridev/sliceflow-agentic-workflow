@@ -23,7 +23,7 @@ Claude does the legwork: it explores, designs, writes code and tests, and runs t
 
 ```sh
 # once per machine
-claude plugin marketplace add tom42332/sliceflow-agentic-workflow
+claude plugin marketplace add caipiridev/sliceflow-agentic-workflow
 claude plugin install sliceflow@caipiridev-plugins
 
 # once per project, inside Claude Code
