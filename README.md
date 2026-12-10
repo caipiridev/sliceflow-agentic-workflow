@@ -12,7 +12,7 @@ Claude does the legwork: it explores, designs, writes code and tests, and runs t
 
 ## Why sliceflow
 
-- **Gates that are enforced, not just requested.** Commit, push and PR prompt; merge and deploy are denied. These are Claude Code permission rules, tested with real Claude runs (`tests/guarantees.sh --live`), with their known gaps documented.
+- **Gates that are enforced, not just requested.** Commit, push and PR prompt; merge and deploy are denied. These are Claude Code permission rules, tested with real Claude runs (`plugins/sliceflow/tests/guarantees.sh --live`), with their known gaps documented.
 - **Decisions you actually make.** What and why are asked without an AI recommendation. Every how-recommendation comes with its strongest counter-argument, the cost of being wrong and whether it is reversible. The decision log records whether you decided, accepted a recommendation or delegated, and a reviewer challenges the riskiest recommendation you accepted.
 - **Fresh eyes judge.** Reviewers are read-only subagents that see the result and the design, never the conversation that produced them.
 - **Process proportionate to risk.** Light, standard and critical tiers decide how much design and review a change gets; the gates stay the same.
@@ -96,22 +96,24 @@ All reviewers have Read, Grep and Glob only (`ux-expert` also web search): no sh
 
 | Path                 | What                                                                 |
 | -------------------- | -------------------------------------------------------------------- |
-| `skills/architect`   | `/sliceflow:architect`: bounded grill, UX step, feature design (compact or full), critique, Gate 1 |
-| `skills/build-slice` | `/sliceflow:build-slice`: plan mode (Gate 2), test-first build       |
-| `skills/review-slice`| `/sliceflow:review-slice`: parallel reviewers, triage, Gate 3        |
-| `skills/init`        | `/sliceflow:init`: project profile, permissions, docs skeleton       |
-| `agents/`            | `architecture-reviewer`, `code-reviewer`, `security-reviewer`, `ux-expert` |
-| `hooks/`             | format + lint after edits, typecheck before stop (quality checks)    |
-| `tests/`             | `guarantees.sh`: hook tests; `--live` checks the permission rules with real `claude -p` runs |
-| `templates/`         | `sliceflow.json`, `settings.json`, CLAUDE.md section, ADR and PR templates |
-| `radar/`             | Weekly research routine: sources, log of evaluated items, reports (via PR) |
+| `plugins/sliceflow/` | **The plugin** (the only part that is installed or submitted): manifest, icon, README, and the folders below |
+| ↳ `skills/architect` | `/sliceflow:architect`: bounded grill, UX step, feature design (compact or full), critique, Gate 1 |
+| ↳ `skills/build-slice` | `/sliceflow:build-slice`: plan mode (Gate 2), test-first build       |
+| ↳ `skills/review-slice` | `/sliceflow:review-slice`: parallel reviewers, triage, Gate 3        |
+| ↳ `skills/init`      | `/sliceflow:init`: project profile, permissions, docs skeleton       |
+| ↳ `agents/`          | `architecture-reviewer`, `code-reviewer`, `security-reviewer`, `ux-expert` |
+| ↳ `hooks/`           | format + lint after edits, typecheck before stop (quality checks)    |
+| ↳ `tests/`           | `guarantees.sh`: hook tests; `--live` checks the permission rules with real `claude -p` runs |
+| ↳ `templates/`       | `sliceflow.json`, `settings.json`, CLAUDE.md section, ADR and PR templates |
+| `docs/`              | Guide, upgrade notes, overview image, web version source; not part of the plugin |
+| `radar/`             | Weekly research routine (repo tool, not part of the plugin): sources, log of evaluated items, reports (via PR) |
 | `.github/workflows/radar-notify.yml` | Telegram message when the radar opens its PR (secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) |
 
 Project-specific facts (stack, paths, language, checks) live in each project's `.claude/sliceflow.json`; protection rules in its `.claude/settings.json`. Formerly called `flow`; `docs/upgrade-0.3.md` moves a project over.
 
 ## Development
 
-Bump `version` in `.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. Run `tests/guarantees.sh` (free) and `claude plugin validate .` before a PR. When working from a local clone, `claude plugin marketplace add <path>` uses the working copy, so update with `main` checked out.
+Bump `version` in `plugins/sliceflow/.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. Run `plugins/sliceflow/tests/guarantees.sh` (free), `claude plugin validate plugins/sliceflow` and `claude plugin validate .` (marketplace) before a PR. When working from a local clone, `claude plugin marketplace add <path>` uses the working copy, so update with `main` checked out.
 
 ## License
 

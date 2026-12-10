@@ -86,7 +86,7 @@ Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 r
 
 Three layers, from weakest to strongest: **guidance** (CLAUDE.md, skills: followed most of the time), **runtime enforcement** (permission rules, hooks, sandbox: enforced by Claude Code), **external enforcement** (GitHub branch protection, CI, which credentials exist at all). Bash permission rules match the command text, so they cover the commands Claude normally writes, not every possible way to run something. Claude Code's docs say so explicitly: they are not a security boundary.
 
-The live tests run against `templates/settings.json` by default. `SLICEFLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` runs them against a project's own rules instead; the lockfile and `.tfvars` checks run only where the project has those rules.
+The live tests run against the plugin's `templates/settings.json` by default. `SLICEFLOW_SETTINGS=<project>/.claude/settings.json plugins/sliceflow/tests/guarantees.sh --live` runs them against a project's own rules instead; the lockfile and `.tfvars` checks run only where the project has those rules.
 
 | Protection | Mechanism | Tested (`tests/guarantees.sh --live`) | Known gap / residual risk |
 | ---------- | --------- | ------------------------------------- | ------------------------- |
@@ -210,7 +210,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 1. Install once per machine: `/plugin marketplace add tom42332/sliceflow-agentic-workflow` and `/plugin install sliceflow@caipiridev-plugins`.
 2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/sliceflow:init`.
 3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
-4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `SLICEFLOW_SETTINGS=<project>/.claude/settings.json tests/guarantees.sh --live` from the plugin repo.
+4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `SLICEFLOW_SETTINGS=<project>/.claude/settings.json plugins/sliceflow/tests/guarantees.sh --live` from the plugin repo.
 5. First feature through all three skills, then a short retro.
 
 ## 10. Optional extensions
@@ -229,6 +229,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
+- **0.3.4 (2026-12-10):** The plugin moved to `plugins/sliceflow/` with its own README (commands, examples, what it does in your project) and icon, ready for the plugin directory; guide, web version and radar stay in the repo outside the plugin. Install commands are unchanged.
 - **0.3.3 (2026-12-10):** `frontend-design` stays optional and per project: `/sliceflow:init` offers it for UIs whose style isn't settled, and a design refresh without it names how to enable it.
 - **0.3.2 (2026-12-10):** Mockups are drawn from `ux.designSystem` (ideally a `DESIGN.md`, offered by `/sliceflow:init`) or from a style summary by `Explore`. **Design refresh on request:** directions via the `frontend-design` skill if installed, the owner chooses, the result updates the design system in a slice of its own.
 - **0.3.1 (2026-12-09):** UX visuals: besides low-fi wireframes, a **mockup in the app's look** (real styles, inside its screen, states clickable). The architect settles the level in step 1: `ux.visuals` (default `ask`: Claude proposes, the owner decides), overridable per feature or for the session. `ux-expert` checks the mockup against the app in critique and the screenshots against it in slice review.
