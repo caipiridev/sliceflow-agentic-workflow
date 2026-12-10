@@ -207,7 +207,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 9. New project in five steps
 
-1. Install once per machine: `/plugin marketplace add tom42332/sliceflow-agentic-workflow` and `/plugin install sliceflow@caipiridev-plugins`.
+1. Install once per machine: `/plugin marketplace add caipiridev/sliceflow-agentic-workflow` and `/plugin install sliceflow@caipiridev-plugins`.
 2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/sliceflow:init`.
 3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
 4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `SLICEFLOW_SETTINGS=<project>/.claude/settings.json plugins/sliceflow/tests/guarantees.sh --live` from the plugin repo.
@@ -229,6 +229,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
+- **0.3.5 (2026-12-10):** The repo moved to the GitHub organisation `caipiridev`: install with `claude plugin marketplace add caipiridev/sliceflow-agentic-workflow`. Old links redirect; marketplace and plugin names are unchanged.
 - **0.3.4 (2026-12-10):** The plugin moved to `plugins/sliceflow/` with its own README (commands, examples, what it does in your project) and icon, ready for the plugin directory; guide, web version and radar stay in the repo outside the plugin. Install commands are unchanged.
 - **0.3.3 (2026-12-10):** `frontend-design` stays optional and per project: `/sliceflow:init` offers it for UIs whose style isn't settled, and a design refresh without it names how to enable it.
 - **0.3.2 (2026-12-10):** Mockups are drawn from `ux.designSystem` (ideally a `DESIGN.md`, offered by `/sliceflow:init`) or from a style summary by `Explore`. **Design refresh on request:** directions via the `frontend-design` skill if installed, the owner chooses, the result updates the design system in a slice of its own.

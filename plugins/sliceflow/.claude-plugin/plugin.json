@@ -1,12 +1,12 @@
 {
   "name": "sliceflow",
   "displayName": "Sliceflow",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Agentic development workflow: design with a bounded grilling architect, build slices test-first, review with fresh-context subagents, humans approve at fixed gates.",
   "license": "MIT",
   "author": {
     "name": "CaipiriDev"
   },
-  "homepage": "https://github.com/tom42332/sliceflow-agentic-workflow",
-  "repository": "https://github.com/tom42332/sliceflow-agentic-workflow"
+  "homepage": "https://github.com/caipiridev/sliceflow-agentic-workflow",
+  "repository": "https://github.com/caipiridev/sliceflow-agentic-workflow"
 }
