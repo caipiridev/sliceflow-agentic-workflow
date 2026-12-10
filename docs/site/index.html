@@ -74,6 +74,7 @@ header { display: grid; gap: 16px; }
 .sw.human { background: var(--human); border-color: var(--human); transform: rotate(45deg) scale(0.8); border-radius: 1px; }
 .sw.review { background: var(--review-soft); border-color: var(--review); }
 .sw.auto { background: var(--auto-soft); border-color: var(--auto); }
+.sw.hinput { background: var(--human-soft); border-color: var(--human); }
 
 /* Principles */
 .principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; }
@@ -97,6 +98,9 @@ svg .n-gate { fill: var(--human); stroke: var(--human); }
 svg .n-review { fill: var(--review-soft); stroke: var(--review); stroke-width: 1.5; }
 svg .n-auto { fill: var(--auto-soft); stroke: var(--auto); stroke-width: 1.5; }
 svg .n-plain { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+svg .n-human { fill: var(--human-soft); stroke: var(--human); stroke-width: 1.5; }
+svg .n-frame { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+svg .n-chip-auto { fill: var(--surface); stroke: var(--auto); stroke-width: 1; }
 svg .e { stroke: currentColor; stroke-width: 1.5; fill: none; }
 svg .e-dash { stroke: currentColor; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
 svg .e-faint { stroke: var(--line); stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; }
@@ -132,15 +136,6 @@ ul.tight { margin: 0; padding-left: 1.05em; display: grid; gap: 5px; font-size: 
 ul.tight li::marker { color: var(--muted); }
 .states { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
 
-/* Brief */
-details.brief { background: var(--ink); color: var(--bg); border-radius: 10px; padding: 16px 22px; }
-details.brief summary { cursor: pointer; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; }
-details.brief summary:focus-visible { outline: 2px solid var(--agent); outline-offset: 4px; }
-details.brief[open] { display: grid; gap: 12px; }
-.brief pre { margin: 12px 0 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; max-height: 340px; overflow: auto; }
-button.copy { font: inherit; font-family: var(--font-mono); font-size: 0.82rem; cursor: pointer; background: transparent; color: var(--bg); border: 1px solid currentColor; border-radius: 6px; padding: 6px 13px; margin-top: 12px; }
-button.copy:focus-visible { outline: 2px solid var(--agent); outline-offset: 2px; }
-
 /* Quick start */
 .card pre { margin: 0; padding: 12px 14px; background: var(--auto-soft); border-radius: 8px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; white-space: pre; }
 ol.use { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 0.94rem; }
@@ -169,10 +164,128 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
     <div class="legend">
       <span><i class="sw agent"></i>Claude, main session</span>
       <span><i class="sw review"></i>Subagent, fresh context</span>
+      <span><i class="sw hinput"></i>Human input</span>
       <span><i class="sw human"></i>Human gate</span>
       <span><i class="sw auto"></i>Automatic</span>
     </div>
   </header>
+
+  <section>
+    <div class="head"><div class="label">Big picture</div><h2>From scattered input to shipped slices</h2></div>
+    <figure>
+      <div class="figwrap">
+        <svg viewBox="0 0 1060 425" role="img" aria-label="Human input (ideas from the product owner and the customer, the architect's sketches, Miro whiteboards, photos of sketches and workshop sessions, specs and notes) becomes a feature idea for the architect. The architect takes the next feature from the plan, reads the project context (CLAUDE.md and rules, the sliceflow profile, ADRs and glossary, DESIGN.md with the UI style), asks the owner, and after gate 1 writes a feature design cut into slices; it also writes ADRs and glossary entries back to the repo. Each slice runs plan, build and review with human gates, one at a time. Retros feed lessons back into the project context.">
+          <defs>
+            <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+
+          <!-- project context band -->
+          <rect class="n-auto" x="250" y="16" width="790" height="72" rx="8"/>
+          <text x="264" y="38" class="t-strong">Project context</text>
+          <text x="392" y="38" class="t-small">files in the repo, read at every step</text>
+          <rect class="n-chip-auto" x="295" y="50" width="130" height="26" rx="4"/>
+          <text x="360" y="67" text-anchor="middle" class="t-chip">plan.md · features</text>
+          <rect class="n-chip-auto" x="440" y="50" width="130" height="26" rx="4"/>
+          <text x="505" y="67" text-anchor="middle" class="t-chip">CLAUDE.md · rules</text>
+          <rect class="n-chip-auto" x="585" y="50" width="130" height="26" rx="4"/>
+          <text x="650" y="67" text-anchor="middle" class="t-chip">sliceflow.json</text>
+          <rect class="n-chip-auto" x="730" y="50" width="130" height="26" rx="4"/>
+          <text x="795" y="67" text-anchor="middle" class="t-chip">ADRs · glossary</text>
+          <rect class="n-chip-auto" x="875" y="50" width="150" height="26" rx="4"/>
+          <text x="950" y="67" text-anchor="middle" class="t-chip">DESIGN.md · UI style</text>
+
+          <!-- human input -->
+          <text x="20" y="112" class="t-strong">Human input</text>
+          <rect class="n-human" x="20" y="125" width="190" height="32" rx="5"/>
+          <text x="115" y="146" text-anchor="middle">PO · customer ideas</text>
+          <rect class="n-human" x="20" y="167" width="190" height="32" rx="5"/>
+          <text x="115" y="188" text-anchor="middle">Architect's sketches</text>
+          <rect class="n-human" x="20" y="209" width="190" height="32" rx="5"/>
+          <text x="115" y="230" text-anchor="middle">Miro whiteboard</text>
+          <rect class="n-human" x="20" y="251" width="190" height="32" rx="5"/>
+          <text x="115" y="272" text-anchor="middle">Photos: sketches, sessions</text>
+          <rect class="n-human" x="20" y="293" width="190" height="32" rx="5"/>
+          <text x="115" y="314" text-anchor="middle">Specs · briefs · notes</text>
+          <line class="e" x1="210" y1="141" x2="226" y2="141"/>
+          <line class="e" x1="210" y1="183" x2="226" y2="183"/>
+          <line class="e" x1="210" y1="225" x2="226" y2="225"/>
+          <line class="e" x1="210" y1="267" x2="226" y2="267"/>
+          <line class="e" x1="210" y1="309" x2="226" y2="309"/>
+          <line class="e" x1="226" y1="141" x2="226" y2="309"/>
+          <line class="e" x1="226" y1="225" x2="286" y2="225" marker-end="url(#b1)"/>
+          <text x="256" y="216" text-anchor="middle" class="t-small">idea</text>
+
+          <!-- architect, gate 1, design -->
+          <line class="e" x1="360" y1="76" x2="360" y2="196" marker-end="url(#b1)"/>
+          <text x="366" y="150" class="t-small">next feature</text>
+          <rect class="n-agent" x="290" y="200" width="140" height="50" rx="6"/>
+          <text x="360" y="221" text-anchor="middle" class="t-strong">architect</text>
+          <text x="360" y="238" text-anchor="middle" class="t-small">per feature</text>
+          <line class="e" x1="430" y1="225" x2="438" y2="225" marker-end="url(#b1)"/>
+          <polygon class="n-gate" points="455,210 470,225 455,240 440,225"/>
+          <text x="455" y="229" text-anchor="middle" class="t-gate">1</text>
+          <line class="e" x1="470" y1="225" x2="488" y2="225" marker-end="url(#b1)"/>
+          <rect class="n-plain" x="490" y="200" width="120" height="50" rx="6"/>
+          <text x="550" y="221" text-anchor="middle" class="t-strong">feature design</text>
+          <text x="550" y="238" text-anchor="middle" class="t-small">criteria · slices</text>
+          <line class="e-dash" x1="550" y1="198" x2="550" y2="90" marker-end="url(#b1)"/>
+          <text x="544" y="150" text-anchor="end" class="t-small">ADRs, glossary</text>
+
+          <!-- owner -->
+          <line class="e" x1="350" y1="252" x2="350" y2="296" marker-end="url(#b1)"/>
+          <line class="e" x1="370" y1="298" x2="370" y2="254" marker-end="url(#b1)"/>
+          <text x="378" y="279" class="t-small">questions · answers</text>
+          <rect class="n-human" x="290" y="300" width="140" height="50" rx="6"/>
+          <text x="360" y="321" text-anchor="middle" class="t-strong">Owner</text>
+          <text x="360" y="338" text-anchor="middle" class="t-small">decides at every ◆</text>
+
+          <!-- slices -->
+          <path class="e" d="M610,225 H628 M628,162 V288"/>
+          <line class="e" x1="628" y1="162" x2="646" y2="162" marker-end="url(#b1)"/>
+          <line class="e" x1="628" y1="225" x2="646" y2="225" marker-end="url(#b1)"/>
+          <line class="e" x1="628" y1="288" x2="646" y2="288" marker-end="url(#b1)"/>
+          <text x="650" y="130" class="t-small">slices, one at a time</text>
+          <line class="e" x1="1000" y1="88" x2="1000" y2="136" marker-end="url(#b1)"/>
+          <text x="994" y="116" text-anchor="end" class="t-small">read at every step</text>
+
+          <rect class="n-frame" x="650" y="140" width="390" height="44" rx="6"/>
+          <text x="662" y="167" class="t-strong">Slice A</text>
+          <line class="e" x1="720" y1="162" x2="1026" y2="162"/>
+          <rect class="n-chip" x="720" y="150" width="56" height="24" rx="4"/><text x="748" y="166" text-anchor="middle" class="t-chip">plan</text>
+          <polygon class="n-gate" points="790,153 799,162 790,171 781,162"/>
+          <rect class="n-chip" x="806" y="150" width="56" height="24" rx="4"/><text x="834" y="166" text-anchor="middle" class="t-chip">build</text>
+          <rect class="n-chip" x="876" y="150" width="56" height="24" rx="4"/><text x="904" y="166" text-anchor="middle" class="t-chip">review</text>
+          <polygon class="n-gate" points="946,153 955,162 946,171 937,162"/>
+          <rect class="n-chip-auto" x="962" y="150" width="66" height="24" rx="4"/><text x="995" y="166" text-anchor="middle" class="t-chip">merged</text>
+
+          <rect class="n-frame" x="650" y="203" width="390" height="44" rx="6"/>
+          <text x="662" y="230" class="t-strong">Slice B</text>
+          <line class="e" x1="720" y1="225" x2="1026" y2="225"/>
+          <rect class="n-chip" x="720" y="213" width="56" height="24" rx="4"/><text x="748" y="229" text-anchor="middle" class="t-chip">plan</text>
+          <polygon class="n-gate" points="790,216 799,225 790,234 781,225"/>
+          <rect class="n-chip" x="806" y="213" width="56" height="24" rx="4"/><text x="834" y="229" text-anchor="middle" class="t-chip">build</text>
+          <rect class="n-chip" x="876" y="213" width="56" height="24" rx="4"/><text x="904" y="229" text-anchor="middle" class="t-chip">review</text>
+          <polygon class="n-gate" points="946,216 955,225 946,234 937,225"/>
+          <rect class="n-chip-auto" x="962" y="213" width="66" height="24" rx="4"/><text x="995" y="229" text-anchor="middle" class="t-chip">merged</text>
+
+          <rect class="n-frame" x="650" y="266" width="390" height="44" rx="6"/>
+          <text x="662" y="293" class="t-strong">Slice C</text>
+          <line class="e" x1="720" y1="288" x2="1026" y2="288"/>
+          <rect class="n-chip" x="720" y="276" width="56" height="24" rx="4"/><text x="748" y="292" text-anchor="middle" class="t-chip">plan</text>
+          <polygon class="n-gate" points="790,279 799,288 790,297 781,288"/>
+          <rect class="n-chip" x="806" y="276" width="56" height="24" rx="4"/><text x="834" y="292" text-anchor="middle" class="t-chip">build</text>
+          <rect class="n-chip" x="876" y="276" width="56" height="24" rx="4"/><text x="904" y="292" text-anchor="middle" class="t-chip">review</text>
+          <polygon class="n-gate" points="946,279 955,288 946,297 937,288"/>
+          <rect class="n-chip-auto" x="962" y="276" width="66" height="24" rx="4"/><text x="995" y="292" text-anchor="middle" class="t-chip">merged</text>
+
+          <!-- learning loop -->
+          <path class="e-dash" d="M995,310 V392 H1050 V52 H1044" marker-end="url(#b1)"/>
+          <text x="1046" y="412" text-anchor="end" class="t-small">retro: lesson → rule, profile or hook</text>
+        </svg>
+      </div>
+      <figcaption>The architect runs once per feature: it gathers the human input, takes the next feature from the plan, asks the owner and cuts the approved design into slices. Each slice then runs plan, build and review in a fresh session, with the owner deciding at the gates. Retros turn repeated mistakes into project rules. The next diagram shows the steps, reviewers and gates in detail.</figcaption>
+    </figure>
+  </section>
 
   <section>
     <div class="head"><div class="label">Overview</div><h2>From idea to deploy</h2></div>
@@ -494,56 +607,9 @@ claude plugin install sliceflow@caipiridev-plugins</pre>
     </div>
   </section>
 
-  <details class="brief">
-    <summary>Brief for another AI or a colleague</summary>
-    <pre id="brief-text">Sliceflow is an agentic development workflow for Claude Code, packaged as a plugin.
-
-Process: /sliceflow:architect -> /sliceflow:build-slice -> /sliceflow:review-slice, one thin vertical slice at a time. Fresh session from design to build and between slices; the feature design is the hand-over and carries the slice state, checked against git and the PR when resuming.
-
-Tiers: light (local, reversible: no design, code review only), standard (design, critique, code review; architecture review for structural slices), critical (auth, permissions, money, personal data, migrations, integrations, irreversible: deeper design, all reviewers, optional second model). Claude proposes, I confirm.
-
-Architect: bounded grill. Facts are looked up, not asked; at most 5 questions per round, 2 rounds (4 critical). What/why questions get no AI recommendation; how questions get a recommendation with counter-argument, assumptions, cost if wrong and reversibility. The decision log records owner / accepted recommendation / delegated, one line per decision. Open questions are typed blocking / deferred / delegated.
-
-UX step (features with a UI): between what/why and how. Users and context first; consistency with the existing app beats external best practice; the ux-expert subagent researches concrete interaction problems on the web (generic queries, sources cited); result: flows, view x state table, microcopy, accessibility (default WCAG 2.2 AA), UX acceptance criteria; visuals asked up front (ux.visuals: ask, none, wireframe, mockup; overridable per feature or session): low-fi HTML wireframes or a mockup in the app's look.
-
-Subagents (no shell, no edits): architecture-reviewer, code-reviewer, security-reviewer, ux-expert (plus web search). Architecture and UX critique the design before gate 1 and each challenges the riskiest accepted recommendation; slice reviewers run in parallel by tier on a review package.
-
-Five human gates: 1 design, 2 plan (plan mode), 3 commit/push/PR (permission ask), 4 merge (deny; branch protection is the real wall), 5 deploy (deny; no production credentials). Secrets and generated files protected by Read+Edit deny rules; all tested with tests/guarantees.sh --live.
-
-One design per feature instead of PRD + RFC + ADR: Part 1 what and why (frozen at gate 1), Part 2 how, Part 3 state; compact (about one page) for small standard features, full under a size budget (default 15 KB); ADRs only when earned.
-
-Done means proven: acceptance criteria have IDs and evidence from the current state; the evidence lives in the PR. Each project adds .claude/sliceflow.json, permission rules and CLAUDE.md. A weekly radar routine proposes changes via PR; I decide.</pre>
-    <button class="copy" id="copy-brief" type="button">Copy brief</button>
-  </details>
-
   <footer>
     <p>Source of truth: <code>docs/guide.md</code> in the <a href="https://github.com/tom42332/sliceflow-agentic-workflow">sliceflow-agentic-workflow</a> repo. This page summarises it.</p>
     <p>Version 0.3.2 · updated 10 December 2026 · Claude Code 2.1.x</p>
   </footer>
 </main>
 
-<script>
-(function () {
-  var btn = document.getElementById('copy-brief');
-  var text = document.getElementById('brief-text');
-  if (!btn || !text) return;
-  function selectFallback() {
-    var range = document.createRange();
-    range.selectNodeContents(text);
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    btn.textContent = 'Selected, press Cmd+C to copy';
-  }
-  btn.addEventListener('click', function () {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text.textContent.trim()).then(function () {
-          btn.textContent = 'Copied';
-          setTimeout(function () { btn.textContent = 'Copy brief'; }, 2000);
-        }, selectFallback);
-      } else { selectFallback(); }
-    } catch (e) { selectFallback(); }
-  });
-})();
-</script>
