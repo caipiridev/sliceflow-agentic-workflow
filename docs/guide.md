@@ -97,7 +97,7 @@ The live tests run against the plugin's `templates/settings.json` by default. `S
 | Gate 4: no merge | `deny` `gh pr merge`, pushes to `main`; `ask` `gh api` | `HEAD:main`, `feature:main`, `gh pr merge` blocked | Bare `git push` while on `main`; Claude uses the owner's GitHub token. **Branch protection on `main` is the real boundary** |
 | Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | `gh workflow run deploy-…`, `terraform apply`, `az group delete` denied (not just failed) | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
 | Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
-| Typecheck before stop | Stop hook | hook tests | Blocks once per stop and only for errors in changed files; missing tool or pre-existing errors are reported, not blocked |
+| Typecheck before stop | Stop hook | hook tests | Runs only when Claude edited matching files since the last check in this session; blocks once per stop and only for errors in those files; missing tool or pre-existing errors are reported, not blocked |
 | Reviewers read-only | agent `tools`: Read, Grep, Glob (no shell, no edits); they read a review package in `.sliceflow-review/` | `tests/guarantees.sh` checks the agent files | They read whatever the repo contains, but cannot run or change anything |
 
 `deny` rules apply in every permission mode, including bypass. Protected paths (`.claude/`, `.git/`) prompt in default and acceptEdits mode, but **not in bypass mode**, so never run sliceflow projects with `--dangerously-skip-permissions`.
@@ -188,7 +188,7 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | `design.budgetKB`           | architect, architecture reviewer | Size budget of a full-form design in KB (default 15) |
 | `ux.*`                      | architect, review, ux-expert | `rounds` (UX step budget, default 1), `accessibility` (bar, default WCAG 2.2 AA), `designSystem` (path to component/design-system docs), `uiPaths` (where UI code lives: triggers the UX review), `visuals` (`ask` · `none` · `wireframe` · `mockup`, default `ask`; a choice for the feature or session wins) |
 | `checks.formatFile` / `lintFile` + `*Extensions` | PostToolUse hook | Per-file commands, `{file}` = edited file          |
-| `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs if matching files changed                                      |
+| `checks.typecheck` + `typecheckExtensions` | Stop hook   | Runs when Claude edited matching files since the last check       |
 | `checks.all`, `checks.extra`| build, review       | Full local gate; slower extras (e.g. SAST in Docker)                |
 | `humanReviewAreas`          | security reviewer, PR | Areas that always need a human reviewer                           |
 | `review.*`                  | review, reviewers   | Security standard, security triggers, architecture triggers (paths that make a standard slice structural, so it gets the architecture reviewer), extra checklist items |
@@ -198,7 +198,7 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 ## 8. A feature end to end
 
 1. **Design.** `/sliceflow:architect Monthly membership fees with invoice export` → 5-line context summary, proposed tier and form (compact/full), UX step yes/no → grill what/why → UX step (users and context, `ux-expert` research, flows and states, UX criteria, wireframes if useful) → grill how → options and decision log → feature design with criteria, slices and tiers → critiques (architecture, UX) → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
-2. **Build.** `/clear`, then `/sliceflow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn. Ends with an evidence table.
+2. **Build.** `/clear`, then `/sliceflow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn in which it edited code. Ends with an evidence table.
 3. **Review.** `/sliceflow:review-slice` → checks → review package with design excerpt → reviewers by tier (architecture only for structural standard slices), in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → **Gate 3**.
 4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
 5. **Retro** every few slices: repeated mistake → line in `CLAUDE.md` or the profile; reviewer noise or blind spot → `review.*` or the agent file; rule that must never break → hook or permission; harmless prompts → allow rules (`/fewer-permission-prompts`).
@@ -229,6 +229,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
+- **0.3.7 (2026-12-11):** Faster in existing projects: the typecheck hook runs only when Claude edited matching files (`Edit`/`Write`) since the last check in this session. Before, it ran after every turn as soon as any matching file was uncommitted, so the owner's own work in progress triggered a full typecheck after each answer, even during the architect interview. The record of edited files lives in `.git/sliceflow/` and is cleared after two days. Changes made only through shell commands are still caught by `checks.all` at the end of the build and in the review.
 - **0.3.6 (2026-12-11):** One-page overview hosted at **sliceflow.caipiri.dev** (GitHub Pages, built from `docs/site/index.html`), with a new big-picture diagram: people decide in the top lane, Claude Code works in the lane below, with skills, hooks and subagents marked at each step.
 - **0.3.5 (2026-12-10):** The repo moved to the GitHub organisation `caipiridev`: install with `claude plugin marketplace add caipiridev/sliceflow-agentic-workflow`. Old links redirect; marketplace and plugin names are unchanged.
 - **0.3.4 (2026-12-10):** The plugin moved to `plugins/sliceflow/` with its own README (commands, examples, what it does in your project) and icon, ready for the plugin directory; guide, web version and radar stay in the repo outside the plugin. Install commands are unchanged.

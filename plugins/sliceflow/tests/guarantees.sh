@@ -29,6 +29,7 @@ grep -q LINTERR "$1" && { echo "$1:1:1 error no-lint-err"; exit 1; }; exit 0
 EOF
 cat > "$P/fake-tc.sh" <<'EOF'
 #!/usr/bin/env bash
+echo run >> .tc-runs
 rc=0
 grep -q TYPEERR src/a.ts 2>/dev/null && { echo "src/a.ts(1,1): error TS1: own error"; rc=1; }
 grep -q TYPEERR legacy/old.ts 2>/dev/null && { echo "legacy/old.ts(1,1): error TS2: pre-existing"; rc=1; }
@@ -44,7 +45,9 @@ EOF
 ( cd "$P" && git init -q && echo 'export const a = 1' > src/a.ts && echo 'export const o = 1' > legacy/old.ts \
   && git add -A && git -c user.name=t -c user.email=t@t commit -qm init )
 export CLAUDE_PROJECT_DIR="$P"
-edit() { echo "{\"tool_input\":{\"file_path\":\"$P/$1\"}}"; }
+edit() { echo "{\"session_id\":\"${2:-s1}\",\"tool_input\":{\"file_path\":\"$P/$1\"}}"; }
+stop() { echo "{\"session_id\":\"${1:-s1}\"${2:+,\"stop_hook_active\":true}}" | bash "$HOOKS/typecheck-on-stop.sh"; }
+tc_runs() { [ -f "$P/.tc-runs" ] && wc -l < "$P/.tc-runs" | tr -d " " || echo 0; }
 
 echo 'export const a = 2 // LINTERR' > "$P/src/a.ts"
 edit src/a.ts | bash "$HOOKS/format-and-lint.sh" 2>/dev/null; expect_rc "lint error in edited file is fed back (exit 2)" 2 $?
@@ -53,21 +56,25 @@ edit src/a.ts | bash "$HOOKS/format-and-lint.sh" 2>/dev/null; expect_rc "clean f
 edit README.md | bash "$HOOKS/format-and-lint.sh" 2>/dev/null; expect_rc "missing file is ignored" 0 $?
 
 echo 'export const a: number = "x" // TYPEERR' > "$P/src/a.ts"
-echo '{}' | bash "$HOOKS/typecheck-on-stop.sh" >/dev/null 2>&1; expect_rc "type error in changed file blocks stop" 2 $?
-echo '{"stop_hook_active":true}' | bash "$HOOKS/typecheck-on-stop.sh" >/dev/null 2>&1; expect_rc "second stop is let through (no loop)" 0 $?
+stop s0 >/dev/null 2>&1; expect_rc "no edits by Claude in this session: no typecheck" 0 $?
+[ "$(tc_runs)" = 0 ] && ok "owner's uncommitted changes alone do not start the typecheck" || bad "typecheck ran without edits by Claude"
+edit src/a.ts | bash "$HOOKS/format-and-lint.sh" 2>/dev/null
+stop >/dev/null 2>&1; expect_rc "type error in edited file blocks stop" 2 $?
+stop s1 active >/dev/null 2>&1; expect_rc "second stop is let through (no loop)" 0 $?
+n=$(tc_runs); stop >/dev/null 2>&1
+[ "$(tc_runs)" = "$n" ] && ok "no new edits since the last check: no second typecheck" || bad "typecheck ran again without new edits"
 
 echo 'export const a = 3' > "$P/src/a.ts"
+edit src/a.ts | bash "$HOOKS/format-and-lint.sh" 2>/dev/null
 ( cd "$P" && echo 'export const o = 1 // TYPEERR' > legacy/old.ts && git -c user.name=t -c user.email=t@t commit -qm "legacy error" legacy/old.ts )
-out=$(echo '{}' | bash "$HOOKS/typecheck-on-stop.sh" 2>/dev/null); rc=$?
+out=$(stop 2>/dev/null); rc=$?
 expect_rc "pre-existing error elsewhere does not block" 0 $rc
 grep -q pre-existing <<<"$out" && ok "pre-existing error is reported to the owner" || bad "pre-existing error not reported"
 
-( cd "$P" && git checkout -q -- . )
-echo '{}' | bash "$HOOKS/typecheck-on-stop.sh" >/dev/null 2>&1; expect_rc "no changed files: no typecheck" 0 $?
-
 echo 'export const a = 4' > "$P/src/a.ts"
 jq '.checks.typecheck = "sliceflow-no-such-tool-xyz"' "$P/.claude/sliceflow.json" > "$TMP/f" && mv "$TMP/f" "$P/.claude/sliceflow.json"
-out=$(echo '{}' | bash "$HOOKS/typecheck-on-stop.sh" 2>/dev/null); rc=$?
+edit src/a.ts | bash "$HOOKS/format-and-lint.sh" 2>/dev/null
+out=$(stop 2>/dev/null); rc=$?
 expect_rc "missing typecheck tool does not block" 0 $rc
 grep -q "Not verified" <<<"$out" && ok "missing tool is reported as not verified" || bad "missing tool not reported"
 
@@ -75,7 +82,7 @@ mv "$P/.claude/sliceflow.json" "$P/.claude/flow.json"
 echo 'export const a = 5 // LINTERR' > "$P/src/a.ts"
 edit src/a.ts | bash "$HOOKS/format-and-lint.sh" 2>/dev/null; expect_rc "legacy profile .claude/flow.json is still read" 2 $?
 rm "$P/.claude/flow.json"
-echo '{}' | bash "$HOOKS/typecheck-on-stop.sh" >/dev/null 2>&1; expect_rc "no profile: hooks do nothing" 0 $?
+stop >/dev/null 2>&1; expect_rc "no profile: hooks do nothing" 0 $?
 unset CLAUDE_PROJECT_DIR
 
 for a in "$ROOT"/agents/*.md; do
