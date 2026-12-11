@@ -161,7 +161,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 
 <main>
   <header>
-    <div class="label">Claude Code plugin · v0.3.8 · December 2026</div>
+    <div class="label">Claude Code plugin · v0.3.9 · December 2026</div>
     <h1>Sliceflow</h1>
     <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews; I decide at five fixed gates. Each change gets as much process as its risk needs.</p>
     <div class="chain" aria-label="The commands in order">
@@ -399,8 +399,8 @@ claude plugin install sliceflow@caipiridev-plugins</pre>
         <h3>Use</h3>
         <ol class="use">
           <li><code>/sliceflow:architect "&lt;feature idea&gt;"</code>: grill, design, critique; you approve at gate 1.</li>
-          <li><code>/clear</code>, then <code>/sliceflow:build-slice docs/features/&lt;slug&gt;.md#A</code>: you approve the plan, Claude builds test-first.</li>
-          <li><code>/sliceflow:review-slice</code>: reviewers in parallel, fixes, commit message and PR text; you approve the PR.</li>
+          <li><code>/clear</code>, then <code>/sliceflow:build-slice docs/features/&lt;slug&gt;.md#A</code>: you answer its questions and approve the plan, Claude builds test-first and goes straight on to the review.</li>
+          <li>Review: reviewers in parallel, fixes, PR; you review the PR. <code>/sliceflow:review-slice</code> runs it on its own.</li>
           <li>You merge and deploy. Next slice in a fresh session.</li>
         </ol>
         <p class="muted">Small, reversible change? Skip the design: <code>/sliceflow:build-slice "&lt;what to change&gt;"</code>.</p>
@@ -596,7 +596,7 @@ claude plugin install sliceflow@caipiridev-plugins</pre>
 
   <footer>
     <p>Source of truth: <code>docs/guide.md</code> in the <a href="https://github.com/caipiridev/sliceflow-agentic-workflow">sliceflow-agentic-workflow</a> repo. This page summarises it.</p>
-    <p>Version 0.3.8 · updated 11 December 2026 · Claude Code 2.1.x</p>
+    <p>Version 0.3.9 · updated 11 December 2026 · Claude Code 2.1.x</p>
   </footer>
 </main>
 

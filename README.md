@@ -39,8 +39,8 @@ Update later with `claude plugin marketplace update caipiridev-plugins` and `cla
 ```text
 /sliceflow:architect "<feature idea>"                   # grill, design, critique → Gate 1: approve the design
 /clear
-/sliceflow:build-slice docs/features/<slug>.md#A        # plan → Gate 2, then test-first build
-/sliceflow:review-slice                                 # reviewers, fixes, commit message, PR text → Gate 3
+/sliceflow:build-slice docs/features/<slug>.md#A        # questions + plan → Gate 2, then build and review on its own → PR (Gate 3)
+/sliceflow:review-slice                                 # only to review on its own: reviewers, fixes, PR → Gate 3
 # you merge (Gate 4) and deploy (Gate 5); next slice in a fresh session
 
 /sliceflow:build-slice "<small, reversible change>"     # light change: no design, code review only
