@@ -2,7 +2,7 @@
 
 An agentic development workflow for Claude Code. Claude designs, builds and reviews; you decide at five fixed gates. Each feature is designed once, cut into thin vertical slices, and every slice is planned, built test-first and reviewed by read-only subagents with a fresh context before you approve the pull request.
 
-Full guide: [docs/guide.md](https://github.com/caipiridev/sliceflow-agentic-workflow/blob/main/docs/guide.md) · one-page overview: [web version](https://claude.ai/artifact/2Bj4BTiF5ZzGnC5tiX9NMk)
+Full guide: [docs/guide.md](https://github.com/caipiridev/sliceflow-agentic-workflow/blob/main/docs/guide.md) · one-page overview: [sliceflow.caipiri.dev](https://sliceflow.caipiri.dev)
 
 ## Requirements
 

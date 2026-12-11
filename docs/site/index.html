@@ -101,6 +101,14 @@ svg .n-plain { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
 svg .n-human { fill: var(--human-soft); stroke: var(--human); stroke-width: 1.5; }
 svg .n-frame { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
 svg .n-chip-auto { fill: var(--surface); stroke: var(--auto); stroke-width: 1; }
+svg .lane-h { fill: var(--human-soft); }
+svg .lane-c { fill: var(--agent-soft); }
+svg .p-human { fill: var(--human); }
+svg .n-step { fill: var(--surface); stroke: var(--agent); stroke-width: 1.5; }
+svg .n-tool { fill: var(--bg); stroke: var(--auto); stroke-width: 1; }
+svg .n-term { fill: var(--surface); stroke: var(--agent); stroke-width: 1.5; }
+svg .e-human { stroke: var(--human); stroke-width: 2; fill: none; }
+svg .t-lane { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--muted); }
 svg .e { stroke: currentColor; stroke-width: 1.5; fill: none; }
 svg .e-dash { stroke: currentColor; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
 svg .e-faint { stroke: var(--line); stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; }
@@ -153,7 +161,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 
 <main>
   <header>
-    <div class="label">Claude Code plugin · v0.3.5 · December 2026</div>
+    <div class="label">Claude Code plugin · v0.3.6 · December 2026</div>
     <h1>Sliceflow</h1>
     <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews; I decide at five fixed gates. Each change gets as much process as its risk needs.</p>
     <div class="chain" aria-label="The commands in order">
@@ -171,119 +179,98 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
   </header>
 
   <section>
-    <div class="head"><div class="label">Big picture</div><h2>From scattered input to shipped slices</h2></div>
+    <div class="head"><div class="label">Big picture</div><h2>People decide, Claude does the legwork</h2></div>
     <figure>
       <div class="figwrap">
-        <svg viewBox="0 0 1060 425" role="img" aria-label="Human input (ideas from the product owner and the customer, the architect's sketches, Miro whiteboards, photos of sketches and workshop sessions, specs and notes) becomes a feature idea for the architect. The architect takes the next feature from the plan, reads the project context (CLAUDE.md and rules, the sliceflow profile, ADRs and glossary, DESIGN.md with the UI style), asks the owner, and after gate 1 writes a feature design cut into slices; it also writes ADRs and glossary entries back to the repo. Each slice runs plan, build and review with human gates, one at a time. Retros feed lessons back into the project context.">
+        <svg viewBox="0 0 1060 462" role="img" aria-label="Two lanes. In the people lane, the product owner and the customer bring ideas, sketches and whiteboards, and the developer answers Claude's questions and approves at three points: the design, the plan of each slice, and the pull request, merge and deploy. Permission rules enforce these approvals. In the Claude Code lane, Claude asks and designs with the architect skill and critique subagents, then for each slice plans with the build-slice skill, builds test-first while hooks lint and typecheck every edit, and reviews with read-only reviewer subagents, slice by slice. Underneath, the repo is the memory read at every step: CLAUDE.md, project rules, decisions, glossary, UI style and the project profile.">
           <defs>
-            <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
           </defs>
 
-          <!-- project context band -->
-          <rect class="n-auto" x="250" y="16" width="790" height="72" rx="8"/>
-          <text x="264" y="38" class="t-strong">Project context</text>
-          <text x="392" y="38" class="t-small">files in the repo, read at every step</text>
-          <rect class="n-chip-auto" x="295" y="50" width="130" height="26" rx="4"/>
-          <text x="360" y="67" text-anchor="middle" class="t-chip">plan.md · features</text>
-          <rect class="n-chip-auto" x="440" y="50" width="130" height="26" rx="4"/>
-          <text x="505" y="67" text-anchor="middle" class="t-chip">CLAUDE.md · rules</text>
-          <rect class="n-chip-auto" x="585" y="50" width="130" height="26" rx="4"/>
-          <text x="650" y="67" text-anchor="middle" class="t-chip">sliceflow.json</text>
-          <rect class="n-chip-auto" x="730" y="50" width="130" height="26" rx="4"/>
-          <text x="795" y="67" text-anchor="middle" class="t-chip">ADRs · glossary</text>
-          <rect class="n-chip-auto" x="875" y="50" width="150" height="26" rx="4"/>
-          <text x="950" y="67" text-anchor="middle" class="t-chip">DESIGN.md · UI style</text>
+          <!-- lanes -->
+          <rect class="lane-h" x="16" y="16" width="1028" height="180" rx="12"/>
+          <rect class="lane-c" x="16" y="212" width="1028" height="180" rx="12"/>
+          <text x="34" y="42" class="t-lane">People</text>
+          <text x="34" y="238" class="t-lane">Claude Code</text>
 
-          <!-- human input -->
-          <text x="20" y="112" class="t-strong">Human input</text>
-          <rect class="n-human" x="20" y="125" width="190" height="32" rx="5"/>
-          <text x="115" y="146" text-anchor="middle">PO · customer ideas</text>
-          <rect class="n-human" x="20" y="167" width="190" height="32" rx="5"/>
-          <text x="115" y="188" text-anchor="middle">Architect's sketches</text>
-          <rect class="n-human" x="20" y="209" width="190" height="32" rx="5"/>
-          <text x="115" y="230" text-anchor="middle">Miro whiteboard</text>
-          <rect class="n-human" x="20" y="251" width="190" height="32" rx="5"/>
-          <text x="115" y="272" text-anchor="middle">Photos: sketches, sessions</text>
-          <rect class="n-human" x="20" y="293" width="190" height="32" rx="5"/>
-          <text x="115" y="314" text-anchor="middle">Specs · briefs · notes</text>
-          <line class="e" x1="210" y1="141" x2="226" y2="141"/>
-          <line class="e" x1="210" y1="183" x2="226" y2="183"/>
-          <line class="e" x1="210" y1="225" x2="226" y2="225"/>
-          <line class="e" x1="210" y1="267" x2="226" y2="267"/>
-          <line class="e" x1="210" y1="309" x2="226" y2="309"/>
-          <line class="e" x1="226" y1="141" x2="226" y2="309"/>
-          <line class="e" x1="226" y1="225" x2="286" y2="225" marker-end="url(#b1)"/>
-          <text x="256" y="216" text-anchor="middle" class="t-small">idea</text>
+          <!-- product owner and customer -->
+          <circle class="p-human" cx="152" cy="72" r="13"/>
+          <path class="p-human" d="M128,112 a24,24 0 0 1 48,0 z"/>
+          <circle class="p-human" cx="182" cy="72" r="13"/>
+          <path class="p-human" d="M158,112 a24,24 0 0 1 48,0 z"/>
+          <text x="167" y="140" text-anchor="middle" class="t-strong">Product owner · customer</text>
+          <text x="167" y="158" text-anchor="middle" class="t-small">ideas · sketches · whiteboards</text>
 
-          <!-- architect, gate 1, design -->
-          <line class="e" x1="360" y1="76" x2="360" y2="196" marker-end="url(#b1)"/>
-          <text x="366" y="150" class="t-small">next feature</text>
-          <rect class="n-agent" x="290" y="200" width="140" height="50" rx="6"/>
-          <text x="360" y="221" text-anchor="middle" class="t-strong">architect</text>
-          <text x="360" y="238" text-anchor="middle" class="t-small">per feature</text>
-          <line class="e" x1="430" y1="225" x2="438" y2="225" marker-end="url(#b1)"/>
-          <polygon class="n-gate" points="455,210 470,225 455,240 440,225"/>
-          <text x="455" y="229" text-anchor="middle" class="t-gate">1</text>
-          <line class="e" x1="470" y1="225" x2="488" y2="225" marker-end="url(#b1)"/>
-          <rect class="n-plain" x="490" y="200" width="120" height="50" rx="6"/>
-          <text x="550" y="221" text-anchor="middle" class="t-strong">feature design</text>
-          <text x="550" y="238" text-anchor="middle" class="t-small">criteria · slices</text>
-          <line class="e-dash" x1="550" y1="198" x2="550" y2="90" marker-end="url(#b1)"/>
-          <text x="544" y="150" text-anchor="end" class="t-small">ADRs, glossary</text>
+          <!-- developer -->
+          <circle class="p-human" cx="330" cy="72" r="13"/>
+          <path class="p-human" d="M306,112 a24,24 0 0 1 48,0 z"/>
+          <text x="330" y="140" text-anchor="middle" class="t-strong">Developer (you)</text>
+          <text x="330" y="158" text-anchor="middle" class="t-small">answers · decides</text>
 
-          <!-- owner -->
-          <line class="e" x1="350" y1="252" x2="350" y2="296" marker-end="url(#b1)"/>
-          <line class="e" x1="370" y1="298" x2="370" y2="254" marker-end="url(#b1)"/>
-          <text x="378" y="279" class="t-small">questions · answers</text>
-          <rect class="n-human" x="290" y="300" width="140" height="50" rx="6"/>
-          <text x="360" y="321" text-anchor="middle" class="t-strong">Owner</text>
-          <text x="360" y="338" text-anchor="middle" class="t-small">decides at every ◆</text>
+          <!-- decision rail with gates -->
+          <line class="e-human" x1="362" y1="96" x2="990" y2="96"/>
+          <polygon class="n-gate" points="450,84 462,96 450,108 438,96"/>
+          <polygon class="n-gate" points="640,84 652,96 640,108 628,96"/>
+          <polygon class="n-gate" points="975,84 987,96 975,108 963,96"/>
+          <text x="450" y="72" text-anchor="middle" class="t-small">design</text>
+          <text x="640" y="72" text-anchor="middle" class="t-small">plan</text>
+          <text x="975" y="72" text-anchor="middle" class="t-small">PR · merge · deploy</text>
+          <text x="808" y="132" text-anchor="middle" class="t-small">◆ your approval, enforced by permission rules</text>
 
-          <!-- slices -->
-          <path class="e" d="M610,225 H628 M628,162 V288"/>
-          <line class="e" x1="628" y1="162" x2="646" y2="162" marker-end="url(#b1)"/>
-          <line class="e" x1="628" y1="225" x2="646" y2="225" marker-end="url(#b1)"/>
-          <line class="e" x1="628" y1="288" x2="646" y2="288" marker-end="url(#b1)"/>
-          <text x="650" y="130" class="t-small">slices, one at a time</text>
-          <line class="e" x1="1000" y1="88" x2="1000" y2="136" marker-end="url(#b1)"/>
-          <text x="994" y="116" text-anchor="end" class="t-small">read at every step</text>
+          <!-- people to Claude -->
+          <line class="e" x1="167" y1="166" x2="167" y2="266" marker-end="url(#c1)"/>
+          <line class="e" x1="322" y1="168" x2="322" y2="266" marker-end="url(#c1)"/>
+          <line class="e" x1="338" y1="266" x2="338" y2="170" marker-end="url(#c1)"/>
+          <text x="314" y="232" text-anchor="end" class="t-small">questions · answers</text>
 
-          <rect class="n-frame" x="650" y="140" width="390" height="44" rx="6"/>
-          <text x="662" y="167" class="t-strong">Slice A</text>
-          <line class="e" x1="720" y1="162" x2="1026" y2="162"/>
-          <rect class="n-chip" x="720" y="150" width="56" height="24" rx="4"/><text x="748" y="166" text-anchor="middle" class="t-chip">plan</text>
-          <polygon class="n-gate" points="790,153 799,162 790,171 781,162"/>
-          <rect class="n-chip" x="806" y="150" width="56" height="24" rx="4"/><text x="834" y="166" text-anchor="middle" class="t-chip">build</text>
-          <rect class="n-chip" x="876" y="150" width="56" height="24" rx="4"/><text x="904" y="166" text-anchor="middle" class="t-chip">review</text>
-          <polygon class="n-gate" points="946,153 955,162 946,171 937,162"/>
-          <rect class="n-chip-auto" x="962" y="150" width="66" height="24" rx="4"/><text x="995" y="166" text-anchor="middle" class="t-chip">merged</text>
+          <!-- gates on the path -->
+          <line class="e-faint" x1="450" y1="108" x2="450" y2="294"/>
+          <line class="e-faint" x1="640" y1="108" x2="640" y2="294"/>
+          <line class="e-faint" x1="975" y1="108" x2="975" y2="294"/>
 
-          <rect class="n-frame" x="650" y="203" width="390" height="44" rx="6"/>
-          <text x="662" y="230" class="t-strong">Slice B</text>
-          <line class="e" x1="720" y1="225" x2="1026" y2="225"/>
-          <rect class="n-chip" x="720" y="213" width="56" height="24" rx="4"/><text x="748" y="229" text-anchor="middle" class="t-chip">plan</text>
-          <polygon class="n-gate" points="790,216 799,225 790,234 781,225"/>
-          <rect class="n-chip" x="806" y="213" width="56" height="24" rx="4"/><text x="834" y="229" text-anchor="middle" class="t-chip">build</text>
-          <rect class="n-chip" x="876" y="213" width="56" height="24" rx="4"/><text x="904" y="229" text-anchor="middle" class="t-chip">review</text>
-          <polygon class="n-gate" points="946,216 955,225 946,234 937,225"/>
-          <rect class="n-chip-auto" x="962" y="213" width="66" height="24" rx="4"/><text x="995" y="229" text-anchor="middle" class="t-chip">merged</text>
+          <!-- Claude Code -->
+          <rect class="n-term" x="34" y="252" width="48" height="34" rx="6"/>
+          <text x="58" y="274" text-anchor="middle" class="t-mono">&gt;_</text>
 
-          <rect class="n-frame" x="650" y="266" width="390" height="44" rx="6"/>
-          <text x="662" y="293" class="t-strong">Slice C</text>
-          <line class="e" x1="720" y1="288" x2="1026" y2="288"/>
-          <rect class="n-chip" x="720" y="276" width="56" height="24" rx="4"/><text x="748" y="292" text-anchor="middle" class="t-chip">plan</text>
-          <polygon class="n-gate" points="790,279 799,288 790,297 781,288"/>
-          <rect class="n-chip" x="806" y="276" width="56" height="24" rx="4"/><text x="834" y="292" text-anchor="middle" class="t-chip">build</text>
-          <rect class="n-chip" x="876" y="276" width="56" height="24" rx="4"/><text x="904" y="292" text-anchor="middle" class="t-chip">review</text>
-          <polygon class="n-gate" points="946,279 955,288 946,297 937,288"/>
-          <rect class="n-chip-auto" x="962" y="276" width="66" height="24" rx="4"/><text x="995" y="292" text-anchor="middle" class="t-chip">merged</text>
+          <rect class="n-step" x="120" y="270" width="290" height="52" rx="7"/>
+          <text x="265" y="292" text-anchor="middle" class="t-strong">asks · designs</text>
+          <text x="265" y="310" text-anchor="middle" class="t-small">one design per feature, cut into slices</text>
+          <rect class="n-step" x="490" y="270" width="110" height="52" rx="7"/>
+          <text x="545" y="292" text-anchor="middle" class="t-strong">plans</text>
+          <text x="545" y="310" text-anchor="middle" class="t-small">per slice</text>
+          <rect class="n-step" x="680" y="270" width="110" height="52" rx="7"/>
+          <text x="735" y="292" text-anchor="middle" class="t-strong">builds</text>
+          <text x="735" y="310" text-anchor="middle" class="t-small">test-first</text>
+          <rect class="n-step" x="820" y="270" width="120" height="52" rx="7"/>
+          <text x="880" y="292" text-anchor="middle" class="t-strong">reviews</text>
+          <text x="880" y="310" text-anchor="middle" class="t-small">fresh eyes</text>
 
-          <!-- learning loop -->
-          <path class="e-dash" d="M995,310 V392 H1050 V52 H1044" marker-end="url(#b1)"/>
-          <text x="1046" y="412" text-anchor="end" class="t-small">retro: lesson → rule, profile or hook</text>
+          <line class="e" x1="410" y1="296" x2="488" y2="296" marker-end="url(#c1)"/>
+          <line class="e" x1="600" y1="296" x2="678" y2="296" marker-end="url(#c1)"/>
+          <line class="e" x1="790" y1="296" x2="818" y2="296" marker-end="url(#c1)"/>
+          <line class="e" x1="940" y1="296" x2="975" y2="296"/>
+
+          <!-- what each step uses -->
+          <rect class="n-tool" x="148" y="334" width="234" height="22" rx="4"/>
+          <text x="265" y="349" text-anchor="middle" class="t-chip">architect skill · critic subagents</text>
+          <rect class="n-tool" x="478" y="334" width="134" height="22" rx="4"/>
+          <text x="545" y="349" text-anchor="middle" class="t-chip">build-slice skill</text>
+          <rect class="n-tool" x="664" y="334" width="142" height="22" rx="4"/>
+          <text x="735" y="349" text-anchor="middle" class="t-chip">hooks: lint · types</text>
+          <rect class="n-tool" x="812" y="334" width="136" height="22" rx="4"/>
+          <text x="880" y="349" text-anchor="middle" class="t-chip">reviewer subagents</text>
+
+          <!-- slice loop -->
+          <path class="e-dash" d="M880,356 V370 H545 V360" marker-end="url(#c1)"/>
+          <text x="712" y="384" text-anchor="middle" class="t-small">slice by slice</text>
+
+          <!-- repo memory -->
+          <rect class="n-auto" x="16" y="408" width="1028" height="44" rx="10"/>
+          <text x="34" y="435" class="t-strong">The repo is the memory</text>
+          <text x="214" y="435" class="t-small">read at every step: CLAUDE.md · project rules · decisions (ADRs) · glossary · UI style (DESIGN.md) · project profile</text>
         </svg>
       </div>
-      <figcaption>The architect runs once per feature: it gathers the human input, takes the next feature from the plan, asks the owner and cuts the approved design into slices. Each slice then runs plan, build and review in a fresh session, with the owner deciding at the gates. Retros turn repeated mistakes into project rules. The next diagram shows the steps, reviewers and gates in detail.</figcaption>
+      <figcaption>People bring the ideas and make every decision that matters. Claude Code designs the feature together with you, then plans, builds and reviews it one slice at a time. Skills drive each step, hooks check every edit, read-only subagents judge with fresh eyes, and permission rules hold the approvals. The diagram below shows the mechanics in detail.</figcaption>
     </figure>
   </section>
 
@@ -609,7 +596,7 @@ claude plugin install sliceflow@caipiridev-plugins</pre>
 
   <footer>
     <p>Source of truth: <code>docs/guide.md</code> in the <a href="https://github.com/caipiridev/sliceflow-agentic-workflow">sliceflow-agentic-workflow</a> repo. This page summarises it.</p>
-    <p>Version 0.3.5 · updated 10 December 2026 · Claude Code 2.1.x</p>
+    <p>Version 0.3.6 · updated 11 December 2026 · Claude Code 2.1.x</p>
   </footer>
 </main>
 

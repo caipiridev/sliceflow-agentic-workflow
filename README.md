@@ -8,7 +8,7 @@ Claude does the legwork: it explores, designs, writes code and tests, and runs t
 
 <sub>One slice at a time. \*Only for features with a user interface. Slice reviewers run by risk: code always; architecture for critical and structural slices; security for critical slices and sensitive diffs; UX for UI slices.</sub>
 
-**Read more:** [docs/guide.md](docs/guide.md) (the full guide, source of truth) · [web version](https://claude.ai/artifact/2Bj4BTiF5ZzGnC5tiX9NMk) (one-page overview; source in `docs/site/index.html`)
+**Read more:** [docs/guide.md](docs/guide.md) (the full guide, source of truth) · [sliceflow.caipiri.dev](https://sliceflow.caipiri.dev) (one-page overview; source in `docs/site/index.html`, published by `.github/workflows/pages.yml`)
 
 ## Why sliceflow
 
@@ -108,6 +108,7 @@ All reviewers have Read, Grep and Glob only (`ux-expert` also web search): no sh
 | `docs/`              | Guide, upgrade notes, overview image, web version source; not part of the plugin |
 | `radar/`             | Weekly research routine (repo tool, not part of the plugin): sources, log of evaluated items, reports (via PR) |
 | `.github/workflows/radar-notify.yml` | Telegram message when the radar opens its PR (secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) |
+| `.github/workflows/pages.yml` | Publishes `docs/site/index.html` to https://sliceflow.caipiri.dev on every merge to `main` |
 
 Project-specific facts (stack, paths, language, checks) live in each project's `.claude/sliceflow.json`; protection rules in its `.claude/settings.json`. Formerly called `flow`; `docs/upgrade-0.3.md` moves a project over.
 

@@ -1,0 +1,62 @@
+# Publishes docs/site/index.html as https://sliceflow.caipiri.dev (GitHub Pages).
+# The page is written as a fragment (it is also published as a claude.ai artifact),
+# so this job wraps it in a document with a small reset, favicon and share metadata.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/site/**"
+      - "plugins/sliceflow/.claude-plugin/icon.png"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build page
+        run: |
+          mkdir -p _site
+          {
+            cat <<'HEAD'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+          <meta name="description" content="Sliceflow: an agentic development workflow for Claude Code. People decide at fixed gates; Claude designs, builds and reviews one thin slice at a time.">
+          <meta property="og:title" content="Sliceflow · Agentic Development Workflow">
+          <meta property="og:description" content="People decide, Claude does the legwork: a Claude Code plugin with enforced human gates, fresh-context reviewers and one lean design per feature.">
+          <meta property="og:image" content="https://sliceflow.caipiri.dev/icon.png">
+          <meta property="og:url" content="https://sliceflow.caipiri.dev/">
+          <link rel="icon" type="image/png" href="icon.png">
+          <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+          </head>
+          <body>
+          HEAD
+            cat docs/site/index.html
+            printf '%s\n' '</body>' '</html>'
+          } > _site/index.html
+          cp plugins/sliceflow/.claude-plugin/icon.png _site/icon.png
+          echo "sliceflow.caipiri.dev" > _site/CNAME
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
