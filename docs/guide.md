@@ -229,6 +229,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
+- **0.3.6 (2026-12-11):** One-page overview hosted at **sliceflow.caipiri.dev** (GitHub Pages, built from `docs/site/index.html`), with a new big-picture diagram: people decide in the top lane, Claude Code works in the lane below, with skills, hooks and subagents marked at each step.
 - **0.3.5 (2026-12-10):** The repo moved to the GitHub organisation `caipiridev`: install with `claude plugin marketplace add caipiridev/sliceflow-agentic-workflow`. Old links redirect; marketplace and plugin names are unchanged.
 - **0.3.4 (2026-12-10):** The plugin moved to `plugins/sliceflow/` with its own README (commands, examples, what it does in your project) and icon, ready for the plugin directory; guide, web version and radar stay in the repo outside the plugin. Install commands are unchanged.
 - **0.3.3 (2026-12-10):** `frontend-design` stays optional and per project: `/sliceflow:init` offers it for UIs whose style isn't settled, and a design refresh without it names how to enable it.
