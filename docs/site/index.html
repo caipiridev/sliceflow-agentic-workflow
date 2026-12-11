@@ -161,7 +161,7 @@ footer { font-size: 0.88rem; color: var(--muted); border-top: 1px solid var(--li
 
 <main>
   <header>
-    <div class="label">Claude Code plugin · v0.3.7 · December 2026</div>
+    <div class="label">Claude Code plugin · v0.3.8 · December 2026</div>
     <h1>Sliceflow</h1>
     <p class="lead">How I build software with Claude Code. Claude designs, builds and reviews; I decide at five fixed gates. Each change gets as much process as its risk needs.</p>
     <div class="chain" aria-label="The commands in order">
@@ -520,7 +520,7 @@ claude plugin install sliceflow@caipiridev-plugins</pre>
         <tbody>
           <tr><td><span class="gate-no"><span>1</span></span>Design</td><td><span class="enf soft">instruction</span> skill stops and asks</td><td>Instruction only. Changing criteria or slices later reopens gate 1.</td></tr>
           <tr><td><span class="gate-no"><span>2</span></span>Plan</td><td><span class="enf hard">plan mode</span> no edits before approval</td><td>–</td></tr>
-          <tr><td><span class="gate-no"><span>3</span></span>Commit · PR</td><td><span class="enf hard">ask</span> <code>git commit</code>, <code>git push</code>, <code>gh pr create</code></td><td>Unusual invocations (<code>sh -c "…"</code>) may not match.</td></tr>
+          <tr><td><span class="gate-no"><span>3</span></span>Commit · PR</td><td><span class="enf hard">hook</span> secret scan before <code>git push</code> and <code>gh pr create</code>; I review the PR (or <span class="enf hard">ask</span> for each step)</td><td>Matches command text; the scanner knows credential patterns, not personal data.</td></tr>
           <tr><td><span class="gate-no"><span>4</span></span>Merge</td><td><span class="enf hard">deny</span> <code>gh pr merge</code>, pushes to main; <code>gh api</code> asks</td><td>A bare <code>git push</code> on main. Branch protection is the real wall.</td></tr>
           <tr><td><span class="gate-no"><span>5</span></span>Deploy</td><td><span class="enf hard">deny</span> deploy and infra commands</td><td>Claude uses the owner's cloud login. Real wall: no production credentials in its shell.</td></tr>
           <tr><td>Secrets</td><td><span class="enf hard">deny</span> <code>Read</code> and <code>Edit</code> on <code>.env…</code></td><td><code>grep -r</code> on a non-gitignored <code>.env</code>; closed by the Bash sandbox.</td></tr>
@@ -596,7 +596,7 @@ claude plugin install sliceflow@caipiridev-plugins</pre>
 
   <footer>
     <p>Source of truth: <code>docs/guide.md</code> in the <a href="https://github.com/caipiridev/sliceflow-agentic-workflow">sliceflow-agentic-workflow</a> repo. This page summarises it.</p>
-    <p>Version 0.3.7 · updated 11 December 2026 · Claude Code 2.1.x</p>
+    <p>Version 0.3.8 · updated 11 December 2026 · Claude Code 2.1.x</p>
   </footer>
 </main>
 

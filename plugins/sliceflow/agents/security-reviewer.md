@@ -21,7 +21,7 @@ The caller prepared `.sliceflow-review/` in the project root (gitignored): `diff
 - **Tokens and public links:** entropy, expiry, single purpose, no enumeration, constant-time compare.
 - **Outbound side effects (mail, webhooks, payments):** idempotent, deduplicated, safe modes respected in non-production.
 - **Personal data:** none in logs; audit, retention and export rules respected.
-- **Secrets and supply chain:** no secrets in code or fixtures; new dependencies justified and per the project's age/audit policy; CI permissions minimal, actions pinned.
+- **Secrets and supply chain:** no secrets in code or fixtures; no real personal data (e.g. from production queries) in fixtures, seeds, tests or docs; new dependencies justified and per the project's age/audit policy; CI permissions minimal, actions pinned.
 - **Infrastructure:** least privilege, no public exposure, no cost surprises.
 - Plus every item in `review.security` from the profile.
 

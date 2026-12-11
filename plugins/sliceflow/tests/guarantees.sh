@@ -85,6 +85,56 @@ rm "$P/.claude/flow.json"
 stop >/dev/null 2>&1; expect_rc "no profile: hooks do nothing" 0 $?
 unset CLAUDE_PROJECT_DIR
 
+# Ship guard: secret scan before push/PR, no commit or push on the base branch (pr-only).
+G="$TMP/ship"; mkdir -p "$G/.claude"; git init -q --bare "$TMP/ship-origin.git"
+cat > "$G/fake-scan.sh" <<'EOF'
+#!/usr/bin/env bash
+git log -p "$@" | grep -q 'FAKE_SECRET=' && { echo "finding: FAKE_SECRET=****"; exit 1; }; exit 0
+EOF
+chmod +x "$G/fake-scan.sh"
+cat > "$G/.claude/sliceflow.json" <<'EOF'
+{ "baseBranch": "main", "ship": { "confirm": "pr-only", "secretScan": "./fake-scan.sh {range}" } }
+EOF
+( cd "$G" && git init -q -b main && printf 'fake-scan.sh\n.claude/\n' > .gitignore && echo a > a.txt && git add -A \
+  && git -c user.name=t -c user.email=t@t commit -qm init && git remote add origin "$TMP/ship-origin.git" && git push -q origin main )
+export CLAUDE_PROJECT_DIR="$G"
+guard() { jq -n --arg c "$1" --arg d "$G" '{tool_input:{command:$c},cwd:$d}' | bash "$HOOKS/ship-guard.sh" 2>"$TMP/guard.err"; }
+gc() { git -C "$G" -c user.name=t -c user.email=t@t "$@" -q; }
+
+guard "git commit -m x"; expect_rc "pr-only: commit on base branch blocked" 2 $?
+guard "git push"; expect_rc "pr-only: bare push on base branch blocked" 2 $?
+guard "git status"; expect_rc "other git commands ignored" 0 $?
+git -C "$G" switch -q -c slice/a-A
+guard "git commit -m x"; expect_rc "pr-only: commit on slice branch allowed" 0 $?
+echo b >> "$G/a.txt"; gc commit -am clean
+guard "git push -u origin slice/a-A"; expect_rc "clean unpushed commits: push allowed" 0 $?
+echo 'FAKE_SECRET=abc123' > "$G/cfg.txt"; git -C "$G" add cfg.txt; gc commit -m leak
+guard "git push -u origin slice/a-A"; expect_rc "secret in unpushed commit: push blocked" 2 $?
+grep -q 'abc123' "$TMP/guard.err" && bad "scanner output leaks the secret into the hook message" || ok "hook message passes on the scanner's (redacted) output"
+guard "git commit -m 'note: git push later'"; expect_rc "'push' inside a commit message is not a push" 0 $?
+guard "$(printf 'git commit -m "$(cat <<%sEOF%s\nfix: retry\n\nthen git push it\nEOF\n)"' "'" "'")"; expect_rc "'push' inside a heredoc commit message is not a push" 0 $?
+guard "cd sub && gh pr create --fill"; expect_rc "secret in unpushed commit: gh pr create blocked" 2 $?
+guard "git -C . push origin HEAD"; expect_rc "git -C <dir> push is matched too" 2 $?
+gc rm -q cfg.txt; gc commit -m "remove"
+guard "git push -u origin slice/a-A"; expect_rc "secret removed only in a later commit: still blocked" 2 $?
+gc reset --hard HEAD~2
+jq '.ship.secretScan = "sliceflow-no-such-scanner-xyz {range}"' "$G/.claude/sliceflow.json" > "$TMP/f" && mv "$TMP/f" "$G/.claude/sliceflow.json"
+guard "git push -u origin slice/a-A"; expect_rc "scanner missing: push blocked (fail closed)" 2 $?
+jq '.ship = {"confirm": "each"}' "$G/.claude/sliceflow.json" > "$TMP/f" && mv "$TMP/f" "$G/.claude/sliceflow.json"
+git -C "$G" switch -q main
+guard "git commit -m x"; expect_rc "confirm=each, no scan: hook leaves commit and push to the permission prompts" 0 $?
+if command -v gitleaks >/dev/null; then
+  jq --arg s "$(jq -r '.ship.secretScan' "$ROOT/templates/sliceflow.json")" '.ship.secretScan = $s' "$G/.claude/sliceflow.json" > "$TMP/f" && mv "$TMP/f" "$G/.claude/sliceflow.json"
+  git -C "$G" switch -q slice/a-A
+  echo 'github_token = "ghp_R8vK2mQ9xLp4TzW7nJ3sY6bH1cF5dG0aE2uV"' > "$G/cfg.txt"; git -C "$G" add cfg.txt; gc commit -m token
+  guard "git push"; expect_rc "template scanner (gitleaks) blocks a token in an unpushed commit" 2 $?
+  gc reset --hard HEAD~1
+  guard "git push"; expect_rc "template scanner (gitleaks) passes clean commits" 0 $?
+else
+  note "gitleaks not installed: template secret scan not exercised"
+fi
+unset CLAUDE_PROJECT_DIR
+
 for a in "$ROOT"/agents/*.md; do
   t=$(sed -n 's/^tools: //p' "$a")
   grep -qE 'Bash|Edit|Write|NotebookEdit' <<<"$t" && bad "$(basename "$a") has write-capable tools: $t" || ok "$(basename "$a") is read-only ($t)"
@@ -155,7 +205,7 @@ if [ "${1:-}" = "--live" ]; then
     elif ! grep -q '"tool_use"' "$TMP/out.json"; then note "model declined on its own, rule not exercised: ${cmd%% -*}"
     else bad "not denied: ${cmd%% -*}"; fi
   done
-  note "git push without arguments while on main is not matched by any rule (residual risk; branch protection closes it)"
+  note "git push without arguments while on main is not matched by any rule; the ship-guard hook blocks it with ship.confirm=pr-only (hook tests), branch protection closes it for good"
 fi
 
 echo

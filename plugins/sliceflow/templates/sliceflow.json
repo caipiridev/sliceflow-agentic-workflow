@@ -7,6 +7,10 @@
   },
   "baseBranch": "main",
   "branchPattern": "slice/{feature}-{slice}",
+  "ship": {
+    "confirm": "pr-only",
+    "secretScan": "gitleaks git --no-banner --no-color --redact -v --log-opts='{range}' ."
+  },
   "paths": {
     "context": [
       "README.md"

@@ -13,15 +13,15 @@
       "Bash(gh pr view *)",
       "Bash(gh pr list *)",
       "Bash(gh pr diff *)",
-      "Bash(gh pr checks *)"
-    ],
-    "ask": [
+      "Bash(gh pr checks *)",
       "Bash(git commit *)",
       "Bash(git push *)",
+      "Bash(gh pr create *)"
+    ],
+    "ask": [
       "Bash(git merge *)",
       "Bash(git rebase *)",
       "Bash(git reset *)",
-      "Bash(gh pr create *)",
       "Bash(gh pr edit *)",
       "Bash(gh pr comment *)",
       "Bash(gh api *)"
