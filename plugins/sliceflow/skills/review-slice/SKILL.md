@@ -1,6 +1,6 @@
 ---
 name: review-slice
-description: Review the current slice branch with independent read-only reviewer subagents in parallel, triage and fix findings, re-run the local gate, then prepare commit message and PR description for the owner (Gate 3).
+description: Review the current slice branch with independent read-only reviewer subagents in parallel, triage and fix findings, re-run the local gate, then commit, push and open the PR for the owner's review, or ask first, per ship.confirm (Gate 3).
 argument-hint: "[base branch]"
 disable-model-invocation: true
 ---
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Base: `$ARGUMENTS` (empty = `baseBranch` from `.claude/sliceflow.json`, else `main`) · branch: !`git branch --show-current`
 
-Read `CLAUDE.md` and `.claude/sliceflow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`). This session may be the one that built the slice: fixing review findings here is fine, the reviewers bring the fresh view.
+Read `CLAUDE.md` and `.claude/sliceflow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`, `ship.*`). This session may be the one that built the slice: fixing review findings here is fine, the reviewers bring the fresh view.
 
 ## 1. Gate first
 
@@ -54,7 +54,7 @@ One table: finding · reviewer · severity · decision (**fix** / **reject** wit
 
 After fixes, run `checks.all` again, then `checks.extra` (slower checks such as SAST in Docker; ask before the first run in a session if they are not pre-approved), and refresh the evidence table. Results must match the final state of the branch.
 
-## 6. Gate 3 — prepare for the owner
+## 6. Gate 3 — ship to the owner's PR review
 
 Show, in `language.docs`:
 
@@ -63,4 +63,9 @@ Show, in `language.docs`:
 3. the proposed commit message (project conventions, no AI attribution unless the project wants it),
 4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list and the evidence table as its own section (add the section if the template has none).
 
-Ask: **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well. Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. After the PR is opened, update the design: the slice's PR column, "Current state" in at most three lines (PR link, next action: owner merges), and one line per reviewer under "Review" only if the slice's review changed the design. The evidence table and the triage live in the PR, not in the design. Then delete `.sliceflow-review/`. The slice becomes `merged` when a later session or the owner sees the PR merged.
+Then, by `ship.confirm`:
+
+- **`pr-only`**: commit, push and open the PR without asking; the owner reviews the PR, which is Gate 3. Ask instead, as with `each`, when a criterion is not `passed`, a triage item is still **ask owner**, `ship.secretScan` is empty, or the owner said so in this session. The `ship-guard` hook scans the unpushed commits for secrets and blocks the push on findings: then remove the secret from the commits (not just the working tree), tell the owner, never print it, and never work around the hook.
+- **`each`** (default when the key is missing): ask **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well.
+
+Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. After the PR is opened, update the design: the slice's PR column, "Current state" in at most three lines (PR link, next action: owner merges), and one line per reviewer under "Review" only if the slice's review changed the design. The evidence table and the triage live in the PR, not in the design. Then delete `.sliceflow-review/`. The slice becomes `merged` when a later session or the owner sees the PR merged.

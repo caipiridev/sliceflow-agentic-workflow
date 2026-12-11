@@ -76,11 +76,13 @@ The feature design carries the state: a status and PR per slice (`pending · in 
 | ---- | ---------------------------- | --------------------------------------------------------------------------- |
 | 1    | Design: what, why, slices    | `/sliceflow:architect` stops and asks; status "approved" in the design            |
 | 2    | Plan for one slice           | Plan mode: nothing is edited before the approval prompt                     |
-| 3    | Commit, push, PR             | Permission rules `ask` on `git commit`, `git push`, `gh pr create`          |
+| 3    | Commit, push, PR             | `ship.confirm`: `pr-only` = you review the PR, Claude ships without asking; `each` = permission rules `ask` on `git commit`, `git push`, `gh pr create`. Either way the ship-guard hook scans unpushed commits for secrets |
 | 4    | Merge                        | Permission rule `deny` on `gh pr merge` (plus branch protection, if available) |
 | 5    | Deploy, cloud changes        | Permission rules `deny` on the project's deploy and infrastructure commands  |
 
-Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 rely on permission rules, which have limits (below).
+Gate 1 relies on the skill's instructions and Gate 2 on plan mode. Gates 3–5 rely on permission rules and hooks, which have limits (below).
+
+**Why `pr-only` is the default.** Confirming commit, push and PR one by one adds waiting time but little safety: the PR is where you actually look at the change. What a PR review can't undo is the push itself: a pushed secret stays reachable (a GitHub PR can be closed, not deleted, and its commits stay under `refs/pull/N/head`), so it has to be rotated. That's why `pr-only` replaces the three prompts with a deterministic check before the push, not with nothing. The scan finds credentials, not personal data: real production data in fixtures remains a reviewer and owner topic.
 
 ### What is actually enforced
 
@@ -93,8 +95,8 @@ The live tests run against the plugin's `templates/settings.json` by default. `S
 | Secrets not read | `deny` `Read(./.env…)` | Read tool, `cat` blocked | `grep -r` reads a non-gitignored `.env`. Closed by the Bash sandbox (`sandbox.filesystem.denyRead`), tested; off by default because it also restricts network |
 | Secrets not changed | `deny` `Edit(./.env…)` (a `Read` deny alone does **not** stop `echo > .env`) | Bash redirect blocked | Scripts that open files themselves |
 | Lockfiles, generated files | `deny` `Edit(./package-lock.json)`, `Edit(./pnpm-lock.yaml)`, `Edit(./**/*.tfvars)` per project | Edit/Write on each lockfile and on `infra/dev.tfvars` blocked | Same as above; package managers still rewrite lockfiles on install, which is intended |
-| Gate 3: commit, push, PR | `ask` rules | `gh api` asks | Unusual invocations (`sh -c "git commit …"`) may not match |
-| Gate 4: no merge | `deny` `gh pr merge`, pushes to `main`; `ask` `gh api` | `HEAD:main`, `feature:main`, `gh pr merge` blocked | Bare `git push` while on `main`; Claude uses the owner's GitHub token. **Branch protection on `main` is the real boundary** |
+| Gate 3: commit, push, PR | `pr-only`: `allow` rules + `ship-guard` PreToolUse hook (secret scan of commits not on any remote before `git push`/`gh pr create`, fails closed; no commit or push on the base branch). `each`: `ask` rules | hook tests with a fake scanner and, if installed, gitleaks; `gh api` asks | Hook and rules match command text: unusual invocations (`sh -c "git push …"`, scripts) may slip through. The scanner finds known credential patterns, not every secret and no personal data |
+| Gate 4: no merge | `deny` `gh pr merge`, pushes to `main`; `ask` `gh api`; with `pr-only` the ship guard also blocks pushes from the base branch | `HEAD:main`, `feature:main`, `gh pr merge` blocked | Bare `git push` while on `main` with `each` (it prompts); Claude uses the owner's GitHub token. **Branch protection on `main` is the real boundary** |
 | Gate 5: no deploy | `deny` deploy/infra commands; `ask` `gh api` | `gh workflow run deploy-…`, `terraform apply`, `az group delete` denied (not just failed) | Claude uses the owner's cloud login. Real boundary: no production credentials in the shell Claude runs in |
 | Lint after edits | PostToolUse hook | hook tests | Quality check, not security: skipped without profile or `jq` |
 | Typecheck before stop | Stop hook | hook tests | Runs only when Claude edited matching files since the last check in this session; blocks once per stop and only for errors in those files; missing tool or pre-existing errors are reported, not blocked |
@@ -183,6 +185,8 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 | `owner`                     | skills, reviewers   | How to address the decision maker                                   |
 | `language.docs` / `.code`   | all                 | Language of docs, questions, commit and PR texts / of code          |
 | `baseBranch`, `branchPattern` | build, review     | Branching                                                           |
+| `ship.confirm`              | review, ship-guard hook | Gate 3: `pr-only` (commit, push, PR without asking; you review the PR; no commit or push on the base branch) or `each` (ask for each; default when missing) |
+| `ship.secretScan`           | ship-guard hook     | Command run before `git push`/`gh pr create`; `{range}` = commits not on any remote. Template: gitleaks. Findings or a scanner that can't run block the push. Empty = no scan (`pr-only` then falls back to asking) |
 | `paths.*`                   | all                 | `context`, `features`, `featureTemplate`, `decisions`, `glossary`, `rules`, `plan`, `prTemplate` |
 | `grill.*`                   | architect, build    | Questions per round, rounds, rounds for critical, `highRiskTopics` (= what makes a change critical) |
 | `design.budgetKB`           | architect, architecture reviewer | Size budget of a full-form design in KB (default 15) |
@@ -199,7 +203,7 @@ All keys are optional. Without a profile, the skills use defaults and the hooks 
 
 1. **Design.** `/sliceflow:architect Monthly membership fees with invoice export` → 5-line context summary, proposed tier and form (compact/full), UX step yes/no → grill what/why → UX step (users and context, `ux-expert` research, flows and states, UX criteria, wireframes if useful) → grill how → options and decision log → feature design with criteria, slices and tiers → critiques (architecture, UX) → **Gate 1** (impossible while a blocking question is open). Bring the whiteboard: paste a photo, or let Claude read the Miro board via MCP.
 2. **Build.** `/clear`, then `/sliceflow:build-slice docs/features/membership-fees.md#A` → plan in plan mode, one proof per criterion → **Gate 2** → branch → failing test, implementation, green, per criterion. Hooks format and lint every edit; the typecheck runs when Claude finishes a turn in which it edited code. Ends with an evidence table.
-3. **Review.** `/sliceflow:review-slice` → checks → review package with design excerpt → reviewers by tier (architecture only for structural standard slices), in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → **Gate 3**.
+3. **Review.** `/sliceflow:review-slice` → checks → review package with design excerpt → reviewers by tier (architecture only for structural standard slices), in parallel → triage (fix / reject with reason / ask) → checks again → evidence of the final state, commit message, PR text → secret scan → PR opened for your review (**Gate 3**; with `each`, Claude asks first).
 4. **Ship.** CI, then you merge (**Gate 4**) and deploy (**Gate 5**).
 5. **Retro** every few slices: repeated mistake → line in `CLAUDE.md` or the profile; reviewer noise or blind spot → `review.*` or the agent file; rule that must never break → hook or permission; harmless prompts → allow rules (`/fewer-permission-prompts`).
 
@@ -210,7 +214,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 1. Install once per machine: `/plugin marketplace add caipiridev/sliceflow-agentic-workflow` and `/plugin install sliceflow@caipiridev-plugins`.
 2. In the project: `/init` (Claude Code's own) if there is no `CLAUDE.md`, then `/sliceflow:init`.
 3. Review the generated profile and permissions; add deny rules for anything irreversible in this project.
-4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `SLICEFLOW_SETTINGS=<project>/.claude/settings.json plugins/sliceflow/tests/guarantees.sh --live` from the plugin repo.
+4. Restart the session and test once: read and edit `.env`, introduce a lint error and a type error, try `gh pr merge`, and with `pr-only` a commit on the base branch. Each must be blocked or prompt. For the plugin itself: `tests/guarantees.sh` (hooks, free) and `tests/guarantees.sh --live` (permission template, a few small model calls). To prove this project's rules with real runs: `SLICEFLOW_SETTINGS=<project>/.claude/settings.json plugins/sliceflow/tests/guarantees.sh --live` from the plugin repo.
 5. First feature through all three skills, then a short retro.
 
 ## 10. Optional extensions
@@ -229,6 +233,7 @@ The process also learns from outside: the **radar** (`radar/README.md`) is a wee
 
 ## 11. Changelog
 
+- **0.3.8 (2026-12-11):** Gate 3 without three prompts. New profile block `ship`: with `confirm: "pr-only"` (the new template default) Claude commits, pushes and opens the PR at the end of `/sliceflow:review-slice` and you review the PR; it still asks when a criterion isn't `passed`, a triage item waits for you or no secret scan is set. New PreToolUse hook `ship-guard`: before `git push` and `gh pr create` it runs `ship.secretScan` (template: gitleaks) over the commits not yet on any remote and blocks on findings or when the scanner can't run; with `pr-only` it also blocks commit and push on the base branch, which closes the bare-`git push`-on-`main` gap. `confirm: "each"` (and a missing key) keeps the old behaviour. The security reviewer now also looks for real personal data in fixtures and tests. **Existing projects** keep asking until you switch: install gitleaks, add `"ship": {"confirm": "pr-only", "secretScan": "gitleaks git --no-banner --no-color --redact -v --log-opts='{range}' ."}` to `.claude/sliceflow.json`, move `Bash(git commit *)`, `Bash(git push *)`, `Bash(gh pr create *)` from `ask` to `allow` in `.claude/settings.json`, update the Gate 3 line in `CLAUDE.md` from `templates/CLAUDE-workflow.md`, and restart the session.
 - **0.3.7 (2026-12-11):** Faster in existing projects: the typecheck hook runs only when Claude edited matching files (`Edit`/`Write`) since the last check in this session. Before, it ran after every turn as soon as any matching file was uncommitted, so the owner's own work in progress triggered a full typecheck after each answer, even during the architect interview. The record of edited files lives in `.git/sliceflow/` and is cleared after two days. Changes made only through shell commands are still caught by `checks.all` at the end of the build and in the review.
 - **0.3.6 (2026-12-11):** One-page overview hosted at **sliceflow.caipiri.dev** (GitHub Pages, built from `docs/site/index.html`), with a new big-picture diagram: people decide in the top lane, Claude Code works in the lane below, with skills, hooks and subagents marked at each step.
 - **0.3.5 (2026-12-10):** The repo moved to the GitHub organisation `caipiridev`: install with `claude plugin marketplace add caipiridev/sliceflow-agentic-workflow`. Old links redirect; marketplace and plugin names are unchanged.

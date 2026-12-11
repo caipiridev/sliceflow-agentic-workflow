@@ -12,7 +12,7 @@ Claude does the legwork: it explores, designs, writes code and tests, and runs t
 
 ## Why sliceflow
 
-- **Gates that are enforced, not just requested.** Commit, push and PR prompt; merge and deploy are denied. These are Claude Code permission rules, tested with real Claude runs (`plugins/sliceflow/tests/guarantees.sh --live`), with their known gaps documented.
+- **Gates that are enforced, not just requested.** You review the PR, and a secret scan must pass before anything is pushed (or, if you prefer, commit, push and PR each prompt); merge and deploy are denied. These are Claude Code permission rules, tested with real Claude runs (`plugins/sliceflow/tests/guarantees.sh --live`), with their known gaps documented.
 - **Decisions you actually make.** What and why are asked without an AI recommendation. Every how-recommendation comes with its strongest counter-argument, the cost of being wrong and whether it is reversible. The decision log records whether you decided, accepted a recommendation or delegated, and a reviewer challenges the riskiest recommendation you accepted.
 - **Fresh eyes judge.** Reviewers are read-only subagents that see the result and the design, never the conversation that produced them.
 - **Process proportionate to risk.** Light, standard and critical tiers decide how much design and review a change gets; the gates stay the same.
@@ -64,7 +64,7 @@ Claude proposes the tier, you confirm. Only you can downgrade a high-risk change
 | ---- | -------- | ----------- |
 | 1 | Design: what, why, slices | the skill stops and asks; no approval while a blocking question is open |
 | 2 | Plan for one slice | plan mode: nothing is edited before approval |
-| 3 | Commit, push, PR | permission rules: `ask` |
+| 3 | Commit, push, PR | you review the PR; a hook scans unpushed commits for secrets and blocks the push (`ship.confirm: "each"`: permission rules `ask` for each step) |
 | 4 | Merge | permission rules: `deny` (branch protection is the real wall) |
 | 5 | Deploy, cloud changes | permission rules: `deny` (no production credentials in Claude's shell is the real wall) |
 
