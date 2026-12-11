@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Base: `$ARGUMENTS` (empty = `baseBranch` from `.claude/sliceflow.json`, else `main`) · branch: !`git branch --show-current`
 
-Read `CLAUDE.md` and `.claude/sliceflow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`, `ship.*`). This session may be the one that built the slice: fixing review findings here is fine, the reviewers bring the fresh view.
+Read `CLAUDE.md` and `.claude/sliceflow.json` (`checks.all`, `checks.extra`, `review.*`, `humanReviewAreas`, `paths.prTemplate`, `language.*`, `ship.*`). This session may be the one that built the slice (`/sliceflow:build-slice` continues here on its own when the build is green): fixing review findings here is fine, the reviewers bring the fresh view.
 
 ## 1. Gate first
 
@@ -48,7 +48,7 @@ Give each: the base branch, the feature design path, the slice and its criterion
 
 ## 4. Triage
 
-One table: finding · reviewer · severity · decision (**fix** / **reject** with reason / **ask owner**). Fix the "fix" items. Never drop a finding silently: rejected ones go into the PR's known risks or to the owner.
+One table: finding · reviewer · severity · decision (**fix** / **reject** with reason / **ask owner**). Fix the "fix" items. Never drop a finding silently: rejected ones go into the PR's known risks or to the owner. Don't interrupt the review for an **ask owner** item: finish fixing and re-checking first, then ask all of them together at Gate 3 in one round, each with your proposal. Reserve **ask owner** for what you may not decide (scope, a design decision, an accepted risk); a fix with an obvious answer is **fix**.
 
 ## 5. Gate again
 
@@ -61,11 +61,11 @@ Show, in `language.docs`:
 1. summary of the change and the triage table,
 2. check results and the **evidence table** of the final state. If a criterion is not `passed`, say so first: the slice is not done, and the owner decides whether it ships anyway (record that decision in the design),
 3. the proposed commit message (project conventions, no AI attribution unless the project wants it),
-4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list and the evidence table as its own section (add the section if the template has none).
+4. the PR description from `paths.prTemplate` (if any), with the human-review checkboxes ticked from the security reviewer's list and the evidence table as its own section (add the section if the template has none). Add, if there are any: the decisions Claude took during the build (`.sliceflow-review/decisions.md`) under "Decisions made by Claude", and `pending` manual checks as unticked checkboxes under "For the owner to verify", at the top.
 
 Then, by `ship.confirm`:
 
-- **`pr-only`**: commit, push and open the PR without asking; the owner reviews the PR, which is Gate 3. Ask instead, as with `each`, when a criterion is not `passed`, a triage item is still **ask owner**, `ship.secretScan` is empty, or the owner said so in this session. The `ship-guard` hook scans the unpushed commits for secrets and blocks the push on findings: then remove the secret from the commits (not just the working tree), tell the owner, never print it, and never work around the hook.
+- **`pr-only`**: commit, push and open the PR without asking; the owner reviews the PR, which is Gate 3. Ask instead, as with `each`, when a criterion is `failed` or `not run` (a `pending` manual check is not a reason: it is in the PR as a to-do), a triage item is still **ask owner**, `ship.secretScan` is empty, or the owner said so in this session. The `ship-guard` hook scans the unpushed commits for secrets and blocks the push on findings: then remove the secret from the commits (not just the working tree), tell the owner, never print it, and never work around the hook.
 - **`each`** (default when the key is missing): ask **commit, push and open the PR?** Each of these needs the owner's OK; the permission settings ask as well.
 
 Before adding commits to a branch with an existing PR, check it isn't merged yet (`gh pr view`). Never merge. After the PR is opened, update the design: the slice's PR column, "Current state" in at most three lines (PR link, next action: owner merges), and one line per reviewer under "Review" only if the slice's review changed the design. The evidence table and the triage live in the PR, not in the design. Then delete `.sliceflow-review/`. The slice becomes `merged` when a later session or the owner sees the PR merged.

@@ -4,6 +4,10 @@
 
 ## Tests
 
+## Decisions made by Claude
+
+<!-- Implementation choices taken during the build without asking. "None" is a valid answer. -->
+
 ## Impact on data and integrations
 
 <!-- Schema, migrations, external services. "None" is a valid answer. -->
