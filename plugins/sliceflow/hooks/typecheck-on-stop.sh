@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Stop (quality check, not a security boundary):
-# if files with .checks.typecheckExtensions changed in the working tree, run
-# .checks.typecheck. Claude has to continue (exit 2) only for errors in files it
-# changed; pre-existing errors elsewhere and a missing tool never block.
+# if Claude edited files with .checks.typecheckExtensions (Edit/Write, recorded by
+# format-and-lint.sh) since the last check in this session, run .checks.typecheck.
+# Turns without such edits and the owner's own uncommitted changes never trigger it.
+# Claude has to continue (exit 2) only for errors in files it edited in this
+# session; pre-existing errors elsewhere and a missing tool never block.
 # At most one forced continuation per stop (stop_hook_active), and Claude Code
 # caps repeated Stop blocks on its own.
 set -uo pipefail
@@ -17,9 +19,13 @@ cmd=$(profile '.checks.typecheck')
 exts=$(profile '.checks.typecheckExtensions | join("|")')
 [ -z "$cmd" ] || [ -z "$exts" ] && exit 0
 cd "$CLAUDE_PROJECT_DIR" || exit 0
-git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+dir=$(state_dir) || exit 0
+find "$dir" -type f -mtime +2 -delete 2>/dev/null   # forget old sessions
+key=$(session_key "$input")
+[ -f "$dir/$key.dirty" ] || exit 0                 # no code edits since the last check
+rm -f "$dir/$key.dirty"
 
-changed=$( { git diff --name-only HEAD; git ls-files --others --exclude-standard; } 2>/dev/null | grep -E "\.($exts)\$" | sort -u || true)
+changed=$(sort -u "$dir/$key.edited" 2>/dev/null | grep -E "\.($exts)\$" || true)
 [ -z "$changed" ] && exit 0
 
 out=$(eval "$cmd" 2>&1); rc=$?

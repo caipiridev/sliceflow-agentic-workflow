@@ -44,7 +44,7 @@ Per acceptance criterion: failing test → smallest change that passes → run t
 - Respect the architecture in CLAUDE.md (where domain logic lives, module entry points, contracts).
 - Changed business rule, glossary term or decision → update the doc in the same branch.
 - Generated files (migrations, lockfiles) only through their generator.
-- The sliceflow hooks format and lint every edited file, and the typecheck runs when you finish a turn. Fix causes. Never add suppressions, `.skip`, or weaker assertions to get green.
+- The sliceflow hooks format and lint every edited file, and the typecheck runs when you finish a turn in which you edited code. Fix causes. Never add suppressions, `.skip`, or weaker assertions to get green.
 - Independent parts that don't touch the same files (e.g. backend and frontend once the contract is fixed) may go to parallel subagents with `isolation: worktree`.
 - **Stuck?** If something can't be solved within the slice (missing dependency, broken tooling, an unanswered question), stop trying. Set the slice to `blocked`, write what blocks it and the next action into "Current state", and tell the owner. Blocked is a valid outcome; a faked green is not.
 

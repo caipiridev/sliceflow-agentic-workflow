@@ -8,9 +8,20 @@ source "$(dirname "$0")/lib.sh"
 [ -f "$PROFILE" ] || exit 0
 command -v jq >/dev/null || exit 0
 
-file=$(jq -r '.tool_input.file_path // empty')
+input=$(cat)
+file=$(jq -r '.tool_input.file_path // empty' <<<"$input")
 [ -z "$file" ] || [ ! -f "$file" ] && exit 0
 case "$file" in */node_modules/* | */dist/* | */build/* | */.git/*) exit 0 ;; esac
+
+# Remember the edit for the Stop hook's typecheck (see state_dir in lib.sh).
+case "$file" in
+  "$CLAUDE_PROJECT_DIR"/*)
+    if has_ext "$file" '.checks.typecheckExtensions' && dir=$(state_dir); then
+      key=$(session_key "$input")
+      echo "${file#"$CLAUDE_PROJECT_DIR"/}" >> "$dir/$key.edited"
+      : > "$dir/$key.dirty"
+    fi ;;
+esac
 
 fmt=$(profile '.checks.formatFile')
 if [ -n "$fmt" ] && has_ext "$file" '.checks.formatExtensions'; then
