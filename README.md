@@ -26,13 +26,13 @@ Claude does the legwork: it explores, designs, writes code and tests, and runs t
 claude plugin marketplace add caipiridev/sliceflow-agentic-workflow
 claude plugin install sliceflow@caipiridev-plugins
 
-# once per project, inside Claude Code
+# once per project, inside Claude Code (again after an update)
 /sliceflow:init
 ```
 
 Requires Claude Code, `git` and `jq`. `/sliceflow:init` reads the stack, asks up to four questions and proposes the project profile (`.claude/sliceflow.json`), permission rules and docs folders. Restart Claude Code afterwards so the rules load.
 
-Update later with `claude plugin marketplace update caipiridev-plugins` and `claude plugin update sliceflow@caipiridev-plugins`, then restart. Project-side changes between versions: `docs/upgrade-<version>.md`.
+Update later with `claude plugin marketplace update caipiridev-plugins` and `claude plugin update sliceflow@caipiridev-plugins`, then restart and run `/sliceflow:init` again in each project: it compares the project with the current templates and proposes only what is missing, on a branch of its own.
 
 ## Usage
 
