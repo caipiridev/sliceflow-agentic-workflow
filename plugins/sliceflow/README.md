@@ -15,7 +15,7 @@ Claude Code, `git` and `jq`. Without `jq` or a project profile the hooks do noth
 | `/sliceflow:init` | Once per project: reads the stack, asks up to four questions, proposes the project profile, permission rules and docs folders |
 | `/sliceflow:architect "<feature>"` | Bounded interview, UX step for user-facing features, one feature design with acceptance criteria and slices, independent critique, your approval (gate 1) |
 | `/sliceflow:build-slice <design>#<slice>` | Plan mode (gate 2), then a test-first build of one slice |
-| `/sliceflow:review-slice` | Parallel read-only reviewers by risk tier, fixes, commit message and PR text (gate 3) |
+| `/sliceflow:review-slice` | Parallel read-only reviewers by risk tier, fixes, PR (gate 3); runs on its own after a green build |
 
 ## Examples
 
