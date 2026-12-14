@@ -23,3 +23,13 @@ Every evaluated item, newest first. Verdict: propose · watch · reject.
 | 2026-12-07 | plugin validate warns on bin/; plugin eval load fix (2.1.336) | https://code.claude.com/docs/en/changelog | reject | Flow has no bin/; evals already on watch |
 | 2026-12-07 | Auto mode checks more Bash; claude -p exit on unchecked (2.1.336/337) | https://code.claude.com/docs/en/changelog | reject | Flow doesn't use auto mode or -p |
 | 2026-12-07 | IDC study on Claude Code business value | https://claude.com/blog | reject | Marketing, no practice |
+| 2026-12-14 | Unhobbling agent harnesses; /doctor prompt-audit | https://claude.dev/blog/unhobbling-agent-harnesses/ | watch | No emphatic MUST/NEVER in plugins; run the audit once, full post not read |
+| 2026-12-14 | Risk-based human review (PRs doubled every 45 days) | https://claude.dev/blog/our-prs-doubled-every-45-days/ | watch | Compare with tiers; listing summary only |
+| 2026-12-14 | Auto mode ignores skill/command/agent hook approvals (2.1.345/346) | https://code.claude.com/docs/en/changelog | watch | Flow hooks are plugin-level, unaffected; keep it that way |
+| 2026-12-14 | Plan mode suggested only when unclear (2.1.345) | https://code.claude.com/docs/en/changelog | reject | Check build-slice still enters plan mode |
+| 2026-12-14 | Sandbox credentials off by default (2.1.341) | https://code.claude.com/docs/en/changelog | reject | Helps the secret-read gap already on watch |
+| 2026-12-14 | accept-edits asks before mv (2.1.340) | https://code.claude.com/docs/en/changelog | reject | Flow has no headless runs |
+| 2026-12-14 | Workflow resume (2.1.345) | https://code.claude.com/docs/en/changelog | reject | Workflows already on watch |
+| 2026-12-14 | /code-review REVIEW.md in cloud (2.1.341) | https://code.claude.com/docs/en/changelog | reject | Native review still only watched |
+| 2026-12-14 | Skill frontmatter 64 KB limit (2.1.340) | https://code.claude.com/docs/en/changelog | reject | Flow far below limit |
+| 2026-12-14 | Claude Tag GA, WAG standard, multi-agent governance, Managed Agents | https://claude.com/blog | reject | Not relevant to flow |
