@@ -30,21 +30,27 @@ claude plugin install sliceflow@caipiridev-plugins
 /sliceflow:init
 ```
 
-Requires Claude Code, `git` and `jq`. `/sliceflow:init` reads the stack, asks up to four questions and proposes the project profile (`.claude/sliceflow.json`), permission rules and docs folders. Restart Claude Code afterwards so the rules load.
+Requires Claude Code, `git`, `jq`, the GitHub CLI `gh` (for the PR) and `gitleaks` (the template's secret scan before a push: if the scanner can't run, the push is blocked; set `ship.secretScan` to use another one). `/sliceflow:init` reads the stack, asks up to four questions and proposes the project profile (`.claude/sliceflow.json`), permission rules and docs folders. Restart Claude Code afterwards so the rules load.
+
+Then check once that the protection works: reading `.env`, a lint error, a type error and `gh pr merge` must each be blocked or prompt. Add a `deny` rule for anything irreversible in your project.
 
 Update later with `claude plugin marketplace update caipiridev-plugins` and `claude plugin update sliceflow@caipiridev-plugins`, then restart and run `/sliceflow:init` again in each project: it compares the project with the current templates and proposes only what is missing, on a branch of its own.
 
 ## Usage
 
 ```text
-/sliceflow:architect "<feature idea>"                   # grill, design, critique → Gate 1: approve the design
+/sliceflow:architect "<feature idea>"
 /clear
-/sliceflow:build-slice docs/features/<slug>.md#A        # questions + plan → Gate 2, then build and review on its own → PR (Gate 3)
-/sliceflow:review-slice                                 # only to review on its own: reviewers, fixes, PR → Gate 3
-# you merge (Gate 4) and deploy (Gate 5); next slice in a fresh session
-
-/sliceflow:build-slice "<small, reversible change>"     # light change: no design, code review only
+/sliceflow:build-slice docs/features/<slug>.md#A
 ```
+
+1. `/sliceflow:architect` grills you on what and why, designs the feature, has it critiqued and cuts it into slices. You approve the design (Gate 1).
+2. `/clear`, then `/sliceflow:build-slice` for the first slice. It asks its questions up front and proposes a plan (Gate 2), builds test-first, runs the reviewers and opens the PR, which you review (Gate 3).
+3. You merge (Gate 4) and deploy (Gate 5). The next slice starts in a fresh session.
+
+Design and build run in separate sessions on purpose: the feature design is the hand-over, so each slice starts from the written design instead of a long conversation.
+
+Small, reversible change? Skip the design: `/sliceflow:build-slice "<what to change>"` (light tier, code review only). To review a branch on its own, run `/sliceflow:review-slice`.
 
 ## How it works
 
@@ -64,11 +70,13 @@ Claude proposes the tier, you confirm. Only you can downgrade a high-risk change
 | ---- | -------- | ----------- |
 | 1 | Design: what, why, slices | the skill stops and asks; no approval while a blocking question is open |
 | 2 | Plan for one slice | plan mode: nothing is edited before approval |
-| 3 | Commit, push, PR | you review the PR; a hook scans unpushed commits for secrets and blocks the push (`ship.confirm: "each"`: permission rules `ask` for each step) |
+| 3 | Commit, push, PR | default (`ship.confirm: "pr-only"`): you review the PR; a hook scans unpushed commits for secrets and blocks the push. Alternative (`"each"`): permission rules `ask` before each commit, push and PR |
 | 4 | Merge | permission rules: `deny` (branch protection is the real wall) |
 | 5 | Deploy, cloud changes | permission rules: `deny` (no production credentials in Claude's shell is the real wall) |
 
 Permission rules match command text, so they are not a security boundary on their own. The [guide](docs/guide.md#what-is-actually-enforced) lists each protection, how it is tested and its residual risk.
+
+**Never run a sliceflow project with `--dangerously-skip-permissions`:** `deny` rules still apply, but protected paths such as `.claude/` and `.git/` no longer prompt.
 
 ### One design per feature
 
@@ -92,29 +100,34 @@ Permission rules match command text, so they are not a security boundary on thei
 
 All reviewers have Read, Grep and Glob only (`ux-expert` also web search): no shell, no edits. They read a review package with the diff, the check results, the evidence and a verbatim excerpt of the design.
 
-## Contents
+## What's in the plugin
 
 | Path                 | What                                                                 |
 | -------------------- | -------------------------------------------------------------------- |
 | `plugins/sliceflow/` | **The plugin** (the only part that is installed or submitted): manifest, icon, README, and the folders below |
 | ↳ `skills/architect` | `/sliceflow:architect`: bounded grill, UX step, feature design (compact or full), critique, Gate 1 |
-| ↳ `skills/build-slice` | `/sliceflow:build-slice`: plan mode (Gate 2), test-first build       |
+| ↳ `skills/build-slice` | `/sliceflow:build-slice`: questions up front, plan mode (Gate 2), test-first build, then the review |
 | ↳ `skills/review-slice` | `/sliceflow:review-slice`: parallel reviewers, triage, Gate 3        |
 | ↳ `skills/init`      | `/sliceflow:init`: project profile, permissions, docs skeleton       |
 | ↳ `agents/`          | `architecture-reviewer`, `code-reviewer`, `security-reviewer`, `ux-expert` |
 | ↳ `hooks/`           | format + lint after edits, typecheck before stop (quality checks)    |
 | ↳ `tests/`           | `guarantees.sh`: hook tests; `--live` checks the permission rules with real `claude -p` runs |
 | ↳ `templates/`       | `sliceflow.json`, `settings.json`, CLAUDE.md section, ADR and PR templates |
-| `docs/`              | Guide, upgrade notes, overview image, web version source; not part of the plugin |
-| `radar/`             | Weekly research routine (repo tool, not part of the plugin): sources, log of evaluated items, reports (via PR) |
-| `.github/workflows/radar-notify.yml` | Telegram message when the radar opens its PR (secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) |
-| `.github/workflows/pages.yml` | Publishes `docs/site/index.html` to https://sliceflow.caipiri.dev on every merge to `main` |
 
 Project-specific facts (stack, paths, language, checks) live in each project's `.claude/sliceflow.json`; protection rules in its `.claude/settings.json`. Formerly called `flow`; `docs/upgrade-0.3.md` moves a project over.
 
 ## Development
 
 Bump `version` in `plugins/sliceflow/.claude-plugin/plugin.json` with every change: the plugin cache is keyed by version, so without a bump `claude plugin update` keeps the old copy. Run `plugins/sliceflow/tests/guarantees.sh` (free), `claude plugin validate plugins/sliceflow` and `claude plugin validate .` (marketplace) before a PR. When working from a local clone, `claude plugin marketplace add <path>` uses the working copy, so update with `main` checked out.
+
+The rest of the repo is not part of the plugin:
+
+| Path | What |
+| ---- | ---- |
+| `docs/` | Guide, upgrade notes, overview image, web version source |
+| `radar/` | Weekly research routine: sources, log of evaluated items, reports (via PR) |
+| `.github/workflows/radar-notify.yml` | Telegram message when the radar opens its PR (secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) |
+| `.github/workflows/pages.yml` | Publishes `docs/site/index.html` to https://sliceflow.caipiri.dev on every merge to `main` |
 
 ## License
 
