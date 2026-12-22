@@ -56,7 +56,7 @@ flowchart LR
 | ---- | ----- | ------- | ----- | -------------------- | ------- | -------- |
 | …    | …     | …       | …     | …                    | …       | AC-…     |
 
-- **Patterns:** <problem → chosen pattern (D…), source>
+- **Patterns:** reused from the catalogue: <IDs>; new or changed: <problem → pattern (D…), source; catalogue row; places aligned or recorded as deviation>
 - **Microcopy:** <key texts: errors, empty states, destructive actions, confirmations>
 - **Accessibility:** <bar (e.g. WCAG 2.2 AA) and feature-specific needs: focus, keyboard path, announcements>
 - **Visuals:** <wireframe | mockup | none> — <link to `<slug>-wireframes.html`, `<slug>-mockup.html` or Miro frame>

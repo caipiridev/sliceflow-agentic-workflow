@@ -39,6 +39,7 @@
     "rounds": 1,
     "accessibility": "WCAG 2.2 AA",
     "designSystem": "",
+    "patterns": "",
     "uiPaths": [
       "src/components/",
       "src/app/"
@@ -91,6 +92,7 @@
       "infra/",
       ".github/"
     ],
+    "generatedPaths": [],
     "architectureTriggers": [
       "src/*/index.ts",
       "migrations/",

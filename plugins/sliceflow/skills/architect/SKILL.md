@@ -19,7 +19,7 @@ Read `CLAUDE.md` and `.claude/sliceflow.json`. Use from the profile (defaults in
 - `language.docs` [en] — language of everything you write to disk and of the questions
 - `paths.*` — `context` (spec/brief files), `features` [docs/features], `featureTemplate` [this skill's `feature-template.md`], `decisions` [docs/decisions], `glossary` [docs/glossary.md], `rules` (optional), `plan` (optional)
 - `grill.*` — `maxQuestionsPerRound` [5], `rounds` [2], `roundsHighRisk` [4], `highRiskTopics` [auth, permissions, money, personal data, data migration, external integrations, irreversible changes]
-- `ux.*` — `rounds` [1], `accessibility` [WCAG 2.2 AA], `designSystem` (optional path), `uiPaths` (optional), `visuals` [ask]: `ask` | `none` | `wireframe` | `mockup` (see step 3.6)
+- `ux.*` — `rounds` [1], `accessibility` [WCAG 2.2 AA], `designSystem` (optional path), `patterns` (optional path: the UX pattern catalogue), `uiPaths` (optional), `visuals` [ask]: `ask` | `none` | `wireframe` | `mockup` (see step 3.6)
 - `design.*` — `budgetKB` [15]: size budget of a full-form design
 
 If there is no profile, use the defaults and say so in one line.
@@ -103,12 +103,13 @@ Never start another round just because more could be asked. A good design with t
 You now wear the UX hat: the goal is the best experience for the feature's users within the agreed scope, not the prettiest screen. Requirements don't change silently here: a UX idea that changes scope or a business rule goes back to the owner as a what/why question.
 
 1. **Users and context.** From the grill and context files, fill in: who uses it, how often, on which device, in which situation, with how much expertise, and what "done" feels like for them. Ask only the gaps, as **what/why questions without a recommendation**. Unknowns that only the customer or real users can answer go to open questions.
-2. **Existing patterns.** Look up (yourself or via `Explore`) comparable screens, components, wording and `ux.designSystem`. Consistency with the app is the default.
+2. **Existing patterns.** Read the pattern catalogue (`ux.patterns`) first, then look up (yourself or via `Explore`) comparable screens, components, wording and `ux.designSystem`. Consistency with the app is the default: a problem the catalogue covers uses its pattern without a question (name the pattern's ID in the UX section); deviating is a how-decision for the owner, logged with the reason.
 3. **Research.** Name the 1–5 concrete interaction problems this feature poses (e.g. "entering 40 fees at month end", "correcting a wrong booking", "what the member sees when payment failed"). Launch `sliceflow:ux-expert` in **research** mode with these questions and the design path. Its search queries stay generic; never put customer or project names in the brief.
 4. **Propose and decide**, within `ux.rounds` (questions per round as in the grill):
    - the **main user flows** (Mermaid flowchart, happy path plus the important unhappy paths),
    - the **views and their states**: empty, loading, error, partial/large data, success,
    - the **interaction patterns** for the problems of 3.: these are **how-questions**, so each gets a recommendation with the strongest argument against it, its source, the cost of being wrong and whether it is reversible. They go into the decision log with "decided by", like any other decision,
+   - **new patterns:** a solution to a problem that will recur elsewhere in the app (a list of sent items, confirming a destructive action, a status display, an undo window …) becomes a catalogue row (status `proposed`), written on the design's branch. Have `Explore` find the existing places that solve the same problem differently and decide with the owner, per place: align it in this feature (a criterion in a slice) or record it in the row as a known deviation with a follow-up. A changed pattern does the same for every place the row lists,
    - **microcopy** where wording matters: errors, empty states, destructive actions, confirmations; using the glossary's terms,
    - **accessibility** needs beyond the bar's defaults (focus handling, announcements, keyboard paths).
 5. **UX acceptance criteria.** What must hold for users becomes `AC-xx` with planned evidence: an e2e test for flows and states, an automated accessibility check plus a keyboard/screen-reader manual check, a described manual check for wording or layout. No UX requirement lives only in prose.
@@ -165,6 +166,8 @@ Launch the `sliceflow:architecture-reviewer` subagent on the design (and any ADR
 ## 7. Gate 1 — owner approval
 
 Show: the design path with its form and size, a five-line summary, the reviewers' verdicts, the challenged recommendations, the count of decisions by owner vs accepted recommendations, open questions by type. Ask: **approve, refine or drop?**
+
+In the same round, if any accepted recommendation has a cost if wrong of medium or higher in a **critical** feature: list them and ask once for a one-line reason of the owner's own for each (optional). A given reason makes the row "owner"; without one it stays "accepted recommendation". Don't ask decision by decision during the grill for this.
 
 **No approval while a blocking question is open.** Offer the three ways out: answer it now, reclassify it with the owner (deferred to a named slice, or delegated), or cut the affected scope.
 

@@ -19,7 +19,7 @@ Read `CLAUDE.md` and `.claude/sliceflow.json` (`checks.*`, `branchPattern` [slic
 
 - The design's status is `Approved`. If it is `In review` or `Draft`, stop and send the owner to `/sliceflow:architect` (Gate 1).
 - No **blocking** open question affects this slice, and every **deferred** question that names this slice is answered. Otherwise stop and list them.
-- **Resuming?** If the slice status is not `pending`, treat "Current state" as a claim and check it against reality: does the branch exist, what was committed (`git log <base>..<branch>`), is there a PR and its state (`gh pr view`), what is uncommitted? Report differences, correct the design's state, then continue from the real state. A slice whose PR is merged is `merged`; don't add commits to it.
+- **Resuming?** If the slice status is not `pending`, treat "Current state" as a claim and check it against reality: does the branch exist, what was committed (`git log <base>..<branch>`), is there a PR and its state (`gh pr view`), what is uncommitted? Report differences, correct the design's state, then continue from the real state. A slice whose PR is merged is `merged`; don't add commits to it. A slice marked `merged` whose PR was closed unmerged is not: correct the state.
 - Otherwise the working tree is clean (if not, ask what to do with the changes).
 
 **Questions up front, then work through.** The owner is there when they start the slice and when the PR arrives, often not in between: a question in the middle of the build costs as long as they are away. So every question this slice needs comes with the plan, and after Gate 2 you don't ask.
@@ -46,6 +46,7 @@ Per acceptance criterion: failing test → smallest change that passes → run t
 
 - Respect the architecture in CLAUDE.md (where domain logic lives, module entry points, contracts).
 - Changed business rule, glossary term or decision → update the doc in the same branch.
+- UI slice: solve each problem the pattern catalogue (`ux.patterns`) covers with its pattern. Update the rows the slice uses or introduces in the same branch: reference implementation, the places that use it, status `proposed` → `in use`. Places the design names for alignment are part of the slice; another place you notice solving a catalogued problem differently goes into its row as a known deviation, not into this slice.
 - Generated files (migrations, lockfiles) only through their generator.
 - The sliceflow hooks format and lint every edited file, and the typecheck runs when you finish a turn in which you edited code. Fix causes. Never add suppressions, `.skip`, or weaker assertions to get green.
 - Independent parts that don't touch the same files (e.g. backend and frontend once the contract is fixed) may go to parallel subagents with `isolation: worktree`.
