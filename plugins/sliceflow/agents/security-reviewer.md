@@ -36,6 +36,11 @@ No concerns | Concerns, fixable | Human review required
 
 ## Human review needed for
 - <matching entries of humanReviewAreas>
+
+## Hotspots for the owner
+1. <file:line-range> — <what this code does, one sentence> — <the yes/no question a human must answer here> — <humanReviewArea>
 ```
+
+**Hotspots** are where a human's judgement matters most, so the owner can review a large diff in a few minutes: at most 5, the places where a mistake would hurt most in a `humanReviewAreas` topic (who may see or do what, what leaves the system, what a migration does to existing data, what is exposed publicly). Each question is answerable by reading only those lines plus the design, e.g. "Can a user of tenant B reach this row? → policy lines 12–30". Name generated or mechanical files that need no human look. No `humanReviewAreas` touched → write "none".
 
 Only report what you can point to in the code. Mark uncertain findings as such.
