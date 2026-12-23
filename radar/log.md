@@ -4,6 +4,18 @@ Every evaluated item, newest first. Verdict: propose · watch · reject.
 
 | Date | Item | Link | Verdict | Why |
 | ---- | ---- | ---- | ------- | --- |
+| 2026-12-21 | /eval-builder (2.1.347) + AI-native SDLC eval recipe | https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start | watch | Seed evals from review misses after 3–5 slices; /eval-builder covers only native /code-review |
+| 2026-12-21 | Honeytokens (read in full) | https://www.anthropic.com/research/honeytokens | reject | Needs Claude Enterprise inference hooks and a server; not a Claude Code hook |
+| 2026-12-21 | Auto mode ignores skill/agent hook approvals; checks hook script edits (2.1.345/346) | https://code.claude.com/docs/en/changelog | reject | Flow hooks are plugin-level; no skill/agent hooks |
+| 2026-12-21 | Auto mode sees permissions.deny (2.1.353) | https://code.claude.com/docs/en/changelog | reject | Fits existing deny rules; no change |
+| 2026-12-21 | $N argument and xargs permission changes (2.1.347/348) | https://code.claude.com/docs/en/changelog | reject | Flow uses only $ARGUMENTS; no rm/sed rules |
+| 2026-12-21 | Plan mode picks Explore/Plan itself, asks more (2.1.345/347) | https://code.claude.com/docs/en/changelog | reject | Compatible with build-slice; observe only |
+| 2026-12-21 | /code-review --stack, minor findings hidden (2.1.348/352) | https://code.claude.com/docs/en/changelog | reject | Native review stays on watch |
+| 2026-12-21 | Workflows resume without rerunning finished agents (2.1.345/353) | https://code.claude.com/docs/en/changelog | reject | Workflows still on watch |
+| 2026-12-21 | Rethinking Claude Code best practices (claude.dev, secondary reads) | https://claude.dev/blog/rethinking-claude-code-best-practices/ | reject | Confirms current practice; flow has no IMPORTANT/NEVER lines |
+| 2026-12-21 | AI-native SDLC metrics and shadow-mode reviewers | https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start | reject | Merged into the evals watch item; promotional |
+| 2026-12-21 | Skills from MCP servers GA, pluginRedirects, plugin sign-in (2.1.352/353, blog) | https://code.claude.com/docs/en/changelog | reject | Not relevant to flow |
+| 2026-12-21 | Multi-agent governance (Anthropic research) | https://www.anthropic.com/research/multi-agent-governance | reject | Research on agent groups, no concrete practice for flow |
 | 2026-12-03 | /code-review follows REVIEW.md (2.1.334) | https://code.claude.com/docs/en/changelog | watch | Possible native home for review rules; flow reviewers are own subagents |
 | 2026-12-03 | Cloud sessions load plugins; hooks using ../ fail (2.1.335) | https://code.claude.com/docs/en/changelog | reject | Flow hooks use CLAUDE_PLUGIN_ROOT only; init skill's ../ path worth a cloud test |
 | 2026-12-03 | PreSkillShellCommand hook (2.1.332) | https://code.claude.com/docs/en/changelog | reject | Only one harmless inline git command in skills |
