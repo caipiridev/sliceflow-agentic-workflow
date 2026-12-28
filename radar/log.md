@@ -4,6 +4,18 @@ Every evaluated item, newest first. Verdict: propose · watch · reject.
 
 | Date | Item | Link | Verdict | Why |
 | ---- | ---- | ---- | ------- | --- |
+| 2026-12-28 | Plan mode: Claude decides on Explore/Plan agents, more questions (2.1.345/347) | https://code.claude.com/docs/en/changelog | watch | build-slice relies on plan mode; verify once |
+| 2026-12-28 | git status/diff/log ask first (2.1.349) | https://code.claude.com/docs/en/changelog | watch | Template allows them; verify allow rules still win |
+| 2026-12-28 | /code-review stack, nits, compiler-error filter; /eval-builder (2.1.347-353) | https://code.claude.com/docs/en/changelog | watch | Native review maturing; no equivalent to tiered reviewers |
+| 2026-12-28 | Opus 5.6 / Sonnet 5.6 + model eval posts | https://claude.com/blog | watch | Agents pin model aliases; check no regression |
+| 2026-12-28 | Bash allow rules no longer cover xargs (2.1.347) | https://code.claude.com/docs/en/changelog | reject | Flow uses no xargs |
+| 2026-12-28 | disableAllHooks overrides project; auto mode ignores skill-hook approvals (2.1.353/345) | https://code.claude.com/docs/en/changelog | reject | Flow not on auto mode; consistent with principle 2 |
+| 2026-12-28 | Subagent limit 64, subagent/workflow resume (2.1.341-353) | https://code.claude.com/docs/en/changelog | reject | No flow change |
+| 2026-12-28 | sandbox.filesystem.ask (2.1.354) | https://code.claude.com/docs/en/changelog | reject | Sandbox already on watch |
+| 2026-12-28 | accept-edits asks before mv; 64 KB frontmatter limit (2.1.340) | https://code.claude.com/docs/en/changelog | reject | Irrelevant |
+| 2026-12-28 | AI-native SDLC path/playbook | https://claude.com/blog | reject | Organisational advice, no concrete practice |
+| 2026-12-28 | How the Claude Code team uses Artifacts | https://claude.com/blog | reject | Not a flow practice |
+| 2026-12-28 | Matt Pocock skills (no dated changes visible) | https://github.com/mattpocock/skills | reject | Nothing new identifiable |
 | 2026-12-03 | /code-review follows REVIEW.md (2.1.334) | https://code.claude.com/docs/en/changelog | watch | Possible native home for review rules; flow reviewers are own subagents |
 | 2026-12-03 | Cloud sessions load plugins; hooks using ../ fail (2.1.335) | https://code.claude.com/docs/en/changelog | reject | Flow hooks use CLAUDE_PLUGIN_ROOT only; init skill's ../ path worth a cloud test |
 | 2026-12-03 | PreSkillShellCommand hook (2.1.332) | https://code.claude.com/docs/en/changelog | reject | Only one harmless inline git command in skills |
